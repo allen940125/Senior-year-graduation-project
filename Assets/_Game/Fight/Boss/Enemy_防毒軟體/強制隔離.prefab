@@ -268,7 +268,7 @@ MonoBehaviour:
   useTransformScale: 1
   attackData: {fileID: 11400000, guid: e0064a0de869f0443a102806bfc95350, type: 2}
   lifeTime: 0
-  telegraphDuration: 1
+  telegraphDuration: 2
   telegraphVisual: {fileID: 0}
   activeVisual: {fileID: 0}
   aoeAnimator: {fileID: 3590738851750285873}
