@@ -196,7 +196,7 @@ public class Dialogueshow : BasePanel
 
     private async UniTaskVoid WaitThenAdvance()
     {
-        await UniTask.Delay(System.TimeSpan.FromSeconds(readingPauseSeconds));
+        await UniTask.Delay(System.TimeSpan.FromSeconds(readingPauseSeconds), ignoreTimeScale: true);
 
         // 玩家叫出大綱、或道具展示中：先等它們結束，再繼續（取消跳過後不會卡住）
         while (synopsisPopupOpen || (stage != null && stage.IsBusy))
@@ -227,7 +227,7 @@ public class Dialogueshow : BasePanel
                 continue;
             }
 
-            waited += Time.deltaTime;
+            waited += Time.unscaledDeltaTime;
             if (lastLinePauseSeconds > 0f && waited >= lastLinePauseSeconds) break;
             if (ClickedThisFrame()) break;
 
@@ -523,7 +523,7 @@ public class Dialogueshow : BasePanel
 
         while (elapsed < portraitFadeInDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             target.color = Color.Lerp(from, to, elapsed / portraitFadeInDuration);
             await UniTask.Yield();
         }
@@ -552,7 +552,7 @@ public class Dialogueshow : BasePanel
             if (portraitFadeVersion.TryGetValue(target, out var cur) && cur != version)
                 return;
 
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             target.color = Color.Lerp(from, to, elapsed / portraitFadeOutDuration);   // 改這裡
             await UniTask.Yield();
         }

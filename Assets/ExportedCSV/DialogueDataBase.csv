@@ -1,4 +1,4 @@
-﻿Id,Name,PrefabPath
+Id,Name,PrefabPath
 1001,Intro,INK/Intro
 1002,Opening,INK/Opening
 1003,TransitionNarration,INK/Transition
@@ -7,3 +7,4 @@
 2002,Tracks,INK/Tracks
 2003,Fisherman,INK/Fisherman
 2004,Sky,INK/Sky
+3001,Tutorial,INK/Tutorial

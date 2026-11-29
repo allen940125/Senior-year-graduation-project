@@ -95,6 +95,8 @@ MonoBehaviour:
     sprite: {fileID: 6937817954938267909, guid: fe1497886a0e2c04d8209bd901ca06c8, type: 3}
   - key: guide
     sprite: {fileID: 4498556367033041641, guid: 75533db6cb36df9469c2375d0d871e74, type: 3}
+  - key: boss5_silhouette
+    sprite: {fileID: -855298285791758126, guid: c87848b4c1e2e9b4ebf3a1b0193e6ecc, type: 3}
   skipButton: {fileID: 1212060411118126841}
   synopsisPopup: {fileID: 3965781792122709517}
   synopsisText: {fileID: 5964774033101425643}
@@ -199,6 +201,16 @@ MonoBehaviour:
     center: {x: 0.5, y: 0.58}
   - key: bullet
     sprite: {fileID: 8671100410815094494, guid: c2ad5ca5c4720734cbd2adc215dfcae5, type: 3}
+    scale: 1
+    overridePosition: 0
+    center: {x: 0.5, y: 0.58}
+  - key: envelope
+    sprite: {fileID: -94502469103256229, guid: 89667b054914efc4497c70428bfef50b, type: 3}
+    scale: 1
+    overridePosition: 0
+    center: {x: 0.5, y: 0.58}
+  - key: task_manager
+    sprite: {fileID: -5426838714354678201, guid: d89864600c23a6b4ab8e67c21a549d4f, type: 3}
     scale: 1
     overridePosition: 0
     center: {x: 0.5, y: 0.58}

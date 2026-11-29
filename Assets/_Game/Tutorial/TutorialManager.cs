@@ -1,10 +1,16 @@
 using System.Collections;
+using Cysharp.Threading.Tasks;
 using Gamemanager;
 using UnityEngine;
 using UnityEngine.UI; // 若使用 TextMeshPro，請改為 using TMPro; 並將下方 Text 改為 TMP_Text
 
 public class TutorialManager : MonoBehaviour
 {
+    [Header("教學對話設定")]
+    [Tooltip("DialogueDatabase.csv 裡的教學劇本 ID（預設 3001 = INK/Tutorial）")]
+    [SerializeField] private int tutorialInkId = 3001;
+    [SerializeField] private UIType dialogueUI = UIType.DialogueWindowNew;
+
     [Header("教學用敵人藍圖")]
     [SerializeField] private EntityBlueprintSO dummyBlueprint;      // 木人樁
     [SerializeField] private EntityBlueprintSO antivirusBlueprint;  // 防毒軟體 BOSS
@@ -122,14 +128,26 @@ public class TutorialManager : MonoBehaviour
         yield return null;
 
         // ==========================================
-        // 階段一：木人樁與 3D 攻擊按鈕教學
+        // 階段零：開場黑畫面信封訊息 + 操作角色與第五隻 BOSS 剪影留言
+        // ==========================================
+        yield return StartCoroutine(PlayTutorialDialogue("step1_envelope"));
+        yield return StartCoroutine(PlayTutorialDialogue("step2_intro_silhouette"));
+
+        // ==========================================
+        // 階段一：木人樁與 3D 攻擊按鈕教學（BOSS 先動）
         // ==========================================
         _isBossInIdle = false;
         _isCurrentBossDead = false;
+
+        // 先提示玩家要躲避木人樁的第一波攻擊，講完再開打
+        yield return StartCoroutine(PlayTutorialDialogue("step3_dummy_spawn"));
         yield return StartCoroutine(SpawnAndStartBattle(dummyBlueprint));
 
         // 等待木人樁打完第一輪彈幕進入 Idle
         yield return new WaitUntil(() => _isBossInIdle);
+
+        // 提示回合轉換並請玩家按下攻擊
+        yield return StartCoroutine(PlayTutorialDialogue("step4_player_turn_hint"));
 
         // 鎖定其他按鈕，只開放攻擊按鈕並挖洞高亮
         _hasAttackExecuted = false;
@@ -150,6 +168,9 @@ public class TutorialManager : MonoBehaviour
         HideHighlight();
         UnlockAllButtons();
 
+        // 玩家完成第一次攻擊後：操作角色結語 + 玩家開工作管理員改數值
+        yield return StartCoroutine(PlayTutorialDialogue("step5_after_first_attack"));
+
         // 放行，等待木人樁死亡
         yield return new WaitUntil(() => _isCurrentBossDead);
 
@@ -159,6 +180,9 @@ public class TutorialManager : MonoBehaviour
         _isCurrentBossDead = false;
         _hasFirstUITransformed = false;
         _isWaitingForUITransform = true;
+
+        // 防毒軟體登場對話，講完後正式開打
+        yield return StartCoroutine(PlayTutorialDialogue("step6_antivirus_appear"));
         yield return StartCoroutine(SpawnAndStartBattle(antivirusBlueprint));
 
         // ★ 修正：同時等「UI 變 Object」或「BOSS 先被打死」，防止死鎖
@@ -166,11 +190,15 @@ public class TutorialManager : MonoBehaviour
         _isWaitingForUITransform = false;
 
         // ==========================================
-        // 階段三：只有在 BOSS 還沒死的情況下，才跳拖曳旋轉提示
+        // 階段三：只有在 BOSS 還沒死的情況下，才跳對話與拖曳旋轉提示
         // ==========================================
         if (!_isCurrentBossDead)
         {
             Time.timeScale = 0f;
+
+            // 先播玩家發現 UI 變成物件的台詞（Dialogueshow 已支援 unscaledTime）
+            yield return StartCoroutine(PlayTutorialDialogue("step7_ui_transformed"));
+
             ShowHighlight3D(attackButton3D != null ? attackButton3D.gameObject : null, "拖曳與旋轉物件來抵擋彈幕（按空白鍵或點擊繼續）");
 
             yield return null;
@@ -184,6 +212,11 @@ public class TutorialManager : MonoBehaviour
         }
 
         // ==========================================
+        // 階段四：擊敗防毒軟體 BOSS 後的封鎖權限對話
+        // ==========================================
+        yield return StartCoroutine(PlayTutorialDialogue("step8_boss_defeated"));
+
+        // ==========================================
         // 教學結束
         // ==========================================
         // ★ 標記教學已完成，之後再進 GameScene 就不會再觸發了
@@ -191,6 +224,48 @@ public class TutorialManager : MonoBehaviour
         
         Debug.Log("[TutorialManager] 新手教學戰鬥完成，準備切換至探索場景");
         BattleManager.Instance.ChangeState(BattleState.Win);
+    }
+
+    /// <summary>
+    /// 呼叫新版對話系統播放 Tutorial.ink 的指定段落（Knot），並等待該段對話結束。
+    /// 若場景中沒有 Dialoguecontroller，會自動動態建立一個，確保教學不會卡死。
+    /// </summary>
+    private IEnumerator PlayTutorialDialogue(string knotName)
+    {
+        if (tutorialInkId <= 0) yield break;
+
+        if (Dialoguecontroller.Instance == null)
+        {
+            var go = new GameObject("Dialoguecontroller (AutoCreated)");
+            go.AddComponent<Dialoguecontroller>();
+            yield return null;
+        }
+
+        var dc = Dialoguecontroller.Instance;
+        if (dc == null)
+        {
+            Debug.LogWarning($"[TutorialManager] 找不到 Dialoguecontroller，跳過對話段落: {knotName}");
+            yield break;
+        }
+
+        dc.StartDialogue(tutorialInkId, dialogueUI, knotName).Forget();
+
+        // 等待對話真正啟動（最多等 5 秒防呆，避免 Addressables 或 CSV 缺失時永久卡死）
+        float waitStart = 0f;
+        while (!dc.DialogueIsPlaying && waitStart < 5f)
+        {
+            waitStart += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        if (!dc.DialogueIsPlaying)
+        {
+            Debug.LogWarning($"[TutorialManager] 對話 {tutorialInkId} ({knotName}) 未能成功啟動，自動放行後續流程。");
+            yield break;
+        }
+
+        // 等待玩家把這段對話看完
+        yield return new WaitUntil(() => !dc.DialogueIsPlaying);
     }
 
     private IEnumerator SpawnAndStartBattle(EntityBlueprintSO blueprint)

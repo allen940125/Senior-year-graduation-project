@@ -14,7 +14,7 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
     public event System.Action OnDialogueEnded;
     private UIType currentUIType;
 
-    public async UniTask StartDialogue(int inkId, UIType uiType)
+    public async UniTask StartDialogue(int inkId, UIType uiType, string knotName = null)
     {
         if (DialogueIsPlaying) return;
 
@@ -37,6 +37,10 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
 
         CurrentNpcId = inkId.ToString();
         CurrentStory = new Story(inkJson.text);
+        if (!string.IsNullOrEmpty(knotName))
+        {
+            CurrentStory.ChoosePathString(knotName);
+        }
         Addressables.Release(handle);
 
         DialogueIsPlaying = true;
