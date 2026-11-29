@@ -6,18 +6,34 @@ public class EnemyPersistentAoE : EnemyAttackBase
     [Header("★ 攻擊資料配置")]
     [SerializeField] private AttackDataSO attackData;
     protected override AttackDataSO BaseAttackData => attackData;
-    
-    [Header("★ 持續時間設定")]
-    [Tooltip("大於 0：時間到自動銷毀；小於等於 0：常駐直到 Boss 階段結束清空")]
+
+    [Header("★ 時間與預警設定")]
+    [Tooltip("大於 0：生成後經過 lifeTime 秒銷毀；小於等於 0：常駐直到 Boss 階段結束清空")]
     [SerializeField] private float lifeTime = 5f;
 
-    [Tooltip("生成後延遲幾秒才開始造成傷害（給玩家一點反應時間，設 0 則立刻生效）")]
-    [SerializeField] private float activeDelay = 0f;
+    [Tooltip("預警時間（秒）：此期間顯示範圍提示且不造成傷害，結束後才開始持續判定")]
+    [SerializeField] private float telegraphDuration = 0.8f;
+
+    [Header("★ 預警與生效視覺表現")]
+    [Tooltip("預警階段顯示的範圍提示物件（如範圍底圖/警告圈）；生效後可自動關閉或切換")]
+    [SerializeField] private GameObject telegraphVisual;
+
+    [Tooltip("正式生效後才啟用的持續傷害視覺物件（如火焰/毒氣/力場特效）")]
+    [SerializeField] private GameObject activeVisual;
+
+    [SerializeField] private Animator aoeAnimator;
+    [SerializeField] private string telegraphAnimState = "Telegraph";
+    [SerializeField] private string activeAnimState = "Active";
 
     private readonly Collider[] _hitBuffer = new Collider[16];
     private readonly Dictionary<GameObject, float> _lastDamageTimes = new Dictionary<GameObject, float>();
+
     private float _elapsedTime = 0f;
     private bool _isInitialized = false;
+    private bool _isArmed = false;
+
+    public bool IsArmed => _isArmed;
+    public float TelegraphProgress => telegraphDuration <= 0f ? 1f : Mathf.Clamp01(_elapsedTime / telegraphDuration);
 
     public override void Initialize(BossStateMachine boss, float damageMultiplier = 1f, bool ignoreInvincibility = false)
     {
@@ -27,12 +43,23 @@ public class EnemyPersistentAoE : EnemyAttackBase
 
         if (ownerBoss != null) ownerBoss.RegisterActiveBullet(this.gameObject);
 
+        _elapsedTime = 0f;
+        _isInitialized = true;
+
+        if (telegraphDuration <= 0f)
+        {
+            EnterActiveState();
+        }
+        else
+        {
+            _isArmed = false;
+            SetVisualState(isActivePhase: false);
+        }
+
         if (lifeTime > 0f)
         {
             Destroy(gameObject, lifeTime);
         }
-
-        _isInitialized = true;
     }
 
     private void OnDestroy()
@@ -40,12 +67,51 @@ public class EnemyPersistentAoE : EnemyAttackBase
         if (ownerBoss != null) ownerBoss.UnregisterActiveBullet(this.gameObject);
     }
 
+    private void EnterActiveState()
+    {
+        _isArmed = true;
+        SetVisualState(isActivePhase: true);
+    }
+
+    private void SetVisualState(bool isActivePhase)
+    {
+        if (telegraphVisual != null)
+        {
+            telegraphVisual.SetActive(!isActivePhase);
+        }
+
+        if (activeVisual != null)
+        {
+            activeVisual.SetActive(isActivePhase);
+        }
+
+        if (aoeAnimator != null)
+        {
+            string targetState = isActivePhase ? activeAnimState : telegraphAnimState;
+            if (!string.IsNullOrEmpty(targetState) && aoeAnimator.HasState(0, Animator.StringToHash(targetState)))
+            {
+                aoeAnimator.Play(targetState);
+            }
+        }
+    }
+
     private void FixedUpdate()
     {
         if (!_isInitialized || attackData == null) return;
 
         _elapsedTime += Time.fixedDeltaTime;
-        if (_elapsedTime < activeDelay) return;
+
+        if (!_isArmed)
+        {
+            if (_elapsedTime >= telegraphDuration)
+            {
+                EnterActiveState();
+            }
+            else
+            {
+                return; // 預警期間絕不造成傷害
+            }
+        }
 
         int hitCount = ShapeOverlapUtility.PerformOverlap(
             transform.position,
@@ -73,13 +139,13 @@ public class EnemyPersistentAoE : EnemyAttackBase
         }
     }
 
-// 2. 畫 Gizmo 時（確保編輯器預覽與實戰 100% 一致）：
     private void OnDrawGizmos()
     {
         if (attackData != null)
         {
+            Color gizmoColor = _isArmed ? new Color(1f, 0f, 0f, 0.45f) : new Color(1f, 0.75f, 0f, 0.35f);
             GetEffectiveShape(attackData.damageShape)
-                .DrawGizmo(transform.position, transform.rotation, new Color(1f, 0f, 0f, 0.4f));
+                .DrawGizmo(transform.position, transform.rotation, gizmoColor);
         }
     }
 }

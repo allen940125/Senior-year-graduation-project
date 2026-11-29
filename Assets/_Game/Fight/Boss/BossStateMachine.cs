@@ -12,22 +12,22 @@ public abstract class BossStateMachine : MonoBehaviour
     // ★ 定義狀態切換的事件廣播
     public event Action<BossPhase> OnPhaseEntered;
     public event Action<BossPhase> OnPhaseExited;
-    
+
     [System.Serializable]
     public struct BulletWaveData { public string note; public GameObject patternPrefab; public float delayBeforeNext; }
-    
+
     [System.Serializable]
-    public struct BossPhaseConfig 
-    { 
-        public string label; 
+    public struct BossPhaseConfig
+    {
+        public string label;
         [Tooltip("觸發此階段的血量比例上限 (例如 0.7 代表血量低於 70% 時觸發)")]
         [Range(0f, 1f)]
-        public float healthThreshold; // 新增這行
-        public List<BulletWaveData> waveList; 
+        public float healthThreshold;
+        public List<BulletWaveData> waveList;
     }
-    
-    public enum ProgressionMode 
-    { 
+
+    public enum ProgressionMode
+    {
         ByHealthThreshold, // 依血量門檻切換
         BySequentialRound  // 依攻擊次數（回合）依序推進
     }
@@ -49,7 +49,7 @@ public abstract class BossStateMachine : MonoBehaviour
     public string bossName;
     public Transform firePosition;
     [Tooltip("轉場/怒吼準備時間 (秒)。給衝擊波推開物件的時間")]
-    public float transitionDuration = 1.5f; // ★ 新增這行
+    public float transitionDuration = 1.5f;
     [Tooltip("攻擊階段最長防呆時間 (秒)。")]
     public float attackPhaseDuration = 15.0f;
 
@@ -57,10 +57,10 @@ public abstract class BossStateMachine : MonoBehaviour
     public List<BossPhaseConfig> phaseConfigs;
 
     [Header("即時觀察數據 (唯讀)")]
-    [SerializeField] protected BossPhase _currentPhase = BossPhase.Attacking;
+    [SerializeField] protected BossPhase _currentPhase = BossPhase.Idle;
 
     public BossPhase CurrentPhase => _currentPhase;
-    
+
     [SerializeField] protected float _phaseTimerDisplay;
     [SerializeField] protected bool _isProvoked = false;
     private bool _isBattleActive = false;
@@ -70,41 +70,46 @@ public abstract class BossStateMachine : MonoBehaviour
     protected HashSet<GameObject> _activePatterns = new HashSet<GameObject>();
     protected Queue<BulletWaveData> _waveQueue = new Queue<BulletWaveData>();
     protected List<GameObject> _activeMapMechanisms = new List<GameObject>();
-    
+
     protected float _waveDelayTimer;
     protected float phaseTimer;
     protected Animator animator;
 
     // ★ 放棄直接序列化 EntityRuntime，改為從 EntityCore 借用
     private EntityRuntime _bossData;
-    
+    private EntityHealthComponent _healthComp;
+
     public EntityRuntime BossRuntimeData => _bossData;
-    
+
     // ★ 開放給子類別 (如 BossCleaner) 讀取的通道
     protected EntityRuntime BossData => _bossData;
 
     protected virtual void Awake()
     {
         animator = GetComponentInChildren<Animator>();
+        _currentPhase = BossPhase.Idle;
         _isBattleActive = false;
-        _isProvoked = true;
+        _isProvoked = false;
     }
 
     protected virtual void Start()
     {
         var core = GetComponent<EntityCore>();
         if (core != null) _bossData = core.RuntimeData;
-        
-        var healthComp = GetComponent<EntityHealthComponent>();
-        if (healthComp != null)
+
+        _healthComp = GetComponent<EntityHealthComponent>();
+        if (_healthComp != null)
         {
-            // 保留扣血事件，因為還是要判斷死亡
-            healthComp.OnDamageTaken += HandleBossDamaged;
+            // 保留扣血事件，因為還是要判斷死亡與反擊
+            _healthComp.OnDamageTaken += HandleBossDamaged;
         }
 
-        GameManager.Instance.MainGameMediator.RegisterCurrentBoss(_bossData);
+        if (_bossData != null)
+        {
+            GameManager.Instance.MainGameMediator.RegisterCurrentBoss(_bossData);
+        }
 
-        // ★ 新增：訂閱玩家動作完成事件
+        // ★ 訂閱玩家動作完成事件
         if (GameManager.Instance?.MainGameEvent != null)
         {
             GameManager.Instance.MainGameEvent.SetSubscribe(
@@ -114,44 +119,50 @@ public abstract class BossStateMachine : MonoBehaviour
 
     protected virtual void OnDestroy()
     {
-        // ★ 新增：記得解除訂閱
+        if (_healthComp != null)
+        {
+            _healthComp.OnDamageTaken -= HandleBossDamaged;
+        }
+
         if (GameManager.Instance?.MainGameEvent != null)
         {
             GameManager.Instance.MainGameEvent.Unsubscribe<PlayerActionCompletedEvent>(OnPlayerActionCompleted);
         }
     }
-    
-    // 2. 修改觸發點 (將原本直接進入 Attacking 改為先進入 Transition)
+
+    // 戰鬥啟動：先進入轉場前搖（由 Transition 倒數結束後自動切入 Attacking）
     public virtual void StartBattle()
     {
+        if (_currentPhase == BossPhase.Dead) return;
+
         _isBattleActive = true;
         _isProvoked = true;
-        if (_bossData != null) GameManager.Instance.MainGameMediator.RegisterCurrentBoss(_bossData);
-    
-        // ★ 改為進入轉場
-        EnterPhase(BossPhase.Attacking); 
+        if (_bossData != null)
+        {
+            GameManager.Instance.MainGameMediator.RegisterCurrentBoss(_bossData);
+        }
+
+        EnterPhase(BossPhase.Transition);
     }
 
     // ==========================================
-    // ★ 提供給 BossHealthComponent 呼叫的兩個溝通介面
+    // ★ 提供給外部呼叫的兩個溝通介面
     // ==========================================
-    
-    
-    // 管道 A：受傷觸發 (保留你原本的設計)
+
+    // 管道 A：受傷觸發
     private void HandleBossDamaged(float finalDamage)
     {
-        if (_bossData.CurrentHealth <= 0)
+        if (_bossData != null && _bossData.CurrentHealth <= 0)
         {
             Die();
         }
         else
         {
-            // 受傷依然會觸發反擊
             ProvokeToCounterAttack();
         }
     }
 
-    // 管道 B：事件觸發 (處理玩家喝水、使用道具等沒有造成傷害的動作)
+    // 管道 B：事件觸發（處理玩家喝水、使用道具等沒有造成傷害的動作）
     private void OnPlayerActionCompleted(PlayerActionCompletedEvent evt)
     {
         ProvokeToCounterAttack();
@@ -160,27 +171,31 @@ public abstract class BossStateMachine : MonoBehaviour
     // ★ 統一的入口與防呆鎖定
     public void ProvokeToCounterAttack()
     {
-        // 【核心防呆】如果 Boss 已經不是在 Idle 發呆階段，或者已經死了，就直接忽略！
-        // 這可以完美防止「玩家攻擊造成傷害(觸發管道A) + 系統發送回合結束(觸發管道B)」造成的重複呼叫。
-        if (_currentPhase != BossPhase.Idle || _bossData.CurrentHealth <= 0) 
+        if (_currentPhase != BossPhase.Idle)
             return;
 
+        if (_bossData != null && _bossData.CurrentHealth <= 0)
+            return;
+
+        _isBattleActive = true;
         _isProvoked = true;
         Debug.Log($"<color=green>[{bossName}] 結束休眠！展開下一輪大範圍攻擊！</color>");
         EnterPhase(BossPhase.Transition);
     }
-    
-    // 3. 修改 Die 方法，讓它正式進入死亡階段
-    protected virtual void Die() 
-    { 
-        Debug.Log($"<color=red>[{bossName}] 死亡！</color>"); 
-        EnterPhase(BossPhase.Dead); 
+
+    // 進入死亡階段
+    protected virtual void Die()
+    {
+        if (_currentPhase == BossPhase.Dead) return;
+
+        Debug.Log($"<color=red>[{bossName}] 死亡！</color>");
+        EnterPhase(BossPhase.Dead);
     }
 
     // ==========================================
-    // 註冊與清理機制 (子彈與地圖道具)
+    // 註冊與清理機制 (子彈、Pattern 與地圖道具)
     // ==========================================
-    
+
     public void RegisterActiveBullet(GameObject bullet) { if (bullet != null) _activeBullets.Add(bullet); }
     public void UnregisterActiveBullet(GameObject bullet) { if (bullet != null) _activeBullets.Remove(bullet); }
     public void RegisterActivePattern(GameObject pattern) { if (pattern != null) _activePatterns.Add(pattern); }
@@ -208,11 +223,14 @@ public abstract class BossStateMachine : MonoBehaviour
     protected void ClearAllActiveProjectiles()
     {
         _waveQueue.Clear();
+        _waveDelayTimer = 0f;
+
         foreach (GameObject pattern in _activePatterns)
         {
             if (pattern != null) { pattern.SetActive(false); Destroy(pattern); }
         }
         _activePatterns.Clear();
+
         foreach (GameObject bullet in _activeBullets)
         {
             if (bullet != null) { bullet.SetActive(false); Destroy(bullet); }
@@ -223,20 +241,20 @@ public abstract class BossStateMachine : MonoBehaviour
     // ==========================================
     // 狀態機核心運作邏輯
     // ==========================================
-    
+
     protected virtual void Update()
     {
-        if (!_isBattleActive || _currentPhase == BossPhase.Dead) return; // ★ 如果死了就停止任何邏輯
-        
+        if (!_isBattleActive || _currentPhase == BossPhase.Dead) return;
+
         _phaseTimerDisplay = phaseTimer;
 
-        // ★ 新增 Transition 倒數邏輯
         if (_currentPhase == BossPhase.Transition)
         {
             phaseTimer -= Time.deltaTime;
+            _phaseTimerDisplay = phaseTimer;
             if (phaseTimer <= 0f)
             {
-                EnterPhase(BossPhase.Attacking); // 時間到，自動切入攻擊狀態 (此時掩體鎖死)
+                EnterPhase(BossPhase.Attacking);
             }
         }
         else if (_currentPhase == BossPhase.Attacking)
@@ -245,58 +263,78 @@ public abstract class BossStateMachine : MonoBehaviour
         }
         else if (_currentPhase == BossPhase.WaitingForBullets)
         {
-            if (_activeBullets.Count == 0 && _activePatterns.Count == 0)
-            {
-                EnterPhase(BossPhase.Idle);
-            }
+            HandleWaitingForBulletsUpdate();
         }
+    }
+
+    // 共用防呆計時器：Attacking 與 WaitingForBullets 共用同一條倒數
+    private bool TickAttackFailsafeTimer()
+    {
+        if (_bossData != null && _bossData.TryGetTrait(out TimerTrait timerTrait))
+        {
+            bool isTimeUp = timerTrait.TickTimer(Time.deltaTime);
+            _phaseTimerDisplay = timerTrait.currentTimer;
+            return isTimeUp;
+        }
+
+        phaseTimer -= Time.deltaTime;
+        _phaseTimerDisplay = phaseTimer;
+        return phaseTimer <= 0f;
+    }
+
+    private void ForceEndAttackPhase()
+    {
+        Debug.Log($"<color=orange>[{bossName}] 攻擊倒數歸零！強制清場並結束回合！</color>");
+        ClearAllActiveProjectiles();
+        ClearAllMapMechanisms();
+        EnterPhase(BossPhase.Idle);
     }
 
     private void HandleAttackingPhaseUpdate()
     {
-        bool isTimeUp = false;
-        
-        // 將計時器交給 SO 運算，接收歸零訊號
-        if (_bossData != null && _bossData.TryGetTrait(out TimerTrait timerTrait))
+        if (TickAttackFailsafeTimer())
         {
-            isTimeUp = timerTrait.TickTimer(Time.deltaTime);
-            _phaseTimerDisplay = timerTrait.currentTimer;
-        }
-        else
-        {
-            phaseTimer -= Time.deltaTime;
-            _phaseTimerDisplay = phaseTimer;
-            isTimeUp = (phaseTimer <= 0f);
-        }
-
-        if (isTimeUp)
-        {
-            Debug.Log($"<color=orange>[{bossName}] 攻擊倒數歸零！清空全場彈幕與殘留道具！</color>");
-            ClearAllActiveProjectiles();
-            ClearAllMapMechanisms(); 
-            EnterPhase(BossPhase.WaitingForBullets);
-            return;
-        }
-
-        if (_waveQueue.Count == 0 && _activeBullets.Count == 0 && _activePatterns.Count == 0)
-        {
-            ClearAllMapMechanisms(); 
-            EnterPhase(BossPhase.WaitingForBullets);
+            ForceEndAttackPhase();
             return;
         }
 
         ExecuteAttackSequence();
+
+        // 所有波次都已派發完畢，交棒給 WaitingForBullets 等殘留彈幕與 Pattern 結束
+        if (_waveQueue.Count == 0 && _waveDelayTimer <= 0f)
+        {
+            EnterPhase(BossPhase.WaitingForBullets);
+        }
+    }
+
+    private void HandleWaitingForBulletsUpdate()
+    {
+        // 防呆：避免某個 Pattern 或子彈漏掉 Unregister 導致卡死
+        if (TickAttackFailsafeTimer())
+        {
+            ForceEndAttackPhase();
+            return;
+        }
+
+        if (_activeBullets.Count == 0 && _activePatterns.Count == 0)
+        {
+            ClearAllMapMechanisms();
+            EnterPhase(BossPhase.Idle);
+        }
     }
 
     protected virtual void EnterPhase(BossPhase newPhase)
     {
+        if (_currentPhase == newPhase && newPhase != BossPhase.Attacking)
+            return;
+
         // 1. 退出舊狀態前廣播
         OnPhaseExited?.Invoke(_currentPhase);
 
         _currentPhase = newPhase;
         Debug.Log($"<color=yellow>{bossName} 進入階段: {newPhase}</color>");
 
-        // 2. 核心邏輯 (只保留純粹的狀態與計時器重置)
+        // 2. 核心狀態邏輯
         switch (newPhase)
         {
             case BossPhase.Idle:
@@ -306,30 +344,48 @@ public abstract class BossStateMachine : MonoBehaviour
                 GameManager.Instance.MainGameEvent.Send(new BossEnterIdlePhaseEvent());
                 if (animator) animator.Play("Idle");
                 if (_bossData != null && _bossData.TryGetTrait(out TimerTrait idleTimer)) idleTimer.StartTimer(0f);
+                phaseTimer = 0f;
+                _phaseTimerDisplay = 0f;
                 break;
 
-            case BossPhase.Transition: // ★ 新增轉場邏輯
+            case BossPhase.Transition:
                 GameManager.Instance.MainGameEvent.Send(new BossEnterTransitionPhaseEvent());
-                _bossData?.AddState(EntityStateFlags.Invincible); // 轉場時通常也是無敵的
-                phaseTimer = transitionDuration; // 開始倒數 1.5 秒
-            
-                // 如果你有怒吼動畫，可以在這裡播
-                // if (animator) animator.Play("Roar"); 
+                _bossData?.AddState(EntityStateFlags.Invincible);
+                phaseTimer = transitionDuration;
+                _phaseTimerDisplay = transitionDuration;
+                // if (animator) animator.Play("Roar");
                 break;
-            
+
             case BossPhase.Attacking:
                 GameManager.Instance.MainGameEvent.Send(new BossEnterAttackingPhaseEvent());
                 _bossData?.AddState(EntityStateFlags.Invincible);
                 if (animator) animator.Play("Attack1");
-                if (_bossData != null && _bossData.TryGetTrait(out TimerTrait attackTimer)) attackTimer.StartTimer(attackPhaseDuration);
-                else phaseTimer = attackPhaseDuration;
-                
+                if (_bossData != null && _bossData.TryGetTrait(out TimerTrait attackTimer))
+                {
+                    attackTimer.StartTimer(attackPhaseDuration);
+                    _phaseTimerDisplay = attackPhaseDuration;
+                }
+                else
+                {
+                    phaseTimer = attackPhaseDuration;
+                    _phaseTimerDisplay = attackPhaseDuration;
+                }
+
                 LoadAttackPhaseConfig();
-                // 刪除 ClearAllMapMechanisms() 與 SpawnSpecialMechanisms() 的硬呼叫
                 break;
 
             case BossPhase.WaitingForBullets:
                 if (animator) animator.Play("Idle");
+                break;
+
+            case BossPhase.Dead:
+                _isBattleActive = false;
+                _isProvoked = false;
+                ClearAllActiveProjectiles();
+                ClearAllMapMechanisms();
+                if (_bossData != null && _bossData.TryGetTrait(out TimerTrait deadTimer)) deadTimer.StartTimer(0f);
+                phaseTimer = 0f;
+                _phaseTimerDisplay = 0f;
                 break;
         }
 
@@ -339,40 +395,39 @@ public abstract class BossStateMachine : MonoBehaviour
 
     private void LoadAttackPhaseConfig()
     {
-        if (phaseConfigs == null || phaseConfigs.Count == 0) 
+        if (phaseConfigs == null || phaseConfigs.Count == 0)
         {
             Debug.LogError($"[資料錯誤] {bossName} 未設定任何 phaseConfigs！");
             return;
         }
-    
+
         int targetIndex = 0;
-    
+
         switch (progressionMode)
         {
             case ProgressionMode.ByHealthThreshold:
                 targetIndex = CalculateIndexByHealth();
                 break;
-    
+
             case ProgressionMode.BySequentialRound:
                 targetIndex = _currentRoundIndex;
-                AdvanceRoundIndex(); // 計算完當前回合後，將指標推向下一個回合
+                AdvanceRoundIndex();
                 break;
         }
-    
+
         ApplyPhaseConfig(targetIndex);
     }
-    
+
     // --- 血量運算邏輯 ---
     private int CalculateIndexByHealth()
     {
         if (_bossData == null) return 0;
-    
 
         float maxHp = BossRuntimeData.MaxHealth.Value;
         float currentHpRatio = maxHp > 0f ? BossRuntimeData.CurrentHealth / maxHp : 0f;
-        
+
         int index = 0;
-    
+
         for (int i = 0; i < phaseConfigs.Count; i++)
         {
             if (currentHpRatio <= phaseConfigs[i].healthThreshold)
@@ -387,22 +442,20 @@ public abstract class BossStateMachine : MonoBehaviour
     private void AdvanceRoundIndex()
     {
         _currentRoundIndex++;
-    
+
         if (_currentRoundIndex >= phaseConfigs.Count)
         {
             if (roundEndBehavior == RoundEndBehavior.ClampAtLast)
             {
-                // 停留在最後一個陣列索引
-                _currentRoundIndex = phaseConfigs.Count - 1; 
+                _currentRoundIndex = phaseConfigs.Count - 1;
             }
             else if (roundEndBehavior == RoundEndBehavior.LoopFromStart)
             {
-                // 歸零，重新開始循環
-                _currentRoundIndex = 0; 
+                _currentRoundIndex = 0;
             }
         }
     }
-    
+
     /// <summary>
     /// 強制 Boss 載入指定的攻擊波次。可用於動畫事件或特殊機制觸發。
     /// </summary>
@@ -416,7 +469,9 @@ public abstract class BossStateMachine : MonoBehaviour
 
         BossPhaseConfig config = phaseConfigs[index];
 
-        _waveQueue.Clear();
+        // 切換波次配置時先清空殘留彈幕與 Pattern，避免舊波次物件遺留
+        ClearAllActiveProjectiles();
+
         int skippedNullPrefabCount = 0;
         string firstValidPrefabName = "<none>";
 
@@ -441,8 +496,6 @@ public abstract class BossStateMachine : MonoBehaviour
             }
         }
 
-        _activeBullets.Clear();
-        _activePatterns.Clear();
         _waveDelayTimer = 0f;
 
         if (_waveQueue.Count == 0)
@@ -453,20 +506,34 @@ public abstract class BossStateMachine : MonoBehaviour
 
         Debug.Log($"<color=cyan>[{bossName}] 載入攻擊波次: {config.label} (Index:{index}) 首個有效預製件: {firstValidPrefabName}，有效波數: {_waveQueue.Count}，跳過空 Prefab: {skippedNullPrefabCount}</color>");
     }
-    
+
     private void ExecuteAttackSequence()
     {
-        if (_waveDelayTimer > 0) { _waveDelayTimer -= Time.deltaTime; return; }
+        if (_waveDelayTimer > 0f)
+        {
+            _waveDelayTimer -= Time.deltaTime;
+            return;
+        }
 
         if (_waveQueue.Count > 0)
         {
             BulletWaveData nextWave = _waveQueue.Dequeue();
             if (nextWave.patternPrefab != null)
             {
-                GameObject patternObj = Instantiate(nextWave.patternPrefab, firePosition.position, Quaternion.identity);
+                Vector3 spawnPos = firePosition != null ? firePosition.position : transform.position;
+                GameObject patternObj = Instantiate(nextWave.patternPrefab, spawnPos, Quaternion.identity);
+
+                // ★ 生成當下立刻納管，避免非同步或延遲註冊造成空窗期誤判
+                RegisterActivePattern(patternObj);
+
                 if (patternObj.TryGetComponent(out AttackPatternBase patternScript))
                 {
                     patternScript.Execute(this, 1.0f, true);
+                }
+                else
+                {
+                    // 沒有 AttackPatternBase 的物件立即反註冊，避免卡死 WaitingForBullets
+                    UnregisterActivePattern(patternObj);
                 }
             }
             else

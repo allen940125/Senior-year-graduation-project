@@ -32,7 +32,7 @@ AnimatorController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Boss
+  m_Name: "\u9632\u6BD2\u8EDF\u9AD4Boss"
   serializedVersion: 6
   m_AnimatorParameters: []
   m_AnimatorLayers:

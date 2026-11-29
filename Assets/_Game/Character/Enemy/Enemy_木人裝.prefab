@@ -352,6 +352,12 @@ MonoBehaviour:
     - note: 
       patternPrefab: {fileID: 4989275966189868475, guid: abed57b195b649347b99691f2b942906, type: 3}
       delayBeforeNext: 0
+  - label: 
+    healthThreshold: 0
+    waveList:
+    - note: 
+      patternPrefab: {fileID: 4989275966189868475, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
+      delayBeforeNext: 0
   _currentPhase: 1
   _phaseTimerDisplay: 0
   _isProvoked: 0
@@ -465,7 +471,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossAction_SpawnShield
   targetPhase: 1
-  skipFirstNTriggers: 0
+  skipFirstNTriggers: 1
   maxTriggerCount: 0
   prefabToSpawn: {fileID: 6131491893710041281, guid: ae0a0bec20803424887409dff177d917, type: 3}
   spawnPoint: {fileID: 7974269408807771766}
@@ -588,7 +594,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1992103494201206248}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2740cdf44014ccd4ab6ac17546297e86, type: 3}
   m_Name: 
@@ -681,7 +687,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3081140744875720371, guid: e327156368ab4904e842514f91734fa8, type: 3}
+  m_Sprite: {fileID: 5488416831070599175, guid: 43e0cd180b3ceef43ab6f30ae33af3fb, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -701,7 +707,7 @@ Animator:
   m_GameObject: {fileID: 2865839645750683603}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: c8d5aebfd67e68649a936308cc46b99b, type: 2}
+  m_Controller: {fileID: 9100000, guid: 2e47e806cb047564c9ed88dec319bdb3, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -1069,8 +1075,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.79, y: 7.14, z: 3}
-  m_Center: {x: 0.42, y: 0, z: 0}
+  m_Size: {x: 2.79, y: 6.07, z: 3}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &9041520153868883836
 GameObject:
   m_ObjectHideFlags: 0

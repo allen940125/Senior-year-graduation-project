@@ -49,14 +49,18 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: cabe7636396513e45b33f4b82072fd1c, type: 3}
-  baseSpeed: 3
+  bulletPrefab: {fileID: 8034763294956535289, guid: fb20fecd225359546952b8f809a8cb08, type: 3}
+  baseSpeed: 1
   patternDamageMultiplier: 1
-  burstCount: 1
+  burstCount: 2
   burstInterval: 0.25
-  bulletCount: 1
-  angleBetweenBullets: 15
+  spreadMode: 1
+  bulletCount: 2
+  angleBetweenBullets: 5
+  randomSpreadAngle: 10
   trackDuration: 1.2
+  turnSpeed: 45
+  angryTurnSpeedMultiplier: 1.25
   lockDuration: 0.3
   visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   onlyShowCenterAimLine: 1
@@ -112,14 +116,18 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: cabe7636396513e45b33f4b82072fd1c, type: 3}
-  baseSpeed: 5
+  bulletPrefab: {fileID: 8034763294956535289, guid: fb20fecd225359546952b8f809a8cb08, type: 3}
+  baseSpeed: 1
   patternDamageMultiplier: 1
   burstCount: 2
   burstInterval: 0.25
-  bulletCount: 1
-  angleBetweenBullets: 15
+  spreadMode: 1
+  bulletCount: 2
+  angleBetweenBullets: 5
+  randomSpreadAngle: 10
   trackDuration: 1.2
+  turnSpeed: 45
+  angryTurnSpeedMultiplier: 1.25
   lockDuration: 0.3
   visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   onlyShowCenterAimLine: 1
@@ -175,14 +183,18 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: cabe7636396513e45b33f4b82072fd1c, type: 3}
-  baseSpeed: 7
+  bulletPrefab: {fileID: 8034763294956535289, guid: fb20fecd225359546952b8f809a8cb08, type: 3}
+  baseSpeed: 1
   patternDamageMultiplier: 1
-  burstCount: 3
+  burstCount: 2
   burstInterval: 0.25
-  bulletCount: 1
-  angleBetweenBullets: 15
+  spreadMode: 1
+  bulletCount: 2
+  angleBetweenBullets: 5
+  randomSpreadAngle: 10
   trackDuration: 1.2
+  turnSpeed: 45
+  angryTurnSpeedMultiplier: 1.25
   lockDuration: 0.3
   visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   onlyShowCenterAimLine: 1

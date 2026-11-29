@@ -401,7 +401,7 @@ MonoBehaviour:
     healthThreshold: 0
     waveList:
     - note: 
-      patternPrefab: {fileID: 0}
+      patternPrefab: {fileID: 4989275966189868475, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
       delayBeforeNext: 0
   - label: 
     healthThreshold: 0

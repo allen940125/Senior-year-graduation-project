@@ -101,8 +101,12 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1137605864647446437, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: canBeRotated
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1137605864647446437, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: commandToExecute
+      value: 
+      objectReference: {fileID: 11400000, guid: 2b6e763f694d8c0439d0eb9b18b61fb3, type: 2}
     - target: {fileID: 1415946407637418579, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 15.76
@@ -145,6 +149,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1622223137183768661, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1622223137183768661, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: allowRotateX
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1622223137183768661, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: allowRotateY
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2620100792044405252, guid: f297860abed8db24d868ce783605d27d, type: 3}
@@ -158,7 +170,7 @@ PrefabInstance:
     - target: {fileID: 6421792317839229550, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: _blueprint
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 11400000, guid: 8b459edfbf2e13a459e52f7de36aa987, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 725789283853132222, guid: f297860abed8db24d868ce783605d27d, type: 3}
@@ -198,8 +210,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 5, y: 3, z: 5}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 4.5143433, y: 2.2411637, z: 5}
+  m_Center: {x: 0.060705185, y: -0.16694379, z: 0}
 --- !u!4 &6209932501086708356 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 873792838055380852, guid: f297860abed8db24d868ce783605d27d, type: 3}
