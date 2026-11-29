@@ -159,6 +159,7 @@ public class TutorialManager : MonoBehaviour
         }
 
         // 等待玩家真的成功觸發攻擊按鈕
+        _isBossInIdle = false;
         yield return new WaitUntil(() => _hasAttackExecuted);
 
         if (attackButton3D != null)
@@ -168,7 +169,11 @@ public class TutorialManager : MonoBehaviour
         HideHighlight();
         UnlockAllButtons();
 
-        // 玩家完成第一次攻擊後：操作角色結語 + 玩家開工作管理員改數值
+        // ★ 按照企劃流程（「○玩家攻擊一次，敵人攻擊一次後」）：
+        // 玩家剛按完攻擊會觸發木人樁的反擊，先等木人樁把這波反擊打完、重新回到 Idle（或被打死），再播對話
+        yield return new WaitUntil(() => _isBossInIdle || _isCurrentBossDead);
+
+        // 玩家完成第一次攻擊且敵人反擊結束後：操作角色結語 + 玩家開工作管理員改數值
         yield return StartCoroutine(PlayTutorialDialogue("step5_after_first_attack"));
 
         // 放行，等待木人樁死亡
@@ -228,7 +233,7 @@ public class TutorialManager : MonoBehaviour
 
     /// <summary>
     /// 呼叫新版對話系統播放 Tutorial.ink 的指定段落（Knot），並等待該段對話結束。
-    /// 若場景中沒有 Dialoguecontroller，會自動動態建立一個，確保教學不會卡死。
+    /// 播放期間會自動暫停場上 BOSS 的狀態機與計時器（並清除殘留彈幕），確保對話時 BOSS 不會出手。
     /// </summary>
     private IEnumerator PlayTutorialDialogue(string knotName)
     {
@@ -248,6 +253,12 @@ public class TutorialManager : MonoBehaviour
             yield break;
         }
 
+        // ★ 對話開始前：若場上有 BOSS，立刻暫停 BOSS 狀態機與計時並清掉場上飛行的彈幕
+        if (_trackedBoss != null)
+        {
+            _trackedBoss.SetPaused(true, clearProjectilesOnPause: true);
+        }
+
         dc.StartDialogue(tutorialInkId, dialogueUI, knotName).Forget();
 
         // 等待對話真正啟動（最多等 5 秒防呆，避免 Addressables 或 CSV 缺失時永久卡死）
@@ -261,11 +272,18 @@ public class TutorialManager : MonoBehaviour
         if (!dc.DialogueIsPlaying)
         {
             Debug.LogWarning($"[TutorialManager] 對話 {tutorialInkId} ({knotName}) 未能成功啟動，自動放行後續流程。");
+            if (_trackedBoss != null) _trackedBoss.SetPaused(false);
             yield break;
         }
 
         // 等待玩家把這段對話看完
         yield return new WaitUntil(() => !dc.DialogueIsPlaying);
+
+        // ★ 對話結束後：恢復 BOSS 運作
+        if (_trackedBoss != null)
+        {
+            _trackedBoss.SetPaused(false);
+        }
     }
 
     private IEnumerator SpawnAndStartBattle(EntityBlueprintSO blueprint)

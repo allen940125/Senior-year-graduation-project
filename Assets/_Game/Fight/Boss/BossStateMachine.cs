@@ -64,6 +64,37 @@ public abstract class BossStateMachine : MonoBehaviour
     [SerializeField] protected float _phaseTimerDisplay;
     [SerializeField] protected bool _isProvoked = false;
     private bool _isBattleActive = false;
+    private bool _isPaused = false;
+    private bool _pendingCounterAttackWhilePaused = false;
+
+    public bool IsPaused => _isPaused;
+
+    /// <summary>
+    /// 暫停或恢復 BOSS 的狀態機計時與出手（供教學或戰鬥中對話使用）。
+    /// clearProjectilesOnPause 為 true 時，暫停當下會一併清除場上飛行中的殘留彈幕，避免對話中玩家被偷打。
+    /// </summary>
+    public void SetPaused(bool paused, bool clearProjectilesOnPause = true)
+    {
+        if (_isPaused == paused) return;
+        _isPaused = paused;
+
+        if (_isPaused)
+        {
+            if (clearProjectilesOnPause)
+            {
+                ClearAllActiveProjectiles();
+            }
+        }
+        else
+        {
+            // 解除暫停時，如果暫停期間曾被玩家攻擊觸發過反擊，現在補觸發
+            if (_pendingCounterAttackWhilePaused)
+            {
+                _pendingCounterAttackWhilePaused = false;
+                ProvokeToCounterAttack();
+            }
+        }
+    }
 
     // --- 內部資料結構 ---
     protected HashSet<GameObject> _activeBullets = new HashSet<GameObject>();
@@ -177,6 +208,12 @@ public abstract class BossStateMachine : MonoBehaviour
         if (_bossData != null && _bossData.CurrentHealth <= 0)
             return;
 
+        if (_isPaused)
+        {
+            _pendingCounterAttackWhilePaused = true;
+            return;
+        }
+
         _isBattleActive = true;
         _isProvoked = true;
         Debug.Log($"<color=green>[{bossName}] 結束休眠！展開下一輪大範圍攻擊！</color>");
@@ -244,7 +281,7 @@ public abstract class BossStateMachine : MonoBehaviour
 
     protected virtual void Update()
     {
-        if (!_isBattleActive || _currentPhase == BossPhase.Dead) return;
+        if (_isPaused || !_isBattleActive || _currentPhase == BossPhase.Dead) return;
 
         _phaseTimerDisplay = phaseTimer;
 
