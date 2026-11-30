@@ -36,6 +36,7 @@ public class TutorialManager : MonoBehaviour
     private bool _isCurrentBossDead = false;
     private bool _isWaitingForUITransform = false;
     private bool _hasFirstUITransformed = false;
+    private GameObject _firstSpawned3DButton = null;
 
     private BossStateMachine _trackedBoss;
 
@@ -79,9 +80,11 @@ public class TutorialManager : MonoBehaviour
         {
             var evt = GameManager.Instance.MainGameEvent;
             evt.SetSubscribe(evt.OnBossEnterIdlePhaseEvent, OnBossEnteredIdle);
-            // 若「UI 變 Object」實際發送的是 OnInventoryDumpTriggeredEvent，請直接替換這行
             evt.SetSubscribe(evt.OnItemDroppedInWorldEvent, OnFirstUITransformed);
         }
+
+        // ★ 監聽 4 顆按鈕中任意一顆被打壞並生成 3D 物件的事件
+        PhaseTransitionController.OnAnyPhase2Spawned += OnAnyButtonTransformedTo3D;
 
         StartCoroutine(RunTutorialFlow());
     }
@@ -99,6 +102,8 @@ public class TutorialManager : MonoBehaviour
     {
         UnbindCurrentBoss();
         UnlockAllButtons();
+
+        PhaseTransitionController.OnAnyPhase2Spawned -= OnAnyButtonTransformedTo3D;
 
         if (attackButton3D != null)
         {
@@ -184,13 +189,14 @@ public class TutorialManager : MonoBehaviour
         // ==========================================
         _isCurrentBossDead = false;
         _hasFirstUITransformed = false;
+        _firstSpawned3DButton = null;
         _isWaitingForUITransform = true;
 
         // 防毒軟體登場對話，講完後正式開打
         yield return StartCoroutine(PlayTutorialDialogue("step6_antivirus_appear"));
         yield return StartCoroutine(SpawnAndStartBattle(antivirusBlueprint));
 
-        // ★ 修正：同時等「UI 變 Object」或「BOSS 先被打死」，防止死鎖
+        // ★ 修正：同時等「任意一顆 UI 按鈕被打壞變 3D Object」或「BOSS 先被打死」，防止死鎖
         yield return new WaitUntil(() => _hasFirstUITransformed || _isCurrentBossDead);
         _isWaitingForUITransform = false;
 
@@ -204,7 +210,12 @@ public class TutorialManager : MonoBehaviour
             // 先播玩家發現 UI 變成物件的台詞（Dialogueshow 已支援 unscaledTime）
             yield return StartCoroutine(PlayTutorialDialogue("step7_ui_transformed"));
 
-            ShowHighlight3D(attackButton3D != null ? attackButton3D.gameObject : null, "拖曳與旋轉物件來抵擋彈幕（按空白鍵或點擊繼續）");
+            // ★ 優先高亮「剛剛被打壞並新生成的 3D 按鈕」（4 顆中任意一顆），若無才退回 attackButton3D
+            GameObject highlightTarget = _firstSpawned3DButton != null
+                ? _firstSpawned3DButton
+                : (attackButton3D != null ? attackButton3D.gameObject : null);
+
+            ShowHighlight3D(highlightTarget, "拖曳與旋轉物件來抵擋彈幕（按空白鍵或點擊繼續）");
 
             yield return null;
             yield return new WaitUntil(() => Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0));
@@ -419,6 +430,15 @@ public class TutorialManager : MonoBehaviour
     // ==========================================
     private void OnBossEnteredIdle(BossEnterIdlePhaseEvent evt) => _isBossInIdle = true;
     private void OnAttackButtonExecuted() => _hasAttackExecuted = true;
+
+    private void OnAnyButtonTransformedTo3D(GameObject spawned3DObj)
+    {
+        if (_isWaitingForUITransform && !_hasFirstUITransformed)
+        {
+            _firstSpawned3DButton = spawned3DObj;
+            _hasFirstUITransformed = true;
+        }
+    }
 
     private void OnFirstUITransformed(ItemDroppedInWorldEvent evt)
     {
