@@ -254,15 +254,16 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
+  useAbsoluteTimeline: 1
   steps:
   - pattern: {fileID: 7997282953336351005}
     delayBefore: 0.5
   - pattern: {fileID: 1895597292499683455}
-    delayBefore: 2
+    delayBefore: 1.5
   - pattern: {fileID: 7318780976943821071}
-    delayBefore: 1
+    delayBefore: 3
   - pattern: {fileID: 3977090262721929470}
-    delayBefore: 2
+    delayBefore: 4
 --- !u!1 &7980416910954155970
 GameObject:
   m_ObjectHideFlags: 0

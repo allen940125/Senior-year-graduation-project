@@ -50,6 +50,7 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
+  useAbsoluteTimeline: 1
   steps:
   - pattern: {fileID: 8672705388122424792}
     delayBefore: 0.5
@@ -103,7 +104,7 @@ MonoBehaviour:
   warningTime: 1
   warningPrefab: {fileID: 0}
   pipePrefab: {fileID: 8034763294956535289, guid: 1d2b713d76cb27744a53fe82c5d2b578, type: 3}
-  baseSpeed: 3
+  baseSpeed: 5
   patternDamageMultiplier: 1
   singlePipeHeight: 15
   pipeCount: 30
@@ -112,7 +113,7 @@ MonoBehaviour:
   spawnOffset: {x: 10, y: 0}
   moveDirection: {x: -1, y: 0}
   curveMode: 0
-  maxAmplitudeY: 2.75
+  maxAmplitudeY: 2
   waveCycles: 1.5
   randomStartPhase: 1
   maxStepDeltaY: 1.2

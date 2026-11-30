@@ -395,7 +395,7 @@ MonoBehaviour:
     healthThreshold: 0
     waveList:
     - note: 
-      patternPrefab: {fileID: 4989275966189868475, guid: 8b446385c2471ce479c843af04f586d8, type: 3}
+      patternPrefab: {fileID: 9036664765759256070, guid: 3568741f2a1053447a223594f70f41ef, type: 3}
       delayBeforeNext: 0
   - label: 
     healthThreshold: 0
@@ -403,17 +403,23 @@ MonoBehaviour:
     - note: 
       patternPrefab: {fileID: 4989275966189868475, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
       delayBeforeNext: 0
-  - label: 
-    healthThreshold: 0
-    waveList:
     - note: 
-      patternPrefab: {fileID: 4989275966189868475, guid: e30bc24317eca464b958eeb32e06a8cb, type: 3}
+      patternPrefab: {fileID: 4989275966189868475, guid: b026bad70429fbb418bf6ee3e3c777ae, type: 3}
       delayBeforeNext: 0
   - label: 
     healthThreshold: 0
     waveList:
     - note: 
-      patternPrefab: {fileID: 4989275966189868475, guid: 4ee6964d790535948a83a842bc67d7d9, type: 3}
+      patternPrefab: {fileID: 4989275966189868475, guid: 2d4930ba375a70947982665a82945b87, type: 3}
+      delayBeforeNext: 0
+  - label: 
+    healthThreshold: 0
+    waveList:
+    - note: 
+      patternPrefab: {fileID: 4989275966189868475, guid: f2fe53349d96a2648bedda9a66d2f5fe, type: 3}
+      delayBeforeNext: 0
+    - note: 
+      patternPrefab: {fileID: 4989275966189868475, guid: 25cc144933d0c5c4bb66857cc2fc658b, type: 3}
       delayBeforeNext: 0
   _currentPhase: 1
   _phaseTimerDisplay: 0
