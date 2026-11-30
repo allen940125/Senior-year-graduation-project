@@ -39,9 +39,9 @@ MonoBehaviour:
     shapeRotationOffset: {x: 0, y: 0, z: 0}
   bounceLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 832
   baseSpeed: 10
-  maxBounces: 1
+  maxBounces: 0
   maxPredictionDistance: 100
   maxBounceAngleJitter: 0
   jitterFirstBounceOnly: 0

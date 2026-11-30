@@ -14,6 +14,7 @@ public class BulletDataSO : AttackDataSO
     
     [Header("★ 飛行與反彈行為")]
     public float baseSpeed = 10f;
+    [Tooltip("-1 = 無限次反彈；0 = 不反彈（撞牆即銷毀）；>0 = 最多反彈次數（超過次數後再撞牆即銷毀）")]
     public int maxBounces = 3;
     public float maxPredictionDistance = 50f;
 
@@ -38,7 +39,10 @@ public class BulletDataSO : AttackDataSO
         // 為了效能，我們在這裡宣告一個暫存的 HitBuffer
         RaycastHit[] tempBuffer = new RaycastHit[4]; 
 
-        for (int i = 0; i <= maxBounces; i++)
+        // 若 maxBounces < 0 (無限反彈)，預測線最多算 16 次反彈防無窮迴圈
+        int predictionBounceLimit = maxBounces < 0 ? 16 : maxBounces;
+
+        for (int i = 0; i <= predictionBounceLimit; i++)
         {
             if (remainingDistance <= 0.0001f) break;
 

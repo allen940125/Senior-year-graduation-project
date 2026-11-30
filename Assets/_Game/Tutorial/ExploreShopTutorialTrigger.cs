@@ -3,14 +3,16 @@ using Cysharp.Threading.Tasks;
 using Game.UI;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
 /// <summary>
 /// 探索場景（AdventureScene）的商店新手教學觸發器。
-/// 當玩家完成新手教學戰鬥、第一次切換到探索場景時，會自動依序執行：
-/// 1. 播放「有商店欸。」(step9_explore_shop_intro)
-/// 2. 自動打開商店（或等待玩家打開商店）
-/// 3. 播放「對了，把恢復UI的code寫在這邊就好了...」(step10_explore_shop_open)
-/// 4. 觸發 onAddRestoreUIOption 事件（可在 Inspector 綁定「商店增加恢復 UI 選項」的邏輯）並標記完成。
+/// 流程：
+/// 1. 進入探索場景時先播放：「有商店欸。」(step9_explore_shop_intro)
+/// 2. 接著進入「等待觸發」狀態：等玩家按下商店按鈕（或 StoreMenu 被打開、或外部呼叫 TriggerOnShopOpened()）
+/// 3. 商店打開後播放：「對了，把恢復UI的code寫在這邊就好了。」(step10_explore_shop_open)
+/// 4. 觸發 onAddRestoreUIOption 事件（讓商店選項增加恢復 UI）
+/// 5. 接著播放：「價格就先隨便填一個數好了。大不了之後再改掉。」(step11_explore_shop_price)
 /// </summary>
 public class ExploreShopTutorialTrigger : MonoBehaviour
 {
@@ -18,15 +20,41 @@ public class ExploreShopTutorialTrigger : MonoBehaviour
     [SerializeField] private int tutorialInkId = 3001;
     [SerializeField] private UIType dialogueUI = UIType.DialogueWindowNew;
 
-    [Header("商店流程設定")]
-    [Tooltip("勾選：講完『有商店欸』之後自動幫玩家打開 StoreMenu；不勾選：等玩家自己打開 StoreMenu 後才播下一句。")]
-    [SerializeField] private bool autoOpenStoreMenu = true;
-    [Tooltip("若場景裡不管有沒有先打過戰鬥教學都要強制測試商店教學，可勾選此項。")]
+    [Header("觸發方式設定")]
+    [Tooltip("可選：把場景上的『商店按鈕 (Button)』拖進來，玩家按下去就會觸發後續教學；若留空，也會自動偵測 UIManager 是否開啟了 StoreMenu，或由你在按鈕 OnClick 呼叫 TriggerOnShopOpened()。")]
+    [SerializeField] private Button shopButton;
+    [Tooltip("若在 Editor 單獨測試探索場景（沒先打過前面戰鬥教學），打勾即可強制啟用。")]
     [SerializeField] private bool forceRunInEditorTest = false;
 
-    [Header("商店增加恢復 UI 選項事件")]
-    [Tooltip("當玩家講完『把恢復UI的code寫在這邊就好了』時觸發，可綁定商店新增恢復 UI 商品的方法。")]
+    [Header("○ 商店選項增加恢復 UI 事件")]
+    [Tooltip("在講完『把恢復UI的code寫在這邊就好了』之後、講『價格就先隨便填一個數好了』之前觸發！可在此綁定增加恢復 UI 商品的邏輯。")]
     public UnityEvent onAddRestoreUIOption;
+
+    private bool _shopTriggered = false;
+
+    private void Awake()
+    {
+        if (shopButton != null)
+        {
+            shopButton.onClick.AddListener(TriggerOnShopOpened);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (shopButton != null)
+        {
+            shopButton.onClick.RemoveListener(TriggerOnShopOpened);
+        }
+    }
+
+    /// <summary>
+    /// 供外部按鈕（例如商店按鈕的 OnClick 或 InteractableObject 的 OnInteracted）手動呼叫來觸發商店對話。
+    /// </summary>
+    public void TriggerOnShopOpened()
+    {
+        _shopTriggered = true;
+    }
 
     private void Start()
     {
@@ -54,30 +82,24 @@ public class ExploreShopTutorialTrigger : MonoBehaviour
             yield break;
         }
 
-        // 1. 探索場景畫面：「有商店欸」
+        // 1. ▲探索場景畫面 玩家：「有商店欸」
         yield return StartCoroutine(PlayDialogueKnot("step9_explore_shop_intro"));
 
-        // 2. 打開商店（或等商店被打開）
-        var ui = GameManager.Instance.UIManager;
-        if (ui != null)
-        {
-            if (autoOpenStoreMenu && !ui.IsPanelOpen(UIType.StoreMenu))
-            {
-                ui.OpenPanel<StoreMenu>(UIType.StoreMenu).Forget();
-            }
+        // 2. ○等待玩家按下商店（不管是按了綁定的 shopButton、外部呼叫 TriggerOnShopOpened()、或是 UIManager 開啟了 StoreMenu 都會放行）
+        yield return new WaitUntil(() =>
+            _shopTriggered ||
+            (GameManager.Instance?.UIManager != null && GameManager.Instance.UIManager.IsPanelOpen(UIType.StoreMenu)));
 
-            // 等待商店面板開啟完成
-            yield return new WaitUntil(() => ui.IsPanelOpen(UIType.StoreMenu));
-        }
-
-        // 注意：因為 UIManager 是「單一焦點堆疊」，若 StoreMenu 是 Menu 類型，
-        // 直接再開 DialogueWindowNew 可能會被 UIManager 擋住或蓋過，所以若需要同時顯示，也可在關店後或直接播：
+        // 3. 玩家：「對了，把恢復UI的code寫在這邊就好了。」
         yield return StartCoroutine(PlayDialogueKnot("step10_explore_shop_open"));
 
-        // 3. 觸發「商店選項增加恢復 UI」事件
+        // 4. ○商店選項增加恢復UI
         onAddRestoreUIOption?.Invoke();
 
-        // 4. 標記商店教學已完成，下次進探索場景不會再播
+        // 5. 玩家：「價格就先隨便填一個數好了。大不了之後再改掉。」
+        yield return StartCoroutine(PlayDialogueKnot("step11_explore_shop_price"));
+
+        // 6. 標記商店教學已完成，下次進探索場景不會再播
         GameManager.Instance.HasCompletedShopTutorial = true;
     }
 

@@ -10,11 +10,14 @@ public class PatternSequence : AttackPatternBase
         [Tooltip("要執行的攻擊模式")]
         public AttackPatternBase pattern;
 
-        [Tooltip("執行此步驟前等待的秒數")]
+        [Tooltip("絕對時間軸模式：從 0 秒開始算，在第幾秒觸發（例如 0.5 與 7 代表第 0.5 秒與第 7 秒觸發）。\n相對間隔模式：距離上一個步驟『觸發當下』再隔幾秒觸發。")]
         public float delayBefore;
     }
 
     [Header("序列設定")]
+    [Tooltip("勾選（預設）：每個步驟的秒數代表從 0 秒開始的『絕對時間軸』（例如填 0.5 與 7，就是在第 0.5 秒與第 7 秒直接觸發，不等上一個結束）。\n取消勾選：每個步驟的秒數代表距離上一個步驟『觸發後』的間隔秒數（同樣不等上一個結束）。")]
+    public bool useAbsoluteTimeline = true;
+
     [Tooltip("依序執行的攻擊步驟")]
     public List<PatternStep> steps = new List<PatternStep>();
 
@@ -41,6 +44,9 @@ public class PatternSequence : AttackPatternBase
 
     private IEnumerator RunSequenceRoutine(BossStateMachine boss, float speedMultiplier, bool isAngry)
     {
+        int remainingSteps = 0;
+        float accumulatedRelativeTime = 0f;
+
         foreach (var step in steps)
         {
             if (step.pattern == null)
@@ -48,27 +54,74 @@ public class PatternSequence : AttackPatternBase
                 continue;
             }
 
-            float waitTime = isAngry ? step.delayBefore * 0.8f : step.delayBefore;
-            if (waitTime > 0f)
+            float rawTime = Mathf.Max(0f, step.delayBefore);
+            float triggerTime;
+
+            if (useAbsoluteTimeline)
             {
-                yield return new WaitForSeconds(waitTime);
+                // ★ 絕對時間軸：每個步驟填幾秒，就是從序列開始 (t = 0) 後的第幾秒直接觸發
+                triggerTime = isAngry ? rawTime * 0.8f : rawTime;
+            }
+            else
+            {
+                // 相對間隔時間軸：從上一個步驟「觸發的那一刻」往後推算，同樣不等上一個結束
+                float interval = isAngry ? rawTime * 0.8f : rawTime;
+                accumulatedRelativeTime += interval;
+                triggerTime = accumulatedRelativeTime;
             }
 
-            bool completed = false;
-            System.Action onFinished = () => completed = true;
-
-            step.pattern.PatternFinished += onFinished;
-            step.pattern.Execute(boss, speedMultiplier, isAngry);
-
-            if (!step.pattern.IsFinished)
+            remainingSteps++;
+            StartCoroutine(ExecuteSingleStepAtTime(step.pattern, triggerTime, boss, speedMultiplier, isAngry, () =>
             {
-                yield return new WaitUntil(() => completed);
-            }
+                remainingSteps--;
+            }));
+        }
 
-            step.pattern.PatternFinished -= onFinished;
+        // 等待時間軸上的所有步驟都觸發並執行完畢，整個 PatternSequence 才算結束
+        if (remainingSteps > 0)
+        {
+            yield return new WaitUntil(() => remainingSteps <= 0);
         }
 
         FinishPattern();
+    }
+
+    private IEnumerator ExecuteSingleStepAtTime(
+        AttackPatternBase pattern,
+        float triggerTime,
+        BossStateMachine boss,
+        float speedMultiplier,
+        bool isAngry,
+        System.Action onStepCompleted)
+    {
+        if (triggerTime > 0f)
+        {
+            yield return new WaitForSeconds(triggerTime);
+        }
+
+        if (pattern == null)
+        {
+            onStepCompleted?.Invoke();
+            yield break;
+        }
+
+        bool completed = false;
+        System.Action onFinished = () => completed = true;
+
+        pattern.PatternFinished += onFinished;
+        pattern.Execute(boss, speedMultiplier, isAngry);
+
+        if (!pattern.IsFinished)
+        {
+            yield return new WaitUntil(() => completed || pattern == null || pattern.IsFinished);
+        }
+
+        if (pattern != null)
+        {
+            pattern.PatternFinished -= onFinished;
+        }
+
+        onStepCompleted?.Invoke();
     }
 
     [ContextMenu("測試發射序列")]

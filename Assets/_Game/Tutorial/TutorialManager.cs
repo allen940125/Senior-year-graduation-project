@@ -200,6 +200,13 @@ public class TutorialManager : MonoBehaviour
         yield return new WaitUntil(() => _hasFirstUITransformed || _isCurrentBossDead);
         _isWaitingForUITransform = false;
 
+        // ★ 等防毒軟體這一波攻擊結束、正式進入 Idle 階段（或死掉）後，再跳出 3D 物件教學對話與挖洞提示
+        if (!_isCurrentBossDead && _trackedBoss != null && _trackedBoss.CurrentPhase != BossStateMachine.BossPhase.Idle)
+        {
+            _isBossInIdle = false;
+            yield return new WaitUntil(() => _isBossInIdle || _isCurrentBossDead);
+        }
+
         // ==========================================
         // 階段三：只有在 BOSS 還沒死的情況下，才跳對話與拖曳旋轉提示
         // ==========================================

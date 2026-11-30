@@ -220,6 +220,20 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
                     GameManager.Instance.MainGameEvent.Send(new CameraShakeEvent { Intensity = bulletData.shakeIntensity, Duration = bulletData.shakeDuration });
                 }
 
+                // ★ 檢查反彈次數上限：
+                // maxBounces < 0 (-1)：無限反彈
+                // maxBounces == 0：不能反彈，撞牆直接播特效並銷毀
+                // maxBounces > 0：反彈達上限次數後，下次撞牆直接播特效並銷毀
+                int allowedBounces = bulletData != null ? bulletData.maxBounces : 0;
+                if (allowedBounces >= 0 && _bounceCount >= allowedBounces)
+                {
+                    Vector3 flatNormal = new Vector3(nearestWallHit.normal.x, nearestWallHit.normal.y, 0f).normalized;
+                    Vector3 pureReflection = Vector3.Reflect(currentDirection, flatNormal).normalized;
+                    SpawnHitEffect(nearestWallHit.point, flatNormal, pureReflection);
+                    Destroy(gameObject);
+                    return;
+                }
+
                 ProcessBounceTarget(nearestWallHit);
                 transform.position += currentDirection * COLLISION_SKIN;
                 remainingDistance = Mathf.Max(0f, remainingDistance - COLLISION_SKIN);

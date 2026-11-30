@@ -323,6 +323,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TrajectoryVisualizer
       objectReference: {fileID: 0}
+    - target: {fileID: 3377669041313544353, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6465150471438292125, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
