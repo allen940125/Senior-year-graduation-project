@@ -90,8 +90,13 @@
 -> END
 
 === step10_explore_shop_open ===
-# synopsis: 在商店中加入恢復 UI 的選項。
+# synopsis: 打開商店後決定把恢復 UI 的程式碼寫在商店裡。
 # speaker: 玩家
 對了，把恢復UI的code寫在這邊就好了。
+-> END
+
+=== step11_explore_shop_price ===
+# synopsis: 商店選項增加恢復 UI 後設定價格。
+# speaker: 玩家
 價格就先隨便填一個數好了。大不了之後再改掉。
 -> END

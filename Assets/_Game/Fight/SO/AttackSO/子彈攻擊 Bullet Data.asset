@@ -41,7 +41,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 768
   baseSpeed: 10
-  maxBounces: 1
+  maxBounces: -1
   maxPredictionDistance: 100
   maxBounceAngleJitter: 0
   jitterFirstBounceOnly: 0
+  alignRotationWithDirection: 1

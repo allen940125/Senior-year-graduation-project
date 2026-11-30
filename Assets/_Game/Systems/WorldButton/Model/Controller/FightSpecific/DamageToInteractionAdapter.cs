@@ -59,7 +59,7 @@ public class DamageToInteractionAdapter : MonoBehaviour, IEntityRuntimeDependent
         // 鎖死/解鎖物理拖曳
         if (_metaEntity != null)
         {
-            _metaEntity.SetInteractable(!isBroken, !isBroken);
+            //_metaEntity.SetInteractable(!isBroken, !isBroken);
         }
 
         // 修改按鈕效能與開關

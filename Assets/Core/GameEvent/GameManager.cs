@@ -47,6 +47,7 @@ public class GameManager : Singleton<GameManager>
     
     // 放在 GameManager.cs 裡
     public bool HasCompletedTutorialBattle { get; set; } = false;
+    public bool HasCompletedShopTutorial { get; set; } = false;
 
     protected override void Awake()
     {
