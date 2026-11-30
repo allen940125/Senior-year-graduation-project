@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3882232641607372702}
   - component: {fileID: 64665784086816871}
   m_Layer: 0
-  m_Name: "\u6CE2\u6B210-\u4E0B\u99AC\u5A01 1"
+  m_Name: "\u6CE2\u6B214"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103,16 +103,16 @@ MonoBehaviour:
   warningTime: 1
   warningPrefab: {fileID: 0}
   pipePrefab: {fileID: 8034763294956535289, guid: 1d2b713d76cb27744a53fe82c5d2b578, type: 3}
-  baseSpeed: 6
+  baseSpeed: 3
   patternDamageMultiplier: 1
   singlePipeHeight: 15
   pipeCount: 30
-  pipeSpacing: 3.5
-  gapHeight: 6.58
+  pipeSpacing: 3
+  gapHeight: 5
   spawnOffset: {x: 10, y: 0}
   moveDirection: {x: -1, y: 0}
   curveMode: 0
-  maxAmplitudeY: 3.23
+  maxAmplitudeY: 2.75
   waveCycles: 1.5
   randomStartPhase: 1
   maxStepDeltaY: 1.2
@@ -120,8 +120,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
-      time: -0.0063705444
-      value: 1
+      time: 0
+      value: -1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -129,17 +129,8 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.4824152
-      value: -0.313551
-      inSlope: 1.4920254
-      outSlope: 1.4920254
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 0.91172117
-      value: 0.78184795
+      time: 1
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0

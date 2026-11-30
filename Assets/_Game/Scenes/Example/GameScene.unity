@@ -1084,7 +1084,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1992103494201206248, guid: 5ab97544bbe0bbc44b16d0a8f48e2e44, type: 3}
       propertyPath: m_Name
-      value: "Enemy_\u6728\u4EBA\u88DD"
+      value: "Enemy_\u6728\u4EBA\u6A01"
       objectReference: {fileID: 0}
     - target: {fileID: 1992103494201206248, guid: 5ab97544bbe0bbc44b16d0a8f48e2e44, type: 3}
       propertyPath: m_IsActive
@@ -1092,7 +1092,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2780442333805136373, guid: 5ab97544bbe0bbc44b16d0a8f48e2e44, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2780442333805136373, guid: 5ab97544bbe0bbc44b16d0a8f48e2e44, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2083,63 +2083,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 2382524369942867951, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
   m_PrefabInstance: {fileID: 1781052932}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &605200537
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 3882232641607372702, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3882232641607372702, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3882232641607372702, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3882232641607372702, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3882232641607372702, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3882232641607372702, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3882232641607372702, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3882232641607372702, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3882232641607372702, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3882232641607372702, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4989275966189868475, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
-      propertyPath: m_Name
-      value: "\u6CE2\u6B213 (1)"
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
 --- !u!4 &657330878 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3882232641607372702, guid: 24fd601cec89b9345b7b11ecf2bfd20c, type: 3}
@@ -8256,7 +8199,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4204572018304514652, guid: 93504ec685c306545ac7da84bce2cbca, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7016606418736028584, guid: 93504ec685c306545ac7da84bce2cbca, type: 3}
       propertyPath: m_LocalPosition.x
@@ -8848,4 +8791,3 @@ SceneRoots:
   - {fileID: 5128074408029469574}
   - {fileID: 1045165544}
   - {fileID: 696465459}
-  - {fileID: 605200537}

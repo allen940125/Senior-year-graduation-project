@@ -158,7 +158,7 @@ GameObject:
   - component: {fileID: 3882232641607372702}
   - component: {fileID: 799102612039820786}
   m_Layer: 0
-  m_Name: "\u6CE2\u6B213"
+  m_Name: "\u6CE2\u6B213_\u5168\u57DF\u653B\u64CA"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
