@@ -201,11 +201,11 @@ MonoBehaviour:
   singlePipeHeight: 15
   pipeCount: 30
   pipeSpacing: 3
-  gapHeight: 4
+  gapHeight: 3.5
   spawnOffset: {x: 10, y: 0}
   moveDirection: {x: -1, y: 0}
   curveMode: 0
-  maxAmplitudeY: 2.5
+  maxAmplitudeY: 4
   waveCycles: 1.5
   randomStartPhase: 1
   maxStepDeltaY: 1.2
