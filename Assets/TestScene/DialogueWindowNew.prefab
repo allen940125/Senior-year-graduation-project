@@ -97,11 +97,11 @@ MonoBehaviour:
     sprite: {fileID: 4498556367033041641, guid: 75533db6cb36df9469c2375d0d871e74, type: 3}
   - key: boss5_silhouette
     sprite: {fileID: -855298285791758126, guid: c87848b4c1e2e9b4ebf3a1b0193e6ecc, type: 3}
-  - key: 
+  - key: protagonist
     sprite: {fileID: -4380494521951243042, guid: 8d1d25066e2bd5a4782280c4fad0915e, type: 3}
-  - key: 
+  - key: dextra
     sprite: {fileID: 268998020273346717, guid: fd66774838c7d334e80d08349930be21, type: 3}
-  - key: 
+  - key: aegis
     sprite: {fileID: 3191924909704675218, guid: 5f87a96bab995644d81a7f2629cad19e, type: 3}
   skipButton: {fileID: 1212060411118126841}
   synopsisPopup: {fileID: 3965781792122709517}
@@ -256,7 +256,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -531, y: 158}
+  m_AnchoredPosition: {x: 525, y: 158}
   m_SizeDelta: {x: 500, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6911417839561918652
@@ -2229,7 +2229,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 525, y: 162}
+  m_AnchoredPosition: {x: -531, y: 162}
   m_SizeDelta: {x: 500, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7647598069839544518

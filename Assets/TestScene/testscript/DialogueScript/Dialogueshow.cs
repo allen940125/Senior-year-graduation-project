@@ -75,15 +75,27 @@ public class Dialogueshow : BasePanel
     // 避免開場時從別的畫面接過來會閃一下背景 / 立繪。
     private bool isFirstAdvance;
 
+    /// <summary>當 Ink 標籤出現 # event: xxx 時觸發，供外部腳本（如教學 / BOSS 演出）同步執行特效。</summary>
+    public static event System.Action<string> OnInkEvent;
+
     public void Init()
     {
         isFirstAdvance = true;
+        lastActivePortrait = null;
+        pendingPortraitToBrighten = null;
+        pendingRelicKey = null;
         StopNarrationShake();
         Debug.Log("[Dialogue] Init() 被呼叫");
 
         portraitMap = new Dictionary<string, Sprite>();
-        foreach (var entry in portraitDatabase)
-            portraitMap[entry.key] = entry.sprite;
+        if (portraitDatabase != null)
+        {
+            foreach (var entry in portraitDatabase)
+            {
+                if (entry != null && !string.IsNullOrWhiteSpace(entry.key) && entry.sprite != null)
+                    portraitMap[entry.key.Trim()] = entry.sprite;
+            }
+        }
 
         HideChoices();
         synopsisPopup.SetActive(false);
@@ -95,6 +107,7 @@ public class Dialogueshow : BasePanel
         synopsisConfirmButton.onClick.AddListener(OnSkipConfirmed);
         synopsisCancelButton.onClick.RemoveAllListeners();
         synopsisCancelButton.onClick.AddListener(OnSkipCancelled);
+        typewriter.onTextShowed.RemoveListener(OnTypewriterFinished);
         typewriter.onTextShowed.AddListener(OnTypewriterFinished);
 
         leftPortrait.gameObject.SetActive(false);
@@ -145,8 +158,12 @@ public class Dialogueshow : BasePanel
 
             if (!string.IsNullOrWhiteSpace(line))
             {
+                if (pendingPortraitToBrighten != null)
+                {
+                    FadePortraitIn(pendingPortraitToBrighten).Forget();
+                    pendingPortraitToBrighten = null;
+                }
                 typewriter.ShowText(line);
-                // 立繪淡入變亮的時機交給 onTextShowed 統一處理，這裡先不做
             }
             else
             {
@@ -310,20 +327,35 @@ public class Dialogueshow : BasePanel
 
     private void HandleTags(List<string> tags)
     {
+        bool hasSpeakerTag = false;
+        bool hasBrightPortraitTag = false;
+
         foreach (var raw in tags)
         {
             string tag = raw.Trim();
 
             if (tag.StartsWith("speaker:"))
             {
+                hasSpeakerTag = true;
                 ApplySpeaker(tag.Substring("speaker:".Length).Trim());
             }
             else if (tag.StartsWith("portrait:"))
             {
                 var parts = tag.Substring("portrait:".Length).Trim()
                     .Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length >= 2)
+                if (parts.Length == 1)
+                {
+                    if (parts[0] == "none")
+                        ClearAllPortraits();
+                    else if (parts[0] == "dim")
+                        DimActivePortrait();
+                }
+                else if (parts.Length >= 2)
+                {
+                    if (parts[1] != "none" && parts[1] != "dim")
+                        hasBrightPortraitTag = true;
                     SetPortrait(parts[0], parts[1]);
+                }
             }
             else if (tag.StartsWith("bg:"))
             {
@@ -345,6 +377,16 @@ public class Dialogueshow : BasePanel
             {
                 SceneLoopSfx.PlayKey(tag.Substring("loop:".Length).Trim());       // # loop: wave
             }
+            else if (tag.StartsWith("event:"))
+            {
+                OnInkEvent?.Invoke(tag.Substring("event:".Length).Trim());        // # event: dextra_buff
+            }
+        }
+
+        // 當切換說話者（例如輪到無立繪的「玩家」或「旁白」）且本句未指定要亮起任何立繪時，自動將場上亮著的立繪壓暗保留
+        if (hasSpeakerTag && !hasBrightPortraitTag)
+        {
+            DimActivePortrait();
         }
         //檢查INK的內容，是在說話還是立繪
     }
@@ -420,6 +462,32 @@ public class Dialogueshow : BasePanel
         //讀INK裡對立繪位置的設定
     }
 
+    private void DimActivePortrait()
+    {
+        if (lastActivePortrait != null && lastActivePortrait.gameObject.activeSelf)
+        {
+            BumpFadeVersion(lastActivePortrait);
+            lastActivePortrait.color = portraitDimColor;
+        }
+        pendingPortraitToBrighten = null;
+        lastActivePortrait = null;
+    }
+
+    private void ClearAllPortraits()
+    {
+        Image[] slots = { leftPortrait, rightPortrait, CenterPortrait };
+        foreach (var slot in slots)
+        {
+            if (slot != null && slot.gameObject.activeSelf)
+            {
+                int version = BumpFadeVersion(slot);
+                FadePortraitOut(slot, version).Forget();
+            }
+        }
+        pendingPortraitToBrighten = null;
+        lastActivePortrait = null;
+    }
+
     private void SetPortrait(string side, string key)
     {
         Image target = GetPortraitSlot(side);
@@ -430,9 +498,22 @@ public class Dialogueshow : BasePanel
             int version = BumpFadeVersion(target);
             FadePortraitOut(target, version).Forget();
             if (lastActivePortrait == target) lastActivePortrait = null;
+            if (pendingPortraitToBrighten == target) pendingPortraitToBrighten = null;
             return;
         }
         //立繪消失
+
+        if (key == "dim")
+        {
+            if (target.gameObject.activeSelf)
+            {
+                BumpFadeVersion(target);
+                target.color = portraitDimColor;
+            }
+            if (lastActivePortrait == target) lastActivePortrait = null;
+            if (pendingPortraitToBrighten == target) pendingPortraitToBrighten = null;
+            return;
+        }
 
         if (!portraitMap.TryGetValue(key, out var sprite))
         {
@@ -442,15 +523,23 @@ public class Dialogueshow : BasePanel
 
         BumpFadeVersion(target);
 
+        bool alreadyBrightSameSprite = target.gameObject.activeSelf
+            && target.sprite == sprite
+            && lastActivePortrait == target;
+
         target.sprite = sprite;
-        target.color = portraitDimColor;
+        if (!alreadyBrightSameSprite)
+            target.color = portraitDimColor;
         target.gameObject.SetActive(true);
         //如果有人在說話，就去找立繪，並壓暗
 
         if (lastActivePortrait != null && lastActivePortrait != target && lastActivePortrait.gameObject.activeSelf)
+        {
+            BumpFadeVersion(lastActivePortrait);
             lastActivePortrait.color = portraitDimColor;
+        }
 
-        pendingPortraitToBrighten = target;
+        pendingPortraitToBrighten = alreadyBrightSameSprite ? null : target;
         lastActivePortrait = target;
         //如果上一個亮著(在說話)的立繪存在且不是同一個位置(換人說話)，且需要他仍然存在則壓暗。
     }
@@ -517,17 +606,27 @@ public class Dialogueshow : BasePanel
 
     private async UniTaskVoid FadePortraitIn(Image target)
     {
+        if (target == null) return;
+        int version = portraitFadeVersion.TryGetValue(target, out var startVersion) ? startVersion : 0;
+
         float elapsed = 0f;
         Color from = portraitDimColor;
         Color to = Color.white;
 
         while (elapsed < portraitFadeInDuration)
         {
+            if (target == null || (portraitFadeVersion.TryGetValue(target, out var cur) && cur != version))
+                return;
+
             elapsed += Time.unscaledDeltaTime;
             target.color = Color.Lerp(from, to, elapsed / portraitFadeInDuration);
             await UniTask.Yield();
         }
-        target.color = to;
+
+        if (target != null && (!portraitFadeVersion.TryGetValue(target, out var finalVersion) || finalVersion == version))
+        {
+            target.color = to;
+        }
         //淡入設定
     }
 

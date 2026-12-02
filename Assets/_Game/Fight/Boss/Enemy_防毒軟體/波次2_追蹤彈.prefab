@@ -49,7 +49,7 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: bb9640aae3d37b64e8a5b0a64a0a9a3e, type: 3}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 3cd73791c897eb74eb77e68d7a29c7b8, type: 3}
   baseSpeed: 5
   spawnInterval: 0.05
   patternDamageMultiplier: 1

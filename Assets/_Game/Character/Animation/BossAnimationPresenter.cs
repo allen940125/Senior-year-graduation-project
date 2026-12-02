@@ -23,11 +23,16 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
     [SerializeField] private string lowHealthIdleState = "";
     [SerializeField] private string lowHealthHitState = "";
 
+    [Header("覆寫狀態行為（例如 Attacking 期間持續播放）")]
+    [Tooltip("勾選後，處於 OverrideState（如 Attacking）期間受擊不會切去播 Hit，避免打斷攻擊動作")]
+    [SerializeField] private bool ignoreHitDuringOverride = true;
+
     private EntityRuntime _entityData;
     private bool _isPlayingHit;
     private bool _skipHitCheckNextUpdate;
     private bool _isDead;
     private string _activeHitState;
+    private string _overrideState;
 
     private void Awake()
     {
@@ -68,11 +73,7 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
 
     private void Start()
     {
-        string targetIdle = GetActiveIdleState();
-        if (animator != null && !string.IsNullOrEmpty(targetIdle))
-        {
-            animator.CrossFadeInFixedTime(targetIdle, 0f);
-        }
+        SyncDesiredBaseState(0f);
     }
 
     private void Update()
@@ -92,20 +93,45 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
                 return;
 
             _isPlayingHit = false;
-            string targetIdle = GetActiveIdleState();
-            if (!string.IsNullOrEmpty(targetIdle))
-            {
-                animator.CrossFadeInFixedTime(targetIdle, transitionDuration);
-            }
+            SyncDesiredBaseState(transitionDuration);
             return;
         }
 
-        SyncIdleStateIfNeeded();
+        SyncBaseStateIfNeeded();
+    }
+
+    /// <summary>
+    /// 持續強制維持指定動畫狀態（例如 Attacking），直到呼叫 ClearOverrideState()。
+    /// </summary>
+    public void SetOverrideState(string stateName)
+    {
+        if (_isDead) return;
+
+        _overrideState = stateName;
+        _isPlayingHit = false;
+        SyncDesiredBaseState(transitionDuration);
+    }
+
+    /// <summary>
+    /// 解除強制覆寫，交還給 Idle / 殘血 Idle。
+    /// </summary>
+    public void ClearOverrideState()
+    {
+        if (string.IsNullOrEmpty(_overrideState)) return;
+
+        _overrideState = null;
+        if (!_isDead && !_isPlayingHit)
+        {
+            SyncDesiredBaseState(transitionDuration);
+        }
     }
 
     private void HandleDamaged(float _)
     {
         if (_isDead || animator == null)
+            return;
+
+        if (ignoreHitDuringOverride && !string.IsNullOrEmpty(_overrideState))
             return;
 
         string targetHit = GetActiveHitState();
@@ -126,26 +152,46 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
 
         _isDead = true;
         _isPlayingHit = false;
+        _overrideState = null;
         animator.CrossFadeInFixedTime(dieState, transitionDuration, 0, 0f);
     }
 
-    private void SyncIdleStateIfNeeded()
+    private void SyncBaseStateIfNeeded()
     {
-        string desiredIdle = GetActiveIdleState();
-        if (string.IsNullOrEmpty(desiredIdle))
+        string desiredState = GetDesiredBaseState();
+        if (string.IsNullOrEmpty(desiredState))
             return;
 
         AnimatorStateInfo currentInfo = animator.GetCurrentAnimatorStateInfo(0);
         AnimatorStateInfo nextInfo = animator.GetNextAnimatorStateInfo(0);
         bool isInTransition = animator.IsInTransition(0);
 
-        if (isInTransition && nextInfo.IsName(desiredIdle))
+        if (isInTransition && nextInfo.IsName(desiredState))
             return;
 
-        if (!currentInfo.IsName(desiredIdle))
+        if (!currentInfo.IsName(desiredState))
         {
-            animator.CrossFadeInFixedTime(desiredIdle, transitionDuration);
+            animator.CrossFadeInFixedTime(desiredState, transitionDuration);
         }
+    }
+
+    private void SyncDesiredBaseState(float fadeDuration)
+    {
+        if (animator == null) return;
+
+        string desiredState = GetDesiredBaseState();
+        if (!string.IsNullOrEmpty(desiredState))
+        {
+            animator.CrossFadeInFixedTime(desiredState, fadeDuration);
+        }
+    }
+
+    private string GetDesiredBaseState()
+    {
+        if (!string.IsNullOrEmpty(_overrideState))
+            return _overrideState;
+
+        return GetActiveIdleState();
     }
 
     private bool IsLowHealth()

@@ -74,7 +74,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bac93eebb11a69b4d8d9e2b2be0f9381, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HomingMissile
-  missileData: {fileID: 11400000, guid: 3eab584d6b1638b41ae060403310eae3, type: 2}
+  useTransformScale: 0
+  missileData: {fileID: 11400000, guid: 0c03e7a7581bdf7469cb7fc9dd57bcef, type: 2}
   rotationSmoothSpeed: 15
 --- !u!114 &7731652204730760309
 MonoBehaviour:
@@ -117,13 +118,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8415596939980049030}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7222599819936142582}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
 --- !u!212 &5590652742694731216
 SpriteRenderer:
   serializedVersion: 2
@@ -173,7 +174,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2044809208928090646, guid: cc1fede6b8ebc224a956ef3a43459e0e, type: 3}
+  m_Sprite: {fileID: 522805066739410152, guid: 65f4b74854efda94b9ab91bc049ca1ec, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

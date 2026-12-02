@@ -408,7 +408,7 @@ public abstract class BossStateMachine : MonoBehaviour
             case BossPhase.Attacking:
                 GameManager.Instance.MainGameEvent.Send(new BossEnterAttackingPhaseEvent());
                 _bossData?.AddState(EntityStateFlags.Invincible);
-                if (animator) animator.Play("Attack1");
+                if (animator) animator.Play("Attack");
                 if (_bossData != null && _bossData.TryGetTrait(out TimerTrait attackTimer))
                 {
                     attackTimer.StartTimer(attackPhaseDuration);
@@ -424,7 +424,7 @@ public abstract class BossStateMachine : MonoBehaviour
                 break;
 
             case BossPhase.WaitingForBullets:
-                if (animator) animator.Play("Idle");
+                if (animator) animator.Play("Attack");
                 break;
 
             case BossPhase.Dead:

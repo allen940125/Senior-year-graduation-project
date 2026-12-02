@@ -88,7 +88,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -102,7 +102,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 10
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -154,12 +154,12 @@ TextureImporter:
       name: Minion-Idle_0
       rect:
         serializedVersion: 2
-        x: 5
-        y: 25
-        width: 18
-        height: 18
+        x: 0
+        y: 0
+        width: 28
+        height: 43
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -176,12 +176,12 @@ TextureImporter:
       name: Minion-Idle_1
       rect:
         serializedVersion: 2
-        x: 6
+        x: 28
         y: 0
-        width: 16
-        height: 26
+        width: 28
+        height: 43
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -198,12 +198,12 @@ TextureImporter:
       name: Minion-Idle_2
       rect:
         serializedVersion: 2
-        x: 33
-        y: 24
-        width: 18
-        height: 19
+        x: 56
+        y: 0
+        width: 30
+        height: 43
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -220,12 +220,12 @@ TextureImporter:
       name: Minion-Idle_3
       rect:
         serializedVersion: 2
-        x: 46
-        y: 13
-        width: 20
-        height: 13
+        x: 86
+        y: 0
+        width: 32
+        height: 43
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -242,12 +242,12 @@ TextureImporter:
       name: Minion-Idle_4
       rect:
         serializedVersion: 2
-        x: 62
-        y: 26
-        width: 18
-        height: 17
+        x: 118
+        y: 0
+        width: 30
+        height: 43
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -264,12 +264,12 @@ TextureImporter:
       name: Minion-Idle_5
       rect:
         serializedVersion: 2
-        x: 63
-        y: 2
-        width: 16
-        height: 25
+        x: 148
+        y: 0
+        width: 28
+        height: 43
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -282,275 +282,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_6
-      rect:
-        serializedVersion: 2
-        x: 76
-        y: 14
-        width: 20
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ceb9c53c2fbf87bd0800000000000000
-      internalID: -2632076962119771156
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_7
-      rect:
-        serializedVersion: 2
-        x: 93
-        y: 4
-        width: 18
-        height: 39
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1745fbfd74f8cc120800000000000000
-      internalID: 2435479037359903857
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_8
-      rect:
-        serializedVersion: 2
-        x: 108
-        y: 14
-        width: 20
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d5da49f706416dcf0800000000000000
-      internalID: -227972326445765283
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_9
-      rect:
-        serializedVersion: 2
-        x: 124
-        y: 26
-        width: 18
-        height: 17
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e6ae58128b92f42c0800000000000000
-      internalID: -4445288436378244498
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_10
-      rect:
-        serializedVersion: 2
-        x: 125
-        y: 2
-        width: 16
-        height: 25
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a1239dbb473bdd5e0800000000000000
-      internalID: -1883151755221847526
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_11
-      rect:
-        serializedVersion: 2
-        x: 138
-        y: 13
-        width: 20
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 5df0bf68f2cf2fe60800000000000000
-      internalID: 7994729569594314709
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_12
-      rect:
-        serializedVersion: 2
-        x: 153
-        y: 24
-        width: 18
-        height: 19
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 579187e085b08d2e0800000000000000
-      internalID: -2100916753340556939
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_13
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 13
-        width: 10
-        height: 12
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e4c340f476013ade0800000000000000
-      internalID: -1323195829623440306
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_14
-      rect:
-        serializedVersion: 2
-        x: 18
-        y: 13
-        width: 20
-        height: 12
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: db2982205777a0740800000000000000
-      internalID: 5119035270891082429
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_15
-      rect:
-        serializedVersion: 2
-        x: 34
-        y: 0
-        width: 16
-        height: 25
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6f7ec1cb11bf160d0800000000000000
-      internalID: -3431185387490580490
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_16
-      rect:
-        serializedVersion: 2
-        x: 154
-        y: 0
-        width: 16
-        height: 25
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e22715876251cd020800000000000000
-      internalID: 2367790759061582382
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Minion-Idle_17
-      rect:
-        serializedVersion: 2
-        x: 166
-        y: 13
-        width: 10
-        height: 12
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 88dc328a1ba9aa3a0800000000000000
-      internalID: -6653335411665678968
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 0c9bd438794c62b4eadcb3884180d125
     internalID: 0
     vertices: []
     indices: 
@@ -558,26 +294,16 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":6.0,"y":1.0},"gridSpriteSize":{"x":29.0,"y":43.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       Minion-Idle_0: -9021489884241525328
       Minion-Idle_1: -614320669652431393
-      Minion-Idle_10: -1883151755221847526
-      Minion-Idle_11: 7994729569594314709
-      Minion-Idle_12: -2100916753340556939
-      Minion-Idle_13: -1323195829623440306
-      Minion-Idle_14: 5119035270891082429
-      Minion-Idle_15: -3431185387490580490
-      Minion-Idle_16: 2367790759061582382
-      Minion-Idle_17: -6653335411665678968
       Minion-Idle_2: 2471262586431833135
       Minion-Idle_3: 9161402599902755087
       Minion-Idle_4: 5861930964351395837
       Minion-Idle_5: -364592370021245875
-      Minion-Idle_6: -2632076962119771156
-      Minion-Idle_7: 2435479037359903857
-      Minion-Idle_8: -227972326445765283
-      Minion-Idle_9: -4445288436378244498
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

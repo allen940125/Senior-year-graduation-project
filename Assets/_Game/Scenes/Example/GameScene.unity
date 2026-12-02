@@ -709,6 +709,7 @@ MonoBehaviour:
   lowHealthRatioThreshold: 0.35
   lowHealthIdleState: LowHealth_Idle
   lowHealthHitState: LowHealth_Hit
+  ignoreHitDuringOverride: 1
 --- !u!1 &81222228 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8895194303198956771, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
@@ -1281,7 +1282,8 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 205028413777074621, guid: 5ab97544bbe0bbc44b16d0a8f48e2e44, type: 3}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5241171255713379432, guid: 5ab97544bbe0bbc44b16d0a8f48e2e44, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -2225,6 +2227,7 @@ MonoBehaviour:
   lowHealthRatioThreshold: 0.35
   lowHealthIdleState: LowHealth_Idle
   lowHealthHitState: LowHealth_Hit
+  ignoreHitDuringOverride: 1
 --- !u!1 &467585609 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8895194303198956771, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
@@ -4860,6 +4863,21 @@ MonoBehaviour:
   dialogueUI: 500
   dummyBlueprint: {fileID: 11400000, guid: 8d80d7c1ff436b941b9f21bbd423223e, type: 2}
   antivirusBlueprint: {fileID: 11400000, guid: ad5df6f30ba7de9429bc91204a92fcee, type: 2}
+  enableDextraStoryFlow: 1
+  dextraBlueprint: {fileID: 0}
+  onDextraBuffPlayer:
+    m_PersistentCalls:
+      m_Calls: []
+  onProtagonistBow:
+    m_PersistentCalls:
+      m_Calls: []
+  bossDeathAnimDuration: 1.5
+  bossDefeatVictorySfx:
+    audioClip: {fileID: 0}
+  bossDefeatSfxKey: 
+  onBossDeathPresentation:
+    m_PersistentCalls:
+      m_Calls: []
   darkMaskImage: {fileID: 1114047901}
   hintText: {fileID: 397335834}
   holePadding: 0.02
@@ -5445,6 +5463,7 @@ MonoBehaviour:
   lowHealthRatioThreshold: 0.35
   lowHealthIdleState: LowHealth_Idle
   lowHealthHitState: LowHealth_Hit
+  ignoreHitDuringOverride: 1
 --- !u!1 &1266381019 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8895194303198956771, guid: ff442044ed5ca9944831616c08b378f0, type: 3}
@@ -6196,6 +6215,7 @@ MonoBehaviour:
   lowHealthRatioThreshold: 0.35
   lowHealthIdleState: LowHealth_Idle
   lowHealthHitState: LowHealth_Hit
+  ignoreHitDuringOverride: 1
 --- !u!95 &1587255161
 Animator:
   serializedVersion: 7

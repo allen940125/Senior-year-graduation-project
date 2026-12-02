@@ -45,9 +45,12 @@ public class GameManager : Singleton<GameManager>
     // 新增一個標記，防止重複初始化
     public bool IsInitialized { get; private set; } = false;
     
-    // 放在 GameManager.cs 裡
+    // 劇情與教學進度旗標
     public bool HasCompletedTutorialBattle { get; set; } = false;
     public bool HasCompletedShopTutorial { get; set; } = false;
+    public bool HasCompletedExplore1ChargerDialogue { get; set; } = false;
+    public bool HasCompletedDextraBattle { get; set; } = false;
+    public bool HasCompletedExplore2ChargerDialogue { get; set; } = false;
 
     protected override void Awake()
     {
@@ -154,7 +157,11 @@ public class GameManager : Singleton<GameManager>
 
     public void NewGame()
     {
-        // TODO: 實作新遊戲初始化邏輯
+        HasCompletedTutorialBattle = false;
+        HasCompletedShopTutorial = false;
+        HasCompletedExplore1ChargerDialogue = false;
+        HasCompletedDextraBattle = false;
+        HasCompletedExplore2ChargerDialogue = false;
     }
 
     public void GameStart()

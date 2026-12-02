@@ -49,11 +49,25 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
         if (uiType == UIType.DialogueWindowNew)
         {
             var dialogueWindow = await GameManager.Instance.UIManager.OpenPanel<Dialogueshow>(uiType);
+            if (dialogueWindow == null)
+            {
+                DialogueIsPlaying = false;
+                CurrentStory = null;
+                CurrentNpcId = null;
+                return;
+            }
             dialogueWindow.Init();
         }
         else if (uiType == UIType.NarrationWindow)
         {
             var narrationWindow = await GameManager.Instance.UIManager.OpenPanel<NarrationWindow>(uiType);
+            if (narrationWindow == null)
+            {
+                DialogueIsPlaying = false;
+                CurrentStory = null;
+                CurrentNpcId = null;
+                return;
+            }
             narrationWindow.Init();
         }
     }

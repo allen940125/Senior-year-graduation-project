@@ -1,13 +1,24 @@
 using System.Collections;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using Game.Audio;
 using Gamemanager;
+using Spine.Unity;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI; // 若使用 TextMeshPro，請改為 using TMPro; 並將下方 Text 改為 TMP_Text
 
 public class TutorialManager : MonoBehaviour
 {
+    private enum StoryFlowMode
+    {
+        None,
+        TutorialBattle,
+        DextraBattle
+    }
+
     private const int MaxShaderHoles = 8;
+    private static readonly int DieStateHash = Animator.StringToHash("Die");
 
     [Header("教學對話設定")]
     [Tooltip("DialogueDatabase.csv 裡的教學劇本 ID（預設 3001 = INK/Tutorial）")]
@@ -16,7 +27,27 @@ public class TutorialManager : MonoBehaviour
 
     [Header("教學用敵人藍圖")]
     [SerializeField] private EntityBlueprintSO dummyBlueprint;      // 木人樁
-    [SerializeField] private EntityBlueprintSO antivirusBlueprint;  // 防毒軟體 BOSS
+    [SerializeField] private EntityBlueprintSO antivirusBlueprint;  // AEGIS（防毒軟體 BOSS）
+
+    [Header("第二隻 BOSS (Dextra) 劇情設定")]
+    [Tooltip("勾選後，完成新手教學後的下一場 Dextra 戰鬥會自動接管開場與戰敗對話流程。")]
+    [SerializeField] private bool enableDextraStoryFlow = true;
+    [Tooltip("可選：指定 Dextra 的 EntityBlueprintSO。若留空，完成新手教學後的下一場 BOSS 戰會自動套用 Dextra 對話流程。")]
+    [SerializeField] private EntityBlueprintSO dextraBlueprint;
+    [Tooltip("在 Dextra 說完『就讓我大發慈悲幫幫你吧。』時觸發（可綁定玩家身上的上升箭頭／金錢特效與獎勵邏輯）。")]
+    public UnityEvent onDextraBuffPlayer;
+
+    [Header("演出與 BOSS 死亡動畫／任務完成音效")]
+    [Tooltip("可操作角色登場鞠躬時觸發（對應 Ink # event: protagonist_bow）。")]
+    public UnityEvent onProtagonistBow;
+    [Tooltip("戰敗前對白結束後，播放 BOSS 死亡動畫的等待秒數（秒）。")]
+    [SerializeField] private float bossDeathAnimDuration = 1.5f;
+    [Tooltip("BOSS 死亡時的炫酷任務完成音效（直接拖入音檔即可透過 AudioManager 播放）。")]
+    [SerializeField] private AudioData bossDefeatVictorySfx;
+    [Tooltip("可選：若音效放在場景的 SfxLibrary，也可填寫 SfxLibrary 的 key。")]
+    [SerializeField] private string bossDefeatSfxKey = "";
+    [Tooltip("BOSS 開始播放死亡演出時額外觸發的事件（可綁定粒子特效等）。")]
+    public UnityEvent onBossDeathPresentation;
 
     [Header("教學 UI 設定")]
     [Tooltip("全螢幕壓黑的 Image，請掛上 Custom/UI/TutorialMaskCutout 材質")]
@@ -45,6 +76,7 @@ public class TutorialManager : MonoBehaviour
     private bool _isLockingButtonsForDialogue = false;
 
     // 流程狀態旗標
+    private StoryFlowMode _flowMode = StoryFlowMode.None;
     private bool _isBossInIdle = false;
     private bool _hasAttackExecuted = false;
     private bool _isCurrentBossDead = false;
@@ -55,17 +87,18 @@ public class TutorialManager : MonoBehaviour
 
     private void Awake()
     {
-        // ★ 核心防呆：如果已經完成過新手教學，立刻自我銷毀，把控制權留給 BattleManager
-        if (GameManager.Instance.HasCompletedTutorialBattle)
+        BattleManager bm = BattleManager.Instance != null
+            ? BattleManager.Instance
+            : FindFirstObjectByType<BattleManager>();
+
+        _flowMode = DetermineFlowMode(bm);
+
+        // ★ 核心防呆：若已完成對應劇情戰鬥，立刻自我銷毀，把控制權留給 BattleManager
+        if (_flowMode == StoryFlowMode.None)
         {
             Destroy(gameObject);
             return;
         }
-
-        // 只有「還沒打過教學」時，才會接管 BattleManager
-        BattleManager bm = BattleManager.Instance != null
-            ? BattleManager.Instance
-            : FindFirstObjectByType<BattleManager>();
 
         if (bm != null)
         {
@@ -87,6 +120,40 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    private StoryFlowMode DetermineFlowMode(BattleManager bm)
+    {
+        if (GameManager.Instance == null)
+        {
+            return StoryFlowMode.TutorialBattle;
+        }
+
+        if (!GameManager.Instance.HasCompletedTutorialBattle)
+        {
+            return StoryFlowMode.TutorialBattle;
+        }
+
+        if (enableDextraStoryFlow && !GameManager.Instance.HasCompletedDextraBattle)
+        {
+            if (dextraBlueprint == null)
+            {
+                return StoryFlowMode.DextraBattle;
+            }
+
+            EntityBlueprintSO incomingBp = GameFlowManager.PendingBattleEnemyData?.Blueprint;
+            if (incomingBp == null && bm != null)
+            {
+                incomingBp = bm.debugBossBlueprint;
+            }
+
+            if (incomingBp == dextraBlueprint)
+            {
+                return StoryFlowMode.DextraBattle;
+            }
+        }
+
+        return StoryFlowMode.None;
+    }
+
     private void Start()
     {
         if (GameManager.Instance?.MainGameEvent != null)
@@ -96,10 +163,17 @@ public class TutorialManager : MonoBehaviour
             evt.SetSubscribe(evt.OnItemDroppedInWorldEvent, OnFirstUITransformed);
         }
 
-        // ★ 監聽按鈕被打壞並生成 3D 物件的事件
+        Dialogueshow.OnInkEvent += HandleInkEvent;
         PhaseTransitionController.OnAnyPhase2Spawned += OnAnyButtonTransformedTo3D;
 
-        StartCoroutine(RunTutorialFlow());
+        if (_flowMode == StoryFlowMode.DextraBattle)
+        {
+            StartCoroutine(RunDextraFlow());
+        }
+        else
+        {
+            StartCoroutine(RunTutorialFlow());
+        }
     }
 
     private void LateUpdate()
@@ -117,6 +191,7 @@ public class TutorialManager : MonoBehaviour
         RestoreButtonsAfterDialogue();
         UnlockAllButtons();
 
+        Dialogueshow.OnInkEvent -= HandleInkEvent;
         PhaseTransitionController.OnAnyPhase2Spawned -= OnAnyButtonTransformedTo3D;
 
         if (attackButton3D != null)
@@ -137,6 +212,21 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    private void HandleInkEvent(string eventName)
+    {
+        if (eventName == "protagonist_bow")
+        {
+            onProtagonistBow?.Invoke();
+        }
+        else if (eventName == "dextra_buff")
+        {
+            onDextraBuffPlayer?.Invoke();
+        }
+    }
+
+    // ==========================================
+    // 流程一：新手教學戰鬥（木人樁 + AEGIS）
+    // ==========================================
     private IEnumerator RunTutorialFlow()
     {
         // 0. 等待大管家初始化完成
@@ -153,13 +243,14 @@ public class TutorialManager : MonoBehaviour
         yield return StartCoroutine(PlayTutorialDialogue("step2_intro_silhouette"));
 
         // ==========================================
-        // 階段一：木人樁與 3D 攻擊按鈕教學（BOSS 先動）
+        // 階段一：木人樁出現 -> 對白 -> 敵人先動 -> 3D 攻擊按鈕教學
         // ==========================================
         _isBossInIdle = false;
         _isCurrentBossDead = false;
 
+        yield return StartCoroutine(SpawnBossOnly(dummyBlueprint));
         yield return StartCoroutine(PlayTutorialDialogue("step3_dummy_spawn"));
-        yield return StartCoroutine(SpawnAndStartBattle(dummyBlueprint));
+        StartSpawnedBossBattle();
 
         yield return new WaitUntil(() => _isBossInIdle);
 
@@ -190,15 +281,16 @@ public class TutorialManager : MonoBehaviour
         yield return new WaitUntil(() => _isCurrentBossDead);
 
         // ==========================================
-        // 階段二：戰鬥中無縫切換防毒軟體 BOSS
+        // 階段二：戰鬥中無縫切換第一隻 BOSS（AEGIS）
         // ==========================================
         _isCurrentBossDead = false;
         _hasFirstUITransformed = false;
         _spawned3DObjects.Clear();
         _isWaitingForUITransform = true;
 
+        yield return StartCoroutine(SpawnBossOnly(antivirusBlueprint));
         yield return StartCoroutine(PlayTutorialDialogue("step6_antivirus_appear"));
-        yield return StartCoroutine(SpawnAndStartBattle(antivirusBlueprint));
+        StartSpawnedBossBattle();
 
         yield return new WaitUntil(() => _hasFirstUITransformed || _isCurrentBossDead);
         _isWaitingForUITransform = false;
@@ -240,9 +332,11 @@ public class TutorialManager : MonoBehaviour
         }
 
         // ==========================================
-        // 階段四：擊敗防毒軟體 BOSS 後的封鎖權限對話
+        // 階段四：擊敗 AEGIS -> 戰敗前對白 -> 死亡動畫與任務完成音效 -> 戰後玩家獨白
         // ==========================================
-        yield return StartCoroutine(PlayTutorialDialogue("step8_boss_defeated"));
+        yield return StartCoroutine(PlayTutorialDialogue("step8a_aegis_defeated"));
+        yield return StartCoroutine(PlayBossDeathPresentation());
+        yield return StartCoroutine(PlayTutorialDialogue("step8b_after_aegis_death"));
 
         // ==========================================
         // 教學結束
@@ -251,6 +345,186 @@ public class TutorialManager : MonoBehaviour
 
         Debug.Log("[TutorialManager] 新手教學戰鬥完成，準備切換至探索場景");
         BattleManager.Instance.ChangeState(BattleState.Win);
+    }
+
+    // ==========================================
+    // 流程二：第二隻 BOSS（Dextra）劇情戰鬥
+    // ==========================================
+    private IEnumerator RunDextraFlow()
+    {
+        if (GameManager.Instance != null)
+        {
+            while (!GameManager.Instance.IsInitialized) yield return null;
+        }
+        yield return null;
+
+        _isBossInIdle = false;
+        _isCurrentBossDead = false;
+
+        // 1. 生成 Dextra（優先使用跨場景傳入的 PendingBattleEnemyData，否則退回 dextraBlueprint 或 BattleManager.debugBossBlueprint）
+        EntityRuntime incomingData = GameFlowManager.PendingBattleEnemyData;
+        if (incomingData == null)
+        {
+            EntityBlueprintSO fallbackBp = dextraBlueprint != null
+                ? dextraBlueprint
+                : (BattleManager.Instance != null ? BattleManager.Instance.debugBossBlueprint : null);
+
+            if (fallbackBp != null)
+            {
+                incomingData = new EntityRuntime();
+                incomingData.Initialize(fallbackBp);
+            }
+        }
+
+        if (incomingData != null)
+        {
+            yield return StartCoroutine(SpawnBossRuntimeOnly(incomingData));
+        }
+
+        // 2. Dextra 開場宣戰對白
+        yield return StartCoroutine(PlayTutorialDialogue("step14_dextra_appear"));
+
+        // 3. 正式開打並等待擊敗 Dextra
+        StartSpawnedBossBattle();
+        yield return new WaitUntil(() => _isCurrentBossDead);
+
+        // 4. 擊敗 Dextra：戰敗前對白（含 # event: dextra_buff 觸發 onDextraBuffPlayer） -> 死亡動畫與音效 -> 戰後玩家獨白
+        yield return StartCoroutine(PlayTutorialDialogue("step15a_dextra_defeated"));
+        yield return StartCoroutine(PlayBossDeathPresentation());
+        yield return StartCoroutine(PlayTutorialDialogue("step15b_after_dextra_death"));
+
+        // 5. 標記 Dextra 戰鬥完成並返回探索場景
+        GameManager.Instance.HasCompletedDextraBattle = true;
+
+        Debug.Log("[TutorialManager] Dextra 劇情戰鬥完成，準備切換至探索場景");
+        BattleManager.Instance.ChangeState(BattleState.Win);
+    }
+
+    // ==========================================
+    // BOSS 死亡動畫與任務完成音效演出
+    // ==========================================
+    private IEnumerator PlayBossDeathPresentation()
+    {
+        LockAllButtonsForDialogue();
+
+        // 1. 播放任務完成的炫酷音效與外部綁定特效
+        if (bossDefeatVictorySfx != null && bossDefeatVictorySfx.audioClip != null && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySFX(bossDefeatVictorySfx);
+        }
+
+        if (!string.IsNullOrWhiteSpace(bossDefeatSfxKey))
+        {
+            SfxLibrary.PlayKey(bossDefeatSfxKey.Trim());
+        }
+
+        onBossDeathPresentation?.Invoke();
+
+        // 2. 觸發場上 BOSS 的死亡動畫（支援 Animator "Die" 狀態、Spine "Die"/"Dead"/"Death" 動畫，或平滑震動淡出保底）
+        if (_trackedBoss != null)
+        {
+            bool playedCustomDeathAnim = false;
+
+            // A. 嘗試播放 Animator 的 Die 狀態（例如防毒軟體 BOSS）
+            var animators = _trackedBoss.GetComponentsInChildren<Animator>(true);
+            foreach (var anim in animators)
+            {
+                if (anim != null && anim.isActiveAndEnabled && anim.runtimeAnimatorController != null
+                    && anim.HasState(0, DieStateHash))
+                {
+                    anim.Play(DieStateHash, 0, 0f);
+                    playedCustomDeathAnim = true;
+                }
+            }
+
+            // B. 嘗試播放 Spine 的死亡動畫（若有設定 Die / Dead / Death）
+            if (!playedCustomDeathAnim)
+            {
+                var skeletonAnim = _trackedBoss.GetComponentInChildren<SkeletonAnimation>();
+                if (skeletonAnim != null && skeletonAnim.Skeleton?.Data != null)
+                {
+                    string[] candidateNames = { "Die", "Dead", "Death", "die", "dead", "death" };
+                    foreach (var animName in candidateNames)
+                    {
+                        if (skeletonAnim.Skeleton.Data.FindAnimation(animName) != null)
+                        {
+                            skeletonAnim.AnimationState.SetAnimation(0, animName, false);
+                            playedCustomDeathAnim = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            float duration = Mathf.Max(0.2f, bossDeathAnimDuration);
+
+            if (playedCustomDeathAnim)
+            {
+                yield return new WaitForSecondsRealtime(duration);
+            }
+            else
+            {
+                // C. 若該 BOSS 尚未製作專屬 Die 動畫片段，提供受擊震動 + 淡出退場保底演出
+                yield return StartCoroutine(FallbackBossDissolveRoutine(_trackedBoss.gameObject, duration));
+            }
+
+            if (_trackedBoss != null)
+            {
+                _trackedBoss.gameObject.SetActive(false);
+            }
+        }
+
+        RestoreButtonsAfterDialogue();
+    }
+
+    private IEnumerator FallbackBossDissolveRoutine(GameObject bossObj, float duration)
+    {
+        if (bossObj == null) yield break;
+
+        Transform tr = bossObj.transform;
+        Vector3 originPos = tr.position;
+        var spriteRenderers = bossObj.GetComponentsInChildren<SpriteRenderer>(true);
+        var skeletonAnims = bossObj.GetComponentsInChildren<SkeletonAnimation>(true);
+
+        var initialColors = new Color[spriteRenderers.Length];
+        for (int i = 0; i < spriteRenderers.Length; i++)
+        {
+            initialColors[i] = spriteRenderers[i] != null ? spriteRenderers[i].color : Color.white;
+        }
+
+        float elapsed = 0f;
+        while (elapsed < duration && bossObj != null)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float alpha = 1f - t;
+
+            // 前半段輕微受擊震動
+            float shake = (1f - t) * 0.12f;
+            tr.position = originPos + new Vector3(Random.Range(-shake, shake), Random.Range(-shake, shake), 0f);
+
+            for (int i = 0; i < spriteRenderers.Length; i++)
+            {
+                if (spriteRenderers[i] != null)
+                {
+                    Color c = initialColors[i];
+                    c.a = initialColors[i].a * alpha;
+                    spriteRenderers[i].color = c;
+                }
+            }
+
+            foreach (var skel in skeletonAnims)
+            {
+                if (skel != null && skel.skeleton != null)
+                {
+                    skel.skeleton.SetColor(new Color(1f, 1f, 1f, alpha));
+                }
+            }
+
+            yield return null;
+        }
+
+        if (tr != null) tr.position = originPos;
     }
 
     /// <summary>
@@ -275,7 +549,7 @@ public class TutorialManager : MonoBehaviour
             yield break;
         }
 
-        if (_trackedBoss != null)
+        if (_trackedBoss != null && _trackedBoss.CurrentPhase != BossStateMachine.BossPhase.Dead)
         {
             _trackedBoss.SetPaused(true, clearProjectilesOnPause: true);
         }
@@ -295,7 +569,8 @@ public class TutorialManager : MonoBehaviour
         {
             Debug.LogWarning($"[TutorialManager] 對話 {tutorialInkId} ({knotName}) 未能成功啟動，自動放行後續流程。");
             RestoreButtonsAfterDialogue();
-            if (_trackedBoss != null) _trackedBoss.SetPaused(false);
+            if (_trackedBoss != null && _trackedBoss.CurrentPhase != BossStateMachine.BossPhase.Dead)
+                _trackedBoss.SetPaused(false);
             yield break;
         }
 
@@ -303,7 +578,7 @@ public class TutorialManager : MonoBehaviour
 
         RestoreButtonsAfterDialogue();
 
-        if (_trackedBoss != null)
+        if (_trackedBoss != null && _trackedBoss.CurrentPhase != BossStateMachine.BossPhase.Dead)
         {
             _trackedBoss.SetPaused(false);
         }
@@ -339,7 +614,8 @@ public class TutorialManager : MonoBehaviour
         _isLockingButtonsForDialogue = false;
     }
 
-    private IEnumerator SpawnAndStartBattle(EntityBlueprintSO blueprint)
+    /// <summary>先生成 BOSS 到畫面上（維持待機不攻擊），讓登場對話時畫面上看得到敵人。</summary>
+    private IEnumerator SpawnBossOnly(EntityBlueprintSO blueprint)
     {
         if (blueprint == null)
         {
@@ -347,10 +623,15 @@ public class TutorialManager : MonoBehaviour
             yield break;
         }
 
-        UnbindCurrentBoss();
-
         EntityRuntime runtimeData = new EntityRuntime();
         runtimeData.Initialize(blueprint);
+
+        yield return StartCoroutine(SpawnBossRuntimeOnly(runtimeData));
+    }
+
+    private IEnumerator SpawnBossRuntimeOnly(EntityRuntime runtimeData)
+    {
+        UnbindCurrentBoss();
 
         BattleManager.Instance.SpawnBoss(runtimeData);
         yield return null;
@@ -360,8 +641,15 @@ public class TutorialManager : MonoBehaviour
         {
             _trackedBoss.OnPhaseEntered += OnBossPhaseEntered;
         }
+    }
 
-        BattleManager.Instance.ChangeState(BattleState.PlayerFight);
+    /// <summary>登場對話結束後，正式啟動場上 BOSS 的戰鬥回合。</summary>
+    private void StartSpawnedBossBattle()
+    {
+        if (BattleManager.Instance != null)
+        {
+            BattleManager.Instance.ChangeState(BattleState.PlayerFight);
+        }
     }
 
     private void UnbindCurrentBoss()
