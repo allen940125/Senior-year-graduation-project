@@ -203,16 +203,16 @@ MonoBehaviour:
   topPipePrefabs: []
   bottomPipePrefabs: []
   randomizeTopAndBottomIndependently: 1
-  baseSpeed: 5
+  baseSpeed: 6
   patternDamageMultiplier: 1
   fallbackPipeHeight: 15
   pipeCount: 30
-  pipeSpacing: 6
-  gapHeight: 3.5
+  pipeSpacing: 4.09
+  gapHeight: 3.3
   spawnOffset: {x: 19, y: -3}
   moveDirection: {x: -1, y: 0}
   curveMode: 0
-  maxAmplitudeY: 4
+  maxAmplitudeY: 5.01
   waveCycles: 1.5
   randomStartPhase: 1
   maxStepDeltaY: 1.2
