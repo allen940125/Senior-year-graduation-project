@@ -37,6 +37,7 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
 
     public Vector3 currentDirection;
     public float currentSpeed;
+
     private Rigidbody _rb;
     private bool _isInitialized = false;
     private readonly RaycastHit[] _hitBuffer = new RaycastHit[16];
@@ -53,8 +54,14 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
     [SerializeField] private float debug_AttackPattern_damageMultiplier;
     [SerializeField] private float debug_actualMultiplier;
 
+    private void OnDisable()
+    {
+        UnregisterActiveProjectile();
+    }
+
     private void OnDestroy()
     {
+        UnregisterActiveProjectile();
         if (ownerBoss != null) ownerBoss.UnregisterActiveBullet(this.gameObject);
     }
     
@@ -104,6 +111,7 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
         // ★ 只有敵人的子彈會自爆，玩家的投擲物傳入 false 就不會消失了！
         if (autoDestroy)
         {
+            RegisterActiveProjectile();
             Destroy(gameObject, Random.Range(stats.lifeTimeRange.x, stats.lifeTimeRange.y));
         }
     
@@ -134,6 +142,8 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
 
     private void MoveAndCollide()
     {
+        if (bulletData == null) return;
+
         float remainingDistance = currentSpeed * Time.fixedDeltaTime;
 
         for (int bounceStep = 0; bounceStep < MAX_BOUNCES_PER_FRAME; bounceStep++)
@@ -142,7 +152,7 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
             Vector3 currentPos = transform.position;
 
             // ★ 加在這裡：決定本次掃描要不要鎖死使用物件當下的旋轉 (Z=0)
-            Quaternion? overrideRot = (bulletData != null && !bulletData.alignRotationWithDirection)
+            Quaternion? overrideRot = !bulletData.alignRotationWithDirection
                 ? transform.rotation
                 : (Quaternion?)null;
 
@@ -169,7 +179,7 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
                 }
             }
 
-            // ★ 決定本次真正能走的距離 (沒牆壁就走到底，有牆壁就走到牆壁前)
+            // ★ 決定本次真正能走的距離 (優先停在牆壁前)
             float travelDistance = hasWallHit ? nearestWallHit.distance : remainingDistance;
 
             // ==================================================
@@ -192,7 +202,7 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
                         GameObject targetObj = hit.collider.gameObject;
 
                         // 持續傷害的冷卻判定
-                        if (bulletData != null && bulletData.useDamageTick)
+                        if (bulletData.useDamageTick)
                         {
                             if (_lastDamageTimes.TryGetValue(targetObj, out float lastTime))
                             {

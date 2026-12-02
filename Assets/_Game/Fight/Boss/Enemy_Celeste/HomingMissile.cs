@@ -36,11 +36,24 @@ public class EnemyHomingMissile : EnemyAttackBase, IProjectile
     // ★ 1. 宣告畫筆
     private TrajectoryVisualizer _visualizer;
 
+    private void OnDisable()
+    {
+        UnregisterActiveProjectile();
+    }
+
+    private void OnDestroy()
+    {
+        UnregisterActiveProjectile();
+        if (ownerBoss != null) ownerBoss.UnregisterActiveBullet(this.gameObject);
+    }
+
     public override void Initialize(BossStateMachine boss, float damageMultiplier = 1f, bool ignoreInvincibility = false)
     {
         float finalMultiplier = (missileData != null) ? missileData.damageMultiplier * damageMultiplier : damageMultiplier;
         bool finalIgnore = (missileData != null && missileData.ignoreInvincibility) || ignoreInvincibility;
         base.Initialize(boss, finalMultiplier, finalIgnore);
+
+        if (ownerBoss != null) ownerBoss.RegisterActiveBullet(this.gameObject);
 
         _rb = GetComponent<Rigidbody>();
         _rb.isKinematic = true; 
@@ -116,6 +129,7 @@ public class EnemyHomingMissile : EnemyAttackBase, IProjectile
 
         if (hitCount > 0)
         {
+            System.Array.Sort(_hitBuffer, 0, hitCount, Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance)));
             bool shouldExplode = false;
 
             for (int i = 0; i < hitCount; i++)
@@ -123,8 +137,10 @@ public class EnemyHomingMissile : EnemyAttackBase, IProjectile
                 Collider hitCol = _hitBuffer[i].collider;
                 if (hitCol == null) continue;
 
+                int hitLayerBit = 1 << hitCol.gameObject.layer;
+
                 // 狀況 A：撞到傷害目標 (玩家)
-                if ((missileData.damageLayer.value & (1 << hitCol.gameObject.layer)) != 0)
+                if ((missileData.damageLayer.value & hitLayerBit) != 0)
                 {
                     GameObject targetObj = hitCol.gameObject;
                     
@@ -153,13 +169,15 @@ public class EnemyHomingMissile : EnemyAttackBase, IProjectile
                     if (!missileData.canPierce) 
                     {
                         shouldExplode = true;
+                        break;
                     }
                 }
 
                 // 狀況 B：撞到牆壁 (障礙物)
-                if ((missileData.obstacleLayer.value & (1 << hitCol.gameObject.layer)) != 0)
+                if ((missileData.obstacleLayer.value & hitLayerBit) != 0)
                 {
                     shouldExplode = true; // 撞牆無條件爆炸
+                    break;
                 }
             }
 
@@ -238,7 +256,11 @@ public class EnemyHomingMissile : EnemyAttackBase, IProjectile
             _bezierT = 0f; // 歸零進度
         }
         
-        Destroy(gameObject, missileData.lifeTime);
+        if (autoDestroy)
+        {
+            RegisterActiveProjectile();
+            Destroy(gameObject, missileData.lifeTime);
+        }
     }
 
     private void ApplyHomingDynamics()

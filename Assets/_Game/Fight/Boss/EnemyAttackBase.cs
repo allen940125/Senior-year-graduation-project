@@ -1,8 +1,18 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(DamageDealer))]
 public abstract class EnemyAttackBase : MonoBehaviour
 {
+    private static readonly List<EnemyAttackBase> _activeProjectiles = new List<EnemyAttackBase>();
+    public static IReadOnlyList<EnemyAttackBase> ActiveProjectiles => _activeProjectiles;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticProjectiles()
+    {
+        _activeProjectiles.Clear();
+    }
+
     [Header("★ 碰撞縮放設定")]
     [Tooltip("勾選後，碰撞框會乘上物件自身的 Transform.lossyScale；取消則嚴格使用 SO 原始尺寸")]
     [SerializeField] protected bool useTransformScale = false;
@@ -11,6 +21,21 @@ public abstract class EnemyAttackBase : MonoBehaviour
     
     protected DamageDealer damageDealer;
     protected BossStateMachine ownerBoss;
+    private bool _isRegisteredProjectile = false;
+
+    protected void RegisterActiveProjectile()
+    {
+        if (_isRegisteredProjectile) return;
+        _isRegisteredProjectile = true;
+        _activeProjectiles.Add(this);
+    }
+
+    protected void UnregisterActiveProjectile()
+    {
+        if (!_isRegisteredProjectile) return;
+        _isRegisteredProjectile = false;
+        _activeProjectiles.Remove(this);
+    }
 
     protected virtual void Awake()
     {

@@ -60,13 +60,12 @@ public class PatternSequence : AttackPatternBase
             if (useAbsoluteTimeline)
             {
                 // ★ 絕對時間軸：每個步驟填幾秒，就是從序列開始 (t = 0) 後的第幾秒直接觸發
-                triggerTime = isAngry ? rawTime * 0.8f : rawTime;
+                triggerTime = rawTime;
             }
             else
             {
                 // 相對間隔時間軸：從上一個步驟「觸發的那一刻」往後推算，同樣不等上一個結束
-                float interval = isAngry ? rawTime * 0.8f : rawTime;
-                accumulatedRelativeTime += interval;
+                accumulatedRelativeTime += rawTime;
                 triggerTime = accumulatedRelativeTime;
             }
 

@@ -99,6 +99,7 @@ public abstract class BossStateMachine : MonoBehaviour
     // --- 內部資料結構 ---
     protected HashSet<GameObject> _activeBullets = new HashSet<GameObject>();
     protected HashSet<GameObject> _activePatterns = new HashSet<GameObject>();
+    protected HashSet<GameObject> _persistentAttacks = new HashSet<GameObject>();
     protected Queue<BulletWaveData> _waveQueue = new Queue<BulletWaveData>();
     protected List<GameObject> _activeMapMechanisms = new List<GameObject>();
 
@@ -237,6 +238,8 @@ public abstract class BossStateMachine : MonoBehaviour
     public void UnregisterActiveBullet(GameObject bullet) { if (bullet != null) _activeBullets.Remove(bullet); }
     public void RegisterActivePattern(GameObject pattern) { if (pattern != null) _activePatterns.Add(pattern); }
     public void UnregisterActivePattern(GameObject pattern) { if (pattern != null) _activePatterns.Remove(pattern); }
+    public void RegisterPersistentAttack(GameObject attack) { if (attack != null) _persistentAttacks.Add(attack); }
+    public void UnregisterPersistentAttack(GameObject attack) { if (attack != null) _persistentAttacks.Remove(attack); }
 
     public void RegisterMapMechanism(GameObject obj)
     {
@@ -273,6 +276,12 @@ public abstract class BossStateMachine : MonoBehaviour
             if (bullet != null) { bullet.SetActive(false); Destroy(bullet); }
         }
         _activeBullets.Clear();
+
+        foreach (GameObject persistent in _persistentAttacks)
+        {
+            if (persistent != null) { persistent.SetActive(false); Destroy(persistent); }
+        }
+        _persistentAttacks.Clear();
     }
 
     // ==========================================
@@ -352,6 +361,9 @@ public abstract class BossStateMachine : MonoBehaviour
             ForceEndAttackPhase();
             return;
         }
+
+        if (_activeBullets.Count > 0) _activeBullets.RemoveWhere(item => item == null);
+        if (_activePatterns.Count > 0) _activePatterns.RemoveWhere(item => item == null);
 
         if (_activeBullets.Count == 0 && _activePatterns.Count == 0)
         {

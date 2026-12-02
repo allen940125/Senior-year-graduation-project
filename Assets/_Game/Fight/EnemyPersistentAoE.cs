@@ -41,7 +41,17 @@ public class EnemyPersistentAoE : EnemyAttackBase
         bool finalIgnore = (attackData != null && attackData.ignoreInvincibility) || ignoreInvincibility;
         base.Initialize(boss, finalMult, finalIgnore);
 
-        if (ownerBoss != null) ownerBoss.RegisterActiveBullet(this.gameObject);
+        if (ownerBoss != null)
+        {
+            if (lifeTime > 0f)
+            {
+                ownerBoss.RegisterActiveBullet(this.gameObject);
+            }
+            else
+            {
+                ownerBoss.RegisterPersistentAttack(this.gameObject);
+            }
+        }
 
         _elapsedTime = 0f;
         _isInitialized = true;
@@ -64,7 +74,11 @@ public class EnemyPersistentAoE : EnemyAttackBase
 
     private void OnDestroy()
     {
-        if (ownerBoss != null) ownerBoss.UnregisterActiveBullet(this.gameObject);
+        if (ownerBoss != null)
+        {
+            ownerBoss.UnregisterActiveBullet(this.gameObject);
+            ownerBoss.UnregisterPersistentAttack(this.gameObject);
+        }
     }
 
     private void EnterActiveState()
