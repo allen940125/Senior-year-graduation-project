@@ -584,7 +584,7 @@ MonoBehaviour:
   skipFirstNTriggers: 0
   maxTriggerCount: 0
   customSfx:
-    audioClip: {fileID: 8300000, guid: ed54aa686ad88b14d84bb1f0cf8837dd, type: 3}
+    audioClip: {fileID: 8300000, guid: 30c724fea4da04043957725faa89abcd, type: 3}
   repeatCount: 0
   interval: -1
 --- !u!114 &7063611852894552830

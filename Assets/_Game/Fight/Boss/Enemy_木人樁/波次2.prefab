@@ -45,6 +45,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 30c724fea4da04043957725faa89abcd, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -67,6 +71,7 @@ MonoBehaviour:
   aimLineLength: 25
   trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
 --- !u!1 &1699188535656582785
 GameObject:
   m_ObjectHideFlags: 0
@@ -112,6 +117,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 30c724fea4da04043957725faa89abcd, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -134,6 +143,7 @@ MonoBehaviour:
   aimLineLength: 25
   trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
 --- !u!1 &4732729222357698873
 GameObject:
   m_ObjectHideFlags: 0
@@ -179,6 +189,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 30c724fea4da04043957725faa89abcd, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -201,6 +215,7 @@ MonoBehaviour:
   aimLineLength: 25
   trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
 --- !u!1 &4989275966189868475
 GameObject:
   m_ObjectHideFlags: 0
@@ -250,6 +265,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PatternSequence
   destroyOnFinish: 1
+  playsfx: 0
+  sfx:
+    audioClip: {fileID: 0}
+  sfxAfterWarning: 0
   snapToWorldOrigin: 1
   useWarning: 0
   warningTime: 1
@@ -309,6 +328,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 30c724fea4da04043957725faa89abcd, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -331,3 +354,4 @@ MonoBehaviour:
   aimLineLength: 25
   trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1

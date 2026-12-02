@@ -45,6 +45,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GeneralAttackPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 36b28d1f1eb847247af8d3a8057171a7, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -110,6 +114,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PatternSequence
   destroyOnFinish: 1
+  playsfx: 0
+  sfx:
+    audioClip: {fileID: 0}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
