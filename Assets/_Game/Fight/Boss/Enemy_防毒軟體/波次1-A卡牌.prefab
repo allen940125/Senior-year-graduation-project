@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 175100868906359550}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 14.4, y: 4.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -39,6 +39,140 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 175100868906359550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fbf242f036a671469f3beb66e30cc84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
+  destroyOnFinish: 1
+  snapToWorldOrigin: 0
+  useWarning: 0
+  warningTime: 1
+  warningPrefab: {fileID: 0}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 5b139ab9ad3395a40b084071cd6e9a1d, type: 3}
+  baseSpeed: 1
+  patternDamageMultiplier: 1
+  burstCount: 1
+  burstInterval: 0.25
+  spreadMode: 0
+  bulletCount: 3
+  angleBetweenBullets: 15
+  randomSpreadAngle: 45
+  trackDuration: 0.3
+  turnSpeed: 180
+  angryTurnSpeedMultiplier: 1.25
+  lockDuration: 0.3
+  visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+  onlyShowCenterAimLine: 1
+  aimLineLength: 25
+  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
+  lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+--- !u!1 &2180410964392664544
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2669625537914779526}
+  - component: {fileID: 4897204766596045450}
+  m_Layer: 0
+  m_Name: GameObject (4)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2669625537914779526
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2180410964392664544}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 16, y: -2.4, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3882232641607372702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4897204766596045450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2180410964392664544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fbf242f036a671469f3beb66e30cc84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
+  destroyOnFinish: 1
+  snapToWorldOrigin: 0
+  useWarning: 0
+  warningTime: 1
+  warningPrefab: {fileID: 0}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 5b139ab9ad3395a40b084071cd6e9a1d, type: 3}
+  baseSpeed: 1
+  patternDamageMultiplier: 1
+  burstCount: 1
+  burstInterval: 0.25
+  spreadMode: 0
+  bulletCount: 3
+  angleBetweenBullets: 15
+  randomSpreadAngle: 45
+  trackDuration: 0.3
+  turnSpeed: 180
+  angryTurnSpeedMultiplier: 1.25
+  lockDuration: 0.3
+  visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+  onlyShowCenterAimLine: 1
+  aimLineLength: 25
+  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
+  lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+--- !u!1 &3447210577810257210
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6174554307899635355}
+  - component: {fileID: 5793771756501648164}
+  m_Layer: 0
+  m_Name: GameObject (5)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6174554307899635355
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3447210577810257210}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -16, y: -3.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3882232641607372702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5793771756501648164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3447210577810257210}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7fbf242f036a671469f3beb66e30cc84, type: 3}
@@ -93,7 +227,7 @@ Transform:
   m_GameObject: {fileID: 4615906556285346349}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.92, y: 0.38, z: 0}
+  m_LocalPosition: {x: -6.5, y: 3.6, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -168,6 +302,9 @@ Transform:
   - {fileID: 5052240938363732740}
   - {fileID: 2373026359220989216}
   - {fileID: 167786172062639935}
+  - {fileID: 2669625537914779526}
+  - {fileID: 6174554307899635355}
+  - {fileID: 2798203602907442579}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &64665784086816871
@@ -187,15 +324,22 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
+  useAbsoluteTimeline: 1
   steps:
   - pattern: {fileID: 7997282953336351005}
     delayBefore: 0.5
   - pattern: {fileID: 2672364520604918362}
-    delayBefore: 2
+    delayBefore: 1.5
   - pattern: {fileID: 6117862566154489290}
-    delayBefore: 2
+    delayBefore: 3
   - pattern: {fileID: 4001021747579807447}
-    delayBefore: 1
+    delayBefore: 5
+  - pattern: {fileID: 4897204766596045450}
+    delayBefore: 6
+  - pattern: {fileID: 5793771756501648164}
+    delayBefore: 7
+  - pattern: {fileID: 8587785882742219336}
+    delayBefore: 9
 --- !u!1 &5008082757629461830
 GameObject:
   m_ObjectHideFlags: 0
@@ -289,7 +433,7 @@ Transform:
   m_GameObject: {fileID: 8363202509362228218}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -13.46, y: 6.02, z: 0}
+  m_LocalPosition: {x: -13.46, y: 3.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -302,6 +446,73 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8363202509362228218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fbf242f036a671469f3beb66e30cc84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
+  destroyOnFinish: 1
+  snapToWorldOrigin: 0
+  useWarning: 0
+  warningTime: 1
+  warningPrefab: {fileID: 0}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 5b139ab9ad3395a40b084071cd6e9a1d, type: 3}
+  baseSpeed: 1
+  patternDamageMultiplier: 1
+  burstCount: 1
+  burstInterval: 0.25
+  spreadMode: 0
+  bulletCount: 3
+  angleBetweenBullets: 15
+  randomSpreadAngle: 45
+  trackDuration: 0.3
+  turnSpeed: 180
+  angryTurnSpeedMultiplier: 1.25
+  lockDuration: 0.3
+  visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+  onlyShowCenterAimLine: 1
+  aimLineLength: 25
+  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
+  lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+--- !u!1 &9191569958286977773
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2798203602907442579}
+  - component: {fileID: 8587785882742219336}
+  m_Layer: 0
+  m_Name: GameObject (6)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2798203602907442579
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9191569958286977773}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14.6, y: -2.1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3882232641607372702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8587785882742219336
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9191569958286977773}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7fbf242f036a671469f3beb66e30cc84, type: 3}
