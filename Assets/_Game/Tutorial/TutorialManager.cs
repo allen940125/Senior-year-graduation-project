@@ -280,6 +280,14 @@ public class TutorialManager : MonoBehaviour
 
         yield return new WaitUntil(() => _isCurrentBossDead);
 
+        // ★ 木人樁死掉後，先播完死亡演出再切換成 AEGIS，避免馬上被蓋掉
+        yield return StartCoroutine(PlayCurrentBossDeathAnimationOnly());
+
+        // ==========================================
+        // 階段二：戰鬥中無縫切換第一隻 BOSS（AEGIS）
+        // ==========================================
+        _isCurrentBossDead = false;
+
         // ==========================================
         // 階段二：戰鬥中無縫切換第一隻 BOSS（AEGIS）
         // ==========================================
@@ -846,5 +854,61 @@ public class TutorialManager : MonoBehaviour
     private void OnBossPhaseEntered(BossStateMachine.BossPhase phase)
     {
         if (phase == BossStateMachine.BossPhase.Dead) _isCurrentBossDead = true;
+    }
+    
+    /// <summary>
+    /// 只播放目前 _trackedBoss 的死亡動畫（不播任務完成音效與 onBossDeathPresentation），
+    /// 供中途換 BOSS（如木人樁 -> AEGIS）時使用。
+    /// </summary>
+    private IEnumerator PlayCurrentBossDeathAnimationOnly()
+    {
+        if (_trackedBoss == null) yield break;
+
+        bool playedCustomDeathAnim = false;
+
+        var animators = _trackedBoss.GetComponentsInChildren<Animator>(true);
+        foreach (var anim in animators)
+        {
+            if (anim != null && anim.isActiveAndEnabled && anim.runtimeAnimatorController != null
+                && anim.HasState(0, DieStateHash))
+            {
+                anim.Play(DieStateHash, 0, 0f);
+                playedCustomDeathAnim = true;
+            }
+        }
+
+        if (!playedCustomDeathAnim)
+        {
+            var skeletonAnim = _trackedBoss.GetComponentInChildren<SkeletonAnimation>();
+            if (skeletonAnim != null && skeletonAnim.Skeleton?.Data != null)
+            {
+                string[] candidateNames = { "Die", "Dead", "Death", "die", "dead", "death" };
+                foreach (var animName in candidateNames)
+                {
+                    if (skeletonAnim.Skeleton.Data.FindAnimation(animName) != null)
+                    {
+                        skeletonAnim.AnimationState.SetAnimation(0, animName, false);
+                        playedCustomDeathAnim = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        float duration = Mathf.Max(0.2f, bossDeathAnimDuration);
+
+        if (playedCustomDeathAnim)
+        {
+            yield return new WaitForSecondsRealtime(duration);
+        }
+        else
+        {
+            yield return StartCoroutine(FallbackBossDissolveRoutine(_trackedBoss.gameObject, duration));
+        }
+
+        if (_trackedBoss != null)
+        {
+            _trackedBoss.gameObject.SetActive(false);
+        }
     }
 }
