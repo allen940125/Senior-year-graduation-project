@@ -20,6 +20,8 @@ Shader "Custom/UI/TutorialMaskCutout"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+            #define MAX_HOLES 8
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -35,6 +37,8 @@ Shader "Custom/UI/TutorialMaskCutout"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 float4 _HoleRect;
+                float4 _HoleRects[MAX_HOLES];
+                int _HoleCount;
                 float _Softness;
             CBUFFER_END
 
@@ -46,18 +50,36 @@ Shader "Custom/UI/TutorialMaskCutout"
                 return output;
             }
 
-            half4 frag(Varyings input) : SV_Target
+            float CalcHoleAlpha(float4 rect, float2 uv, float softness)
             {
-                // 若 _HoleRect 為全 0，代表不挖洞（全螢幕壓黑）
-                if (_HoleRect.z <= _HoleRect.x || _HoleRect.w <= _HoleRect.y)
+                // 若 rect 為全 0 或無效矩形，回傳 1（不挖洞）
+                if (rect.z <= rect.x || rect.w <= rect.y)
                 {
-                    return _Color;
+                    return 1.0;
                 }
 
-                // 計算像素到目標矩形框的距離
-                float2 d = max(_HoleRect.xy - input.uv, input.uv - _HoleRect.zw);
+                float2 d = max(rect.xy - uv, uv - rect.zw);
                 float dist = length(max(d, 0.0));
-                float alphaMask = smoothstep(0.0, _Softness, dist);
+                return smoothstep(0.0, softness, dist);
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                float alphaMask = 1.0;
+
+                if (_HoleCount > 0)
+                {
+                    int count = min(_HoleCount, MAX_HOLES);
+                    for (int i = 0; i < count; i++)
+                    {
+                        alphaMask = min(alphaMask, CalcHoleAlpha(_HoleRects[i], input.uv, _Softness));
+                    }
+                }
+                else
+                {
+                    // 相容單一 _HoleRect 呼叫
+                    alphaMask = CalcHoleAlpha(_HoleRect, input.uv, _Softness);
+                }
 
                 return half4(_Color.rgb, _Color.a * alphaMask);
             }

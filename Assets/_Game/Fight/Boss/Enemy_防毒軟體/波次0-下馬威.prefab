@@ -172,7 +172,7 @@ Transform:
   m_GameObject: {fileID: 8644221611822553355}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9.1, y: 0, z: 0}
+  m_LocalPosition: {x: 9.1, y: -3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -196,11 +196,18 @@ MonoBehaviour:
   warningTime: 1
   warningPrefab: {fileID: 0}
   pipePrefab: {fileID: 8034763294956535289, guid: 1d2b713d76cb27744a53fe82c5d2b578, type: 3}
+  flipTopPipeZ180: 1
+  pipePrefabs:
+  - {fileID: 8034763294956535289, guid: 1d2b713d76cb27744a53fe82c5d2b578, type: 3}
+  - {fileID: 8034763294956535289, guid: 8bd6589d25f95ba4ebcdf7e21c0d1daa, type: 3}
+  topPipePrefabs: []
+  bottomPipePrefabs: []
+  randomizeTopAndBottomIndependently: 1
   baseSpeed: 5
   patternDamageMultiplier: 1
-  singlePipeHeight: 15
+  fallbackPipeHeight: 15
   pipeCount: 30
-  pipeSpacing: 3
+  pipeSpacing: 6
   gapHeight: 3.5
   spawnOffset: {x: 10, y: 0}
   moveDirection: {x: -1, y: 0}

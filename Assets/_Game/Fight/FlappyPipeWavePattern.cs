@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class FlappyPipeWavePattern : AttackPatternBase
@@ -10,33 +11,59 @@ public class FlappyPipeWavePattern : AttackPatternBase
         CustomCurve
     }
 
-    [Header("水管 Prefab 與基礎數值")] [SerializeField]
-    private GameObject pipePrefab;
+    [Header("水管 Prefab 與基礎數值")]
+    [Tooltip("備援單一 Prefab（當下方清單皆為空時使用）")]
+    [SerializeField] private GameObject pipePrefab;
+    [Tooltip("上方水管是否繞 Z 軸旋轉 180 度（上下顛倒對齊缺口）")]
+    [SerializeField] private bool flipTopPipeZ180 = true;
+
+    [Tooltip("共用備援 Prefab 清單（當上方或下方專屬清單為空時使用）")]
+    [SerializeField] private List<GameObject> pipePrefabs = new List<GameObject>();
+
+    [Tooltip("上方水管可隨機抽出的 Prefab 清單（留空則改用共用清單/備援 Prefab）")]
+    [SerializeField] private List<GameObject> topPipePrefabs = new List<GameObject>();
+
+    [Tooltip("下方水管可隨機抽出的 Prefab 清單（留空則改用共用清單/備援 Prefab）")]
+    [SerializeField] private List<GameObject> bottomPipePrefabs = new List<GameObject>();
+
+    [Tooltip("勾選後，上下水管各自獨立隨機挑款；取消則每組上下挑同一款")]
+    [SerializeField] private bool randomizeTopAndBottomIndependently = true;
 
     [SerializeField] private float baseSpeed = 6f;
     [SerializeField] private float patternDamageMultiplier = 1f;
 
-    [Tooltip("單根水管高度，需與 Prefab 一致")] [SerializeField]
-    private float singlePipeHeight = 15f;
+    [Tooltip("當 Prefab 沒有 CollisionShapeConfig 時的備援高度")]
+    [SerializeField] private float fallbackPipeHeight = 15f;
 
-    [Header("波次與密度")] [Min(1)] public int pipeCount = 10;
+    [Header("波次與密度")]
+    [Min(1)] public int pipeCount = 10;
     [Min(0.5f)] public float pipeSpacing = 3.5f;
+    [Tooltip("上下水管之間的固定缺口高度")]
     public float gapHeight = 3.0f;
 
-    [Header("生成基準與方向")] public Vector2 spawnOffset = new Vector2(10f, 0f);
+    [Header("生成基準與方向")]
+    public Vector2 spawnOffset = new Vector2(10f, 0f);
     public Vector2 moveDirection = Vector2.left;
 
-    [Header("曲線與落差")] [Header("曲線與落差")] public CurveMode curveMode = CurveMode.SineWave; // ★ 補回這行
-    [Tooltip("缺口中心點上下擺動的最大範圍")] public float maxAmplitudeY = 3.5f;
+    [Header("曲線與落差")]
+    public CurveMode curveMode = CurveMode.SineWave;
+    [Tooltip("缺口中心點上下擺動的最大範圍")]
+    public float maxAmplitudeY = 3.5f;
 
-    [Header("SineWave")] public float waveCycles = 1.5f;
+    [Header("SineWave")]
+    public float waveCycles = 1.5f;
     public bool randomStartPhase = true;
 
-    [Header("ClampedRandomWalk")] [Tooltip("相鄰兩組缺口的最大落差")]
+    [Header("ClampedRandomWalk")]
+    [Tooltip("相鄰兩組缺口的最大落差")]
     public float maxStepDeltaY = 1.2f;
 
-    [Header("CustomCurve")] [Tooltip("橫軸 0 到 1，縱軸乘上 maxAmplitudeY")]
+    [Header("CustomCurve")]
+    [Tooltip("橫軸 0 到 1，縱軸乘上 maxAmplitudeY")]
     public AnimationCurve customCurve = AnimationCurve.EaseInOut(0f, -1f, 1f, 1f);
+
+    private readonly List<GameObject> _validTopPrefabs = new List<GameObject>();
+    private readonly List<GameObject> _validBottomPrefabs = new List<GameObject>();
 
     protected override void OnExecute(BossStateMachine boss, float speedMultiplier, bool isAngry)
     {
@@ -50,9 +77,10 @@ public class FlappyPipeWavePattern : AttackPatternBase
 
     private IEnumerator RunPipeWaveRoutine(BossStateMachine boss, float speed)
     {
-        if (pipePrefab == null)
+        RebuildPrefabPools();
+        if (_validTopPrefabs.Count == 0 && _validBottomPrefabs.Count == 0)
         {
-            Debug.LogError($"[{name}] 未指派 pipePrefab！");
+            Debug.LogError($"[{name}] 未指派任何有效的 pipePrefab / pipePrefabs！");
             FinishPattern();
             yield break;
         }
@@ -60,30 +88,126 @@ public class FlappyPipeWavePattern : AttackPatternBase
         pipeCount = Mathf.Max(1, pipeCount);
         pipeSpacing = Mathf.Max(0.5f, pipeSpacing);
         gapHeight = Mathf.Max(0f, gapHeight);
-        singlePipeHeight = Mathf.Max(0f, singlePipeHeight);
+        fallbackPipeHeight = Mathf.Max(0f, fallbackPipeHeight);
 
         Vector2 baseCenter = (Vector2)transform.position + spawnOffset;
         Vector2 dir = moveDirection.sqrMagnitude > 0.001f ? moveDirection.normalized : Vector2.left;
 
         float[] gapOffsetsY = GenerateCurveOffsets();
         float interval = speed > 0.01f ? pipeSpacing / speed : 0.5f;
-        float offsetFromGapCenter = gapHeight * 0.5f + singlePipeHeight * 0.5f;
+        float halfGap = gapHeight * 0.5f;
 
         for (int i = 0; i < pipeCount; i++)
         {
             float gapCenterY = baseCenter.y + gapOffsetsY[i];
 
-            SpawnSinglePipe(boss, new Vector2(baseCenter.x, gapCenterY + offsetFromGapCenter), dir, speed);
-            SpawnSinglePipe(boss, new Vector2(baseCenter.x, gapCenterY - offsetFromGapCenter), dir, speed);
+            GameObject topPrefab = PickRuntimePrefab(_validTopPrefabs);
+            GameObject bottomPrefab = randomizeTopAndBottomIndependently
+                ? PickRuntimePrefab(_validBottomPrefabs)
+                : topPrefab;
 
+            float topHeight = GetPipeLength(topPrefab);
+            float bottomHeight = GetPipeLength(bottomPrefab);
+
+            float topOffset = halfGap + topHeight * 0.5f;
+            float bottomOffset = halfGap + bottomHeight * 0.5f;
+
+            Quaternion topRot = flipTopPipeZ180
+                ? Quaternion.Euler(0f, 0f, 180f)
+                : Quaternion.identity;
+            Quaternion bottomRot = Quaternion.identity;
+
+            SpawnSinglePipe(boss, topPrefab, new Vector2(baseCenter.x, gapCenterY + topOffset), topRot, dir, speed);
+            SpawnSinglePipe(boss, bottomPrefab, new Vector2(baseCenter.x, gapCenterY - bottomOffset), bottomRot, dir, speed);
+           
             if (i < pipeCount - 1)
             {
                 yield return new WaitForSeconds(interval);
             }
-
         }
 
         FinishPattern();
+    }
+
+    private float GetPipeLength(GameObject prefab)
+    {
+        if (prefab == null) return fallbackPipeHeight;
+
+        bool hasShape = false;
+        CollisionShapeConfig shape = default;
+
+        if (prefab.TryGetComponent<EnemyAttackBase>(out var ea))
+            hasShape = ea.TryGetDamageShape(out shape);
+        else if (prefab.TryGetComponent<DamageCasterBase>(out var dc))
+            hasShape = dc.TryGetDamageShape(out shape);
+
+        if (!hasShape) return fallbackPipeHeight;
+
+        switch (shape.shapeType)
+        {
+            case BulletShapeType.Box:
+                return Mathf.Max(0f, shape.boxSize.y);
+            case BulletShapeType.Capsule:
+                return Mathf.Max(0f, shape.capsuleLength);
+            case BulletShapeType.Circle:
+                return Mathf.Max(0f, shape.radius * 2f);
+            default:
+                return fallbackPipeHeight;
+        }
+    }
+
+    private void RebuildPrefabPools()
+    {
+        List<GameObject> sharedPool = new List<GameObject>();
+        if (pipePrefabs != null)
+        {
+            for (int i = 0; i < pipePrefabs.Count; i++)
+            {
+                if (pipePrefabs[i] != null && !sharedPool.Contains(pipePrefabs[i]))
+                    sharedPool.Add(pipePrefabs[i]);
+            }
+        }
+        if (sharedPool.Count == 0 && pipePrefab != null)
+        {
+            sharedPool.Add(pipePrefab);
+        }
+
+        BuildSinglePool(topPipePrefabs, sharedPool, _validTopPrefabs);
+        BuildSinglePool(bottomPipePrefabs, sharedPool, _validBottomPrefabs);
+    }
+
+    private void BuildSinglePool(List<GameObject> specificList, List<GameObject> fallbackPool, List<GameObject> targetPool)
+    {
+        targetPool.Clear();
+
+        if (specificList != null)
+        {
+            for (int i = 0; i < specificList.Count; i++)
+            {
+                if (specificList[i] != null && !targetPool.Contains(specificList[i]))
+                    targetPool.Add(specificList[i]);
+            }
+        }
+
+        if (targetPool.Count == 0)
+        {
+            targetPool.AddRange(fallbackPool);
+        }
+    }
+
+    private GameObject PickRuntimePrefab(List<GameObject> pool)
+    {
+        if (pool == null || pool.Count == 0) return null;
+        if (pool.Count == 1) return pool[0];
+        return pool[Random.Range(0, pool.Count)];
+    }
+
+    private GameObject PickPreviewPrefab(List<GameObject> pool, int pairIndex, int slotOffset)
+    {
+        if (pool == null || pool.Count == 0) return null;
+        if (pool.Count == 1) return pool[0];
+        int index = (pairIndex + slotOffset) % pool.Count;
+        return pool[index];
     }
 
     private float[] GenerateCurveOffsets()
@@ -121,9 +245,11 @@ public class FlappyPipeWavePattern : AttackPatternBase
         return offsets;
     }
 
-    private void SpawnSinglePipe(BossStateMachine boss, Vector2 spawnPos, Vector2 direction, float speed)
+    private void SpawnSinglePipe(BossStateMachine boss, GameObject prefab, Vector2 spawnPos, Quaternion rotation, Vector2 direction, float speed)
     {
-        GameObject pipeObj = Instantiate(pipePrefab, spawnPos, Quaternion.identity);
+        if (prefab == null) return;
+
+        GameObject pipeObj = Instantiate(prefab, spawnPos, rotation);
 
         if (pipeObj.TryGetComponent<EnemyAttackBase>(out var attackBase))
         {
@@ -134,16 +260,20 @@ public class FlappyPipeWavePattern : AttackPatternBase
         {
             projectile.SetTrajectory(new Vector3(direction.x, direction.y, 0f), speed);
         }
+
+        // ★ SetTrajectory 可能會覆蓋 transform.rotation，所以在它之後再套用指定的旋轉
+        pipeObj.transform.rotation = rotation;
     }
 
     protected override void OnGeneratePreview(Transform previewContainer)
     {
-        if (pipePrefab == null) return;
+        RebuildPrefabPools();
+        if (_validTopPrefabs.Count == 0 && _validBottomPrefabs.Count == 0) return;
 
         int count = Mathf.Max(1, pipeCount);
         Vector3 baseCenter = transform.position + (Vector3)spawnOffset;
         Vector3 dir = moveDirection.sqrMagnitude > 0.001f ? (Vector3)moveDirection.normalized : Vector3.left;
-        float offsetFromGapCenter = gapHeight * 0.5f + singlePipeHeight * 0.5f;
+        float halfGap = gapHeight * 0.5f;
 
         for (int i = 0; i < count; i++)
         {
@@ -151,30 +281,38 @@ public class FlappyPipeWavePattern : AttackPatternBase
             float offsetY = EvaluatePreviewOffsetY(t);
 
             Vector3 gapCenter = baseCenter + dir * (i * pipeSpacing) + Vector3.up * offsetY;
-            CreatePreviewDummy(previewContainer, gapCenter + Vector3.up * offsetFromGapCenter, dir, pipePrefab);
-            CreatePreviewDummy(previewContainer, gapCenter - Vector3.up * offsetFromGapCenter, dir, pipePrefab);
+
+            GameObject topPrefab = PickPreviewPrefab(_validTopPrefabs, i, 0);
+            GameObject bottomPrefab = randomizeTopAndBottomIndependently
+                ? PickPreviewPrefab(_validBottomPrefabs, i, 1)
+                : topPrefab;
+
+            float topHeight = GetPipeLength(topPrefab);
+            float bottomHeight = GetPipeLength(bottomPrefab);
+
+            CreatePreviewDummy(previewContainer, gapCenter + Vector3.up * (halfGap + topHeight * 0.5f), dir, topPrefab);
+            if (flipTopPipeZ180 && previewContainer.childCount > 0)
+            {
+                Transform lastDummy = previewContainer.GetChild(previewContainer.childCount - 1);
+                lastDummy.Rotate(0f, 0f, 180f, Space.Self);
+            }
+
+            CreatePreviewDummy(previewContainer, gapCenter - Vector3.up * (halfGap + bottomHeight * 0.5f), dir, bottomPrefab);
         }
     }
 
     private void OnDrawGizmosSelected()
     {
+        RebuildPrefabPools();
+
         Vector3 baseCenter = transform.position + (Vector3)spawnOffset;
         Vector3 dir = moveDirection.sqrMagnitude > 0.001f ? (Vector3)moveDirection.normalized : Vector3.left;
 
         Gizmos.color = new Color(1f, 1f, 0f, 0.35f);
         Gizmos.DrawWireCube(baseCenter, new Vector3(0.5f, maxAmplitudeY * 2f + gapHeight, 0f));
 
-        bool hasPipeShape = false;
-        CollisionShapeConfig pipeShape = default;
-        if (pipePrefab != null)
-        {
-            if (pipePrefab.TryGetComponent<EnemyAttackBase>(out var ea))
-                hasPipeShape = ea.TryGetDamageShape(out pipeShape);
-            else if (pipePrefab.TryGetComponent<DamageCasterBase>(out var dc))
-                hasPipeShape = dc.TryGetDamageShape(out pipeShape);
-        }
-
-        float offsetFromGapCenter = gapHeight * 0.5f + singlePipeHeight * 0.5f;
+        float halfGap = gapHeight * 0.5f;
+        Quaternion topExtraRot = flipTopPipeZ180 ? Quaternion.Euler(0f, 0f, 180f) : Quaternion.identity;
         Vector3 prevPoint = Vector3.zero;
         int previewCount = Mathf.Max(1, pipeCount);
 
@@ -190,14 +328,36 @@ public class FlappyPipeWavePattern : AttackPatternBase
             if (i > 0) Gizmos.DrawLine(prevPoint, gapCenter);
             prevPoint = gapCenter;
 
-            // 畫出上下兩根水管的真實碰撞紅框
-            if (hasPipeShape)
-            {
-                Quaternion rot = pipePrefab.transform.rotation;
-                Color pipeColor = new Color(1f, 0.2f, 0.2f, 0.5f);
-                pipeShape.DrawGizmo(gapCenter + Vector3.up * offsetFromGapCenter, rot, pipeColor);
-                pipeShape.DrawGizmo(gapCenter - Vector3.up * offsetFromGapCenter, rot, pipeColor);
-            }
+            GameObject topPrefab = PickPreviewPrefab(_validTopPrefabs, i, 0);
+            GameObject bottomPrefab = randomizeTopAndBottomIndependently
+                ? PickPreviewPrefab(_validBottomPrefabs, i, 1)
+                : topPrefab;
+
+            float topHeight = GetPipeLength(topPrefab);
+            float bottomHeight = GetPipeLength(bottomPrefab);
+
+            DrawPipeShapeGizmo(topPrefab, gapCenter + Vector3.up * (halfGap + topHeight * 0.5f), topExtraRot);
+            DrawPipeShapeGizmo(bottomPrefab, gapCenter - Vector3.up * (halfGap + bottomHeight * 0.5f), Quaternion.identity);
+        }
+    }
+
+    private void DrawPipeShapeGizmo(GameObject prefab, Vector3 pos, Quaternion extraRotation)
+    {
+        if (prefab == null) return;
+
+        bool hasPipeShape = false;
+        CollisionShapeConfig pipeShape = default;
+
+        if (prefab.TryGetComponent<EnemyAttackBase>(out var ea))
+            hasPipeShape = ea.TryGetDamageShape(out pipeShape);
+        else if (prefab.TryGetComponent<DamageCasterBase>(out var dc))
+            hasPipeShape = dc.TryGetDamageShape(out pipeShape);
+
+        if (hasPipeShape)
+        {
+            Quaternion rot = prefab.transform.rotation * extraRotation;
+            Color pipeColor = new Color(1f, 0.2f, 0.2f, 0.5f);
+            pipeShape.DrawGizmo(pos, rot, pipeColor);
         }
     }
 

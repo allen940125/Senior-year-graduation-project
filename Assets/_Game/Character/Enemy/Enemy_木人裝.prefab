@@ -457,7 +457,7 @@ MonoBehaviour:
   skipFirstNTriggers: 0
   maxTriggerCount: 0
   phaseBGM:
-    audioClip: {fileID: 8300000, guid: 0667de7fdd9232c44b462c40627031cb, type: 3}
+    audioClip: {fileID: 8300000, guid: e7ee17db93ab3d545b11fca0b628ac07, type: 3}
 --- !u!114 &6765935621440539412
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -601,10 +601,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossAnimationPresenter
   animator: {fileID: 0}
   healthComponent: {fileID: 0}
+  entityCore: {fileID: 0}
   transitionDuration: 0.05
   idleState: Idle
   hitState: Hit
   dieState: Die
+  useLowHealthVariants: 0
+  lowHealthRatioThreshold: 0.35
+  lowHealthIdleState: 
+  lowHealthHitState: 
 --- !u!1 &2865839645750683603
 GameObject:
   m_ObjectHideFlags: 0
