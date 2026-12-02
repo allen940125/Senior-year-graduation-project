@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class LiveAimingFanPattern : AttackPatternBase
 {
+
     public enum SpreadMode
     {
         EvenFan,     // 等距扇形
@@ -47,6 +48,11 @@ public class LiveAimingFanPattern : AttackPatternBase
     [SerializeField] private Color lockedColor = new Color(1f, 0.9f, 0.1f, 0.9f);
 
     private readonly List<TrajectoryVisualizer> _spawnedVisualizers = new List<TrajectoryVisualizer>();
+
+    protected override bool HandlesSfxManually => true;
+
+    [Tooltip("勾選：每一輪連發都播音效。取消：只在第一輪播一次")]
+    public bool sfxEveryBurst = true;
 
     protected override void OnExecute(BossStateMachine boss, float speedMultiplier, bool isAngry)
     {
@@ -113,6 +119,10 @@ public class LiveAimingFanPattern : AttackPatternBase
 
         for (int b = 0; b < burstCount; b++)
         {
+            if (sfxEveryBurst || b == 0)      // 新增
+            {
+                PlayAttackSfx();              // 新增：這一輪子彈射出時播放
+            }
             for (int i = 0; i < bulletCount; i++)
             {
                 float angleOffset = GetAngleOffset(i, bulletCount);

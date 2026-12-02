@@ -2,12 +2,21 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Game.Audio;
 
 public abstract class AttackPatternBase : MonoBehaviour
 {
     [Header("基礎設定")]
     [Tooltip("彈幕發射完畢後，是否自動銷毀此發射器")]
     public bool destroyOnFinish = true;
+
+    [Header("攻擊音效")]
+    [Tooltip("勾選時，這個攻擊執行時會播放音效")]
+    public bool playsfx = false;
+    [Tooltip("專屬音效。留空=使用場景AttackSfx物件的預設音效")]
+    public AudioData sfx;
+    [Tooltip("這個攻擊有預警時，等預警結束（真正發射時）才播放音效")]
+    public bool sfxAfterWarning = true;
 
     [Header("空間定位")]
     [Tooltip("執行時強制移動到世界座標原點並重置旋轉")]
@@ -28,6 +37,9 @@ public abstract class AttackPatternBase : MonoBehaviour
 
     private readonly List<GameObject> _activeWarnings = new List<GameObject>();
 
+    /// <summary>子類別若要自己決定音效時機（例如子彈真的射出時），覆寫為 true。</summary>
+    protected virtual bool HandlesSfxManually => false;
+
     public void Execute(BossStateMachine boss, float speedMultiplier, bool isAngry)
     {
         IsFinished = false;
@@ -43,6 +55,17 @@ public abstract class AttackPatternBase : MonoBehaviour
         {
             boss.RegisterActivePattern(gameObject);
         }
+
+        if (boss != null)
+        {
+            boss.RegisterActivePattern(gameObject);
+        }
+
+        if (playsfx && !HandlesSfxManually)   // 原本是 if (playSfx)
+        {
+            TriggerSfx();
+        }
+
 
         OnExecute(boss, speedMultiplier, isAngry);
     }
@@ -262,4 +285,34 @@ public abstract class AttackPatternBase : MonoBehaviour
         }
         _activeWarnings.Clear();
     }
+    private void TriggerSfx()
+    {
+        // 判斷條件跟 ShowWarningsAndWait 一致：有預警時，要等預警時間過後才是真正發射
+        bool hasWarning = useWarning && warningTime > 0f && warningPrefab != null;
+
+        if (sfxAfterWarning && hasWarning)
+        {
+            StartCoroutine(PlaySfxAfterDelay(warningTime));
+        }
+        else
+        {
+            AttackSfx.Play(sfx, 0, -1f);
+        }
+    }
+
+    private IEnumerator PlaySfxAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        AttackSfx.Play(sfx, 0, -1f);
+    }
+
+    /// <summary>子類別在「真的發射」的那一刻呼叫。</summary>
+    protected void PlayAttackSfx()
+    {
+        if (playsfx)
+        {
+            AttackSfx.Play(sfx, 0, -1f);
+        }
+    }
+
 }

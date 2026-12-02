@@ -45,6 +45,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 8c44e8a3e6f085b46998374b0dc734ca, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -67,6 +71,7 @@ MonoBehaviour:
   aimLineLength: 25
   trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
 --- !u!1 &281550817073408908
 GameObject:
   m_ObjectHideFlags: 0
@@ -112,6 +117,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 8c44e8a3e6f085b46998374b0dc734ca, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -134,6 +143,7 @@ MonoBehaviour:
   aimLineLength: 25
   trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
 --- !u!1 &4615906556285346349
 GameObject:
   m_ObjectHideFlags: 0
@@ -179,6 +189,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 8c44e8a3e6f085b46998374b0dc734ca, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -201,6 +215,7 @@ MonoBehaviour:
   aimLineLength: 25
   trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
 --- !u!1 &4989275966189868475
 GameObject:
   m_ObjectHideFlags: 0
@@ -253,6 +268,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PatternSequence
   destroyOnFinish: 1
+  playsfx: 0
+  sfx:
+    audioClip: {fileID: 0}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 1
   useWarning: 0
   warningTime: 1
@@ -312,6 +331,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 8c44e8a3e6f085b46998374b0dc734ca, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -334,6 +357,7 @@ MonoBehaviour:
   aimLineLength: 25
   trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
 --- !u!1 &7339272639496807156
 GameObject:
   m_ObjectHideFlags: 0
@@ -379,6 +403,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 8c44e8a3e6f085b46998374b0dc734ca, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -401,6 +429,7 @@ MonoBehaviour:
   aimLineLength: 25
   trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
 --- !u!1 &7430523184261578004
 GameObject:
   m_ObjectHideFlags: 0
@@ -446,6 +475,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 8c44e8a3e6f085b46998374b0dc734ca, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -468,6 +501,7 @@ MonoBehaviour:
   aimLineLength: 25
   trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
 --- !u!1 &8363202509362228218
 GameObject:
   m_ObjectHideFlags: 0
@@ -513,6 +547,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 8c44e8a3e6f085b46998374b0dc734ca, type: 3}
+  sfxAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -535,3 +573,4 @@ MonoBehaviour:
   aimLineLength: 25
   trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
