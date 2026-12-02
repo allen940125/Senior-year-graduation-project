@@ -156,7 +156,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 28
+        width: 29
         height: 43
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -176,7 +176,7 @@ TextureImporter:
       name: Minion-Idle_1
       rect:
         serializedVersion: 2
-        x: 28
+        x: 31
         y: 0
         width: 28
         height: 43
@@ -198,7 +198,7 @@ TextureImporter:
       name: Minion-Idle_2
       rect:
         serializedVersion: 2
-        x: 56
+        x: 60
         y: 0
         width: 30
         height: 43
@@ -220,7 +220,7 @@ TextureImporter:
       name: Minion-Idle_3
       rect:
         serializedVersion: 2
-        x: 86
+        x: 89
         y: 0
         width: 32
         height: 43
@@ -242,7 +242,7 @@ TextureImporter:
       name: Minion-Idle_4
       rect:
         serializedVersion: 2
-        x: 118
+        x: 120
         y: 0
         width: 30
         height: 43
@@ -264,7 +264,7 @@ TextureImporter:
       name: Minion-Idle_5
       rect:
         serializedVersion: 2
-        x: 148
+        x: 151
         y: 0
         width: 28
         height: 43

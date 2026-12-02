@@ -603,7 +603,7 @@ MonoBehaviour:
   healthComponent: {fileID: 0}
   entityCore: {fileID: 0}
   transitionDuration: 0.05
-  idleState: Idle
+  idleState: Idle None
   hitState: Hit
   dieState: Die
   useLowHealthVariants: 0
