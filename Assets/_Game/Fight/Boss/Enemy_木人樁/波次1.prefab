@@ -187,6 +187,7 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
+  useAbsoluteTimeline: 0
   steps:
   - pattern: {fileID: 7997282953336351005}
     delayBefore: 0.5

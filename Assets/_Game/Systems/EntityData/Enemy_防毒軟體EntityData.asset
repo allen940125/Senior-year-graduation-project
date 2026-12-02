@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "Enemy_\u9632\u6BD2\u8EDF\u9AD4EntityData"
   m_EditorClassIdentifier: Assembly-CSharp::EntityBlueprintSO
   battlePrefab: {fileID: 4204572018304514652, guid: 93504ec685c306545ac7da84bce2cbca, type: 3}
-  maxHealth: 50
+  maxHealth: 100
   attackPower: 20
   defense: 3
   critRate: 0

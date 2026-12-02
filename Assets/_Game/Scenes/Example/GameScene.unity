@@ -620,7 +620,7 @@ PrefabInstance:
     - target: {fileID: 4716597781443970024, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 9192229471407810722, guid: 4154fce162412da4481e5dcdb660b410, type: 3}
+      objectReference: {fileID: -5097156498862428586, guid: fc370b46c0f180e46a089d33e862a34c, type: 3}
     - target: {fileID: 5307556485940078499, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 8
@@ -700,10 +700,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossAnimationPresenter
   animator: {fileID: 0}
   healthComponent: {fileID: 0}
+  entityCore: {fileID: 0}
   transitionDuration: 0.05
   idleState: Idle
   hitState: Hit
   dieState: Die
+  useLowHealthVariants: 1
+  lowHealthRatioThreshold: 0.35
+  lowHealthIdleState: LowHealth_Idle
+  lowHealthHitState: LowHealth_Hit
 --- !u!1 &81222228 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8895194303198956771, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
@@ -1249,11 +1254,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3852846174955805376, guid: 2b70d2b895355fc4a90ceff7f5b5ff57, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -7.01
+      value: 3.96
       objectReference: {fileID: 0}
     - target: {fileID: 3852846174955805376, guid: 2b70d2b895355fc4a90ceff7f5b5ff57, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 8
+      value: -7.95
       objectReference: {fileID: 0}
     - target: {fileID: 3852846174955805376, guid: 2b70d2b895355fc4a90ceff7f5b5ff57, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1989,7 +1994,7 @@ PrefabInstance:
     - target: {fileID: 4716597781443970024, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 1271004361288641270, guid: f93bf5a1a32611d4dac06ad5cfd6ee51, type: 3}
+      objectReference: {fileID: 8345654865575118195, guid: 2aaab18f4261e6441809ca45cdd1b88d, type: 3}
     - target: {fileID: 5307556485940078499, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -2069,10 +2074,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossAnimationPresenter
   animator: {fileID: 0}
   healthComponent: {fileID: 0}
+  entityCore: {fileID: 0}
   transitionDuration: 0.05
   idleState: Idle
   hitState: Hit
   dieState: Die
+  useLowHealthVariants: 1
+  lowHealthRatioThreshold: 0.35
+  lowHealthIdleState: LowHealth_Idle
+  lowHealthHitState: LowHealth_Hit
 --- !u!1 &467585609 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8895194303198956771, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
@@ -2192,11 +2202,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 1630128575821445075, guid: 7a7d1ee6c4db4f9408a8550e2b295467, type: 3}
   m_PrefabInstance: {fileID: 536081159}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &600793563 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2382524369942867951, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
-  m_PrefabInstance: {fileID: 1781052932}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &605200537
 PrefabInstance:
@@ -4167,11 +4172,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3852846174955805376, guid: 424cd06ab5fa32649af7a55a8ca6cc39, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 15.25
+      value: 4.2
       objectReference: {fileID: 0}
     - target: {fileID: 3852846174955805376, guid: 424cd06ab5fa32649af7a55a8ca6cc39, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 8
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 3852846174955805376, guid: 424cd06ab5fa32649af7a55a8ca6cc39, type: 3}
       propertyPath: m_LocalPosition.z
@@ -4205,6 +4210,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6388729955952678667, guid: 424cd06ab5fa32649af7a55a8ca6cc39, type: 3}
+      propertyPath: _fillPivot
+      value: 
+      objectReference: {fileID: 1109821587}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4213,6 +4222,11 @@ PrefabInstance:
 --- !u!4 &1087057442 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3852846174955805376, guid: 424cd06ab5fa32649af7a55a8ca6cc39, type: 3}
+  m_PrefabInstance: {fileID: 1087057441}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1109821587 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6975575350867965487, guid: 424cd06ab5fa32649af7a55a8ca6cc39, type: 3}
   m_PrefabInstance: {fileID: 1087057441}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1114047899
@@ -5026,7 +5040,7 @@ PrefabInstance:
     - target: {fileID: 4716597781443970024, guid: ff442044ed5ca9944831616c08b378f0, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -5869349855885242766, guid: 6a39296b6878a3641968ecd728960e85, type: 3}
+      objectReference: {fileID: -5644771089488366033, guid: 330b104827dc8d8439df7e5eab0a96b2, type: 3}
     - target: {fileID: 5307556485940078499, guid: ff442044ed5ca9944831616c08b378f0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 16
@@ -5106,10 +5120,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossAnimationPresenter
   animator: {fileID: 0}
   healthComponent: {fileID: 0}
+  entityCore: {fileID: 0}
   transitionDuration: 0.05
   idleState: Idle
   hitState: Hit
   dieState: Die
+  useLowHealthVariants: 1
+  lowHealthRatioThreshold: 0.35
+  lowHealthIdleState: LowHealth_Idle
+  lowHealthHitState: LowHealth_Hit
 --- !u!1 &1266381019 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8895194303198956771, guid: ff442044ed5ca9944831616c08b378f0, type: 3}
@@ -5697,7 +5716,7 @@ PrefabInstance:
     - target: {fileID: 4716597781443970024, guid: e392e76313bf2674e915171514361565, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -8656731201354182416, guid: a557f809aa7e81747a6f99564dd4100a, type: 3}
+      objectReference: {fileID: 3229967263265751559, guid: b970859c84c10654a9c8bf4d52e0f7f7, type: 3}
     - target: {fileID: 5307556485940078499, guid: e392e76313bf2674e915171514361565, type: 3}
       propertyPath: m_LocalPosition.x
       value: -8
@@ -5793,10 +5812,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossAnimationPresenter
   animator: {fileID: 0}
   healthComponent: {fileID: 0}
+  entityCore: {fileID: 0}
   transitionDuration: 0.05
   idleState: Idle
   hitState: Hit
   dieState: Die
+  useLowHealthVariants: 1
+  lowHealthRatioThreshold: 0.35
+  lowHealthIdleState: LowHealth_Idle
+  lowHealthHitState: LowHealth_Hit
 --- !u!95 &1587255161
 Animator:
   serializedVersion: 7
@@ -6432,10 +6456,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1559578510}
     m_Modifications:
-    - target: {fileID: 1885594908215711591, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
-      propertyPath: _animator
-      value: 
-      objectReference: {fileID: 1781052934}
     - target: {fileID: 2382524369942867951, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
       propertyPath: m_Name
       value: Player_TopDown_Base_Entity Variant
@@ -6480,55 +6500,16 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6780597422445579805, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
-      propertyPath: m_Controller
-      value: 
-      objectReference: {fileID: 9100000, guid: cd36751910206994b884c9316af32122, type: 2}
-    - target: {fileID: 9182494320947226616, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 7013013900942354483, guid: 48bd2870cf49c53449c5c0e651aaf17a, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2382524369942867951, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1781052952}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
 --- !u!4 &1781052933 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5711259275316127223, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
   m_PrefabInstance: {fileID: 1781052932}
   m_PrefabAsset: {fileID: 0}
---- !u!95 &1781052934 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 6780597422445579805, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
-  m_PrefabInstance: {fileID: 1781052932}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1781052952
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 600793563}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6900fbb4f9f15224794cf171d956ea99, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TopDownAnimationPresenter
-  animController: {fileID: 0}
-  stateMachine: {fileID: 0}
-  healthComponent: {fileID: 0}
-  moveThreshold: 0.1
-  transitionDuration: 0.05
-  idleState: Idle
-  walkSideState: Walk
-  walkUpState: WalkUp
-  walkDownState: WalkDown
-  hitState: Hit
-  dieState: Die
 --- !u!1 &1796668555
 GameObject:
   m_ObjectHideFlags: 0

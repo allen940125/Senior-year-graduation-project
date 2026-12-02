@@ -4,9 +4,11 @@ using System.Collections;
 
 public class MetaInteractiveShaderHUD3D : MonoBehaviour
 {
-    public enum DisplayMode { Health, Stamina, Timer } 
+    public enum DisplayMode { Health, Stamina, Timer }
     public enum BindingMode { LocalParent, GlobalPlayer, GlobalBoss, ManualInject }
     public enum VisualMode { Scale2D, Shader3D }
+    public enum Scale2DAxis { HorizontalX, VerticalY, BothXY }
+    public enum PivotAnchor { Center, Left, Right, Bottom, Top }
 
     [Header("核心綁定設定")]
     [SerializeField] private BindingMode bindingMode = BindingMode.LocalParent;
@@ -14,40 +16,73 @@ public class MetaInteractiveShaderHUD3D : MonoBehaviour
     [SerializeField] private VisualMode visualMode = VisualMode.Scale2D;
     [SerializeField] private float smoothSpeed = 10f;
 
-    [Header("2D 渲染設定")]
-    [SerializeField] private Transform _fillPivot; 
-    [SerializeField] private SpriteRenderer _fillSprite;
-    [SerializeField] private Color fullColor = Color.green;
-    [SerializeField] private Color emptyColor = Color.red;
+    [Header("2D 貼圖縮放設定（不改顏色、自動對齊）")]
+    [Tooltip("要縮放的物件節點。若未指定，會退回使用自己的 transform。")]
+    [SerializeField] private Transform _fillPivot;
+    [SerializeField] private Scale2DAxis scale2DAxis = Scale2DAxis.HorizontalX;
+    [Tooltip("固定哪一邊不動（像 Slider 往左縮就選 Left；往右縮選 Right；往下縮選 Bottom）。")]
+    [SerializeField] private PivotAnchor pivotAnchor = PivotAnchor.Left;
 
     [Header("3D Shader 渲染設定")]
     [SerializeField] private Renderer targetRenderer;
-    
+
     [Header("顯示設定")]
     [Tooltip("勾選後，數值會被翻轉 (1 - Ratio)。適用於：倒數計時器想要顯示成『逐漸充能』的進度條。")]
     [SerializeField] private bool invertFill = false;
-    
+
     private Material _runtimeMaterial;
     private int _fillAmountPropertyID;
-    private Vector3 _initialScale; 
+    private Vector3 _initialScale;
+    private Vector3 _initialLocalPos;
+    private Vector2 _initialLocalSize;
 
     private EntityRuntime _target;
     private float _targetRatio = 1.0f;
     private float _currentRatio = 1.0f;
-    
+
     private StaminaTrait _cachedStaminaTrait;
-    private TimerTrait _cachedTimerTrait; 
+    private TimerTrait _cachedTimerTrait;
 
     private void Awake()
     {
-        if (_fillPivot != null) _initialScale = _fillPivot.localScale;
+        Transform scaleTarget = GetScaleTarget();
+        if (scaleTarget != null)
+        {
+            _initialScale = scaleTarget.localScale;
+            _initialLocalPos = scaleTarget.localPosition;
+            _initialLocalSize = DetectLocalSize(scaleTarget);
+        }
 
         if (targetRenderer == null) targetRenderer = GetComponent<Renderer>();
         if (targetRenderer != null)
         {
-            _runtimeMaterial = targetRenderer.material; 
+            _runtimeMaterial = targetRenderer.material;
             _fillAmountPropertyID = Shader.PropertyToID("_FillAmount");
         }
+    }
+
+    private Transform GetScaleTarget()
+    {
+        return _fillPivot != null ? _fillPivot : transform;
+    }
+
+    private Vector2 DetectLocalSize(Transform scaleTarget)
+    {
+        SpriteRenderer sr = scaleTarget.GetComponent<SpriteRenderer>();
+        if (sr == null) sr = scaleTarget.GetComponentInChildren<SpriteRenderer>();
+
+        if (sr != null && sr.sprite != null)
+        {
+            // sr.sprite.bounds.size 是未受任何 scale 影響的本地單位尺寸
+            Vector3 spriteSize = sr.sprite.bounds.size;
+            return new Vector2(
+                spriteSize.x * _initialScale.x,
+                spriteSize.y * _initialScale.y
+            );
+        }
+
+        // 若不是 SpriteRenderer，退回用預設單位大小 1
+        return new Vector2(Mathf.Abs(_initialScale.x), Mathf.Abs(_initialScale.y));
     }
 
     private void Start()
@@ -55,13 +90,13 @@ public class MetaInteractiveShaderHUD3D : MonoBehaviour
         if (bindingMode == BindingMode.LocalParent)
         {
             var core = GetComponentInParent<EntityCore>();
-            if (core != null) 
+            if (core != null)
                 TryBindValidatedTarget(core.RuntimeData);
         }
         else if (bindingMode == BindingMode.GlobalPlayer)
         {
             var playerRuntime = GameManager.Instance.MainGameMediator.CurrentPlayerRuntime;
-            if (playerRuntime != null) 
+            if (playerRuntime != null)
                 TryBindValidatedTarget(playerRuntime);
         }
         else if (bindingMode == BindingMode.GlobalBoss)
@@ -72,25 +107,19 @@ public class MetaInteractiveShaderHUD3D : MonoBehaviour
                 TryBindValidatedTarget(existingBoss);
             }
 
-            // 訂閱註冊廣播
             GameManager.Instance.MainGameMediator.OnBossRegisteredEvent += OnBossRegistered;
         }
     }
 
-    // ★ 接收到廣播時，不要馬上綁定，交給驗證器！
     private void OnBossRegistered(EntityRuntime newBoss)
     {
         TryBindValidatedTarget(newBoss);
     }
 
-    // ==========================================
-    // ★ 核心防護網：驗證型綁定
-    // ==========================================
     private void TryBindValidatedTarget(EntityRuntime candidate)
     {
         if (candidate == null) return;
-        
-        // 如果這個腳本是啟用的，開啟協程等待資料填滿
+
         if (gameObject.activeInHierarchy)
         {
             StartCoroutine(WaitUntilReadyAndBind(candidate));
@@ -99,13 +128,11 @@ public class MetaInteractiveShaderHUD3D : MonoBehaviour
 
     private IEnumerator WaitUntilReadyAndBind(EntityRuntime candidate)
     {
-        // 死死盯著這個候選人，直到它具備我們需要的資料
         while (!IsTargetReady(candidate))
         {
             yield return null;
         }
 
-        // 資料終於寫入了，執行正式綁定！
         if (_target != candidate)
         {
             Debug.Log($"<color=lime>[HUD 綁定] 目標資料已初始化完畢，正式綁定 {displayMode}！</color>");
@@ -118,8 +145,7 @@ public class MetaInteractiveShaderHUD3D : MonoBehaviour
         switch (displayMode)
         {
             case DisplayMode.Health:
-                // ★ 關鍵：必須等到 HealthComponent 把最大血量寫入後，才算是一隻活著的 Boss
-                return candidate.MaxHealth.Value > 0; 
+                return candidate.MaxHealth.Value > 0;
             case DisplayMode.Stamina:
                 return candidate.TryGetTrait(out StaminaTrait _);
             case DisplayMode.Timer:
@@ -143,26 +169,70 @@ public class MetaInteractiveShaderHUD3D : MonoBehaviour
     private void Update()
     {
         _currentRatio = Mathf.Lerp(_currentRatio, _targetRatio, Time.deltaTime * smoothSpeed);
+        ApplyVisual(_currentRatio);
+    }
 
-        if (visualMode == VisualMode.Scale2D && _fillPivot != null)
+    private void ApplyVisual(float ratio)
+    {
+        if (visualMode == VisualMode.Scale2D)
         {
-            Vector3 currentScale = _initialScale;
-            currentScale.x = _initialScale.x * _currentRatio;
-            _fillPivot.localScale = currentScale;
-            
-            if (_fillSprite != null) 
-                _fillSprite.color = Color.Lerp(emptyColor, fullColor, _currentRatio);
+            Transform scaleTarget = GetScaleTarget();
+            if (scaleTarget == null) return;
+
+            Vector3 nextScale = _initialScale;
+            float scaleX = 1f;
+            float scaleY = 1f;
+
+            switch (scale2DAxis)
+            {
+                case Scale2DAxis.HorizontalX:
+                    scaleX = ratio;
+                    nextScale.x = _initialScale.x * scaleX;
+                    break;
+                case Scale2DAxis.VerticalY:
+                    scaleY = ratio;
+                    nextScale.y = _initialScale.y * scaleY;
+                    break;
+                case Scale2DAxis.BothXY:
+                    scaleX = ratio;
+                    scaleY = ratio;
+                    nextScale.x = _initialScale.x * scaleX;
+                    nextScale.y = _initialScale.y * scaleY;
+                    break;
+            }
+
+            Vector3 nextPos = _initialLocalPos;
+            float deltaWidth = _initialLocalSize.x * (1f - scaleX);
+            float deltaHeight = _initialLocalSize.y * (1f - scaleY);
+
+            switch (pivotAnchor)
+            {
+                case PivotAnchor.Left:
+                    nextPos.x = _initialLocalPos.x - deltaWidth * 0.5f;
+                    break;
+                case PivotAnchor.Right:
+                    nextPos.x = _initialLocalPos.x + deltaWidth * 0.5f;
+                    break;
+                case PivotAnchor.Bottom:
+                    nextPos.y = _initialLocalPos.y - deltaHeight * 0.5f;
+                    break;
+                case PivotAnchor.Top:
+                    nextPos.y = _initialLocalPos.y + deltaHeight * 0.5f;
+                    break;
+                case PivotAnchor.Center:
+                default:
+                    break;
+            }
+
+            scaleTarget.localScale = nextScale;
+            scaleTarget.localPosition = nextPos;
         }
         else if (visualMode == VisualMode.Shader3D && _runtimeMaterial != null)
         {
-            _runtimeMaterial.SetFloat(_fillAmountPropertyID, _currentRatio);
+            _runtimeMaterial.SetFloat(_fillAmountPropertyID, ratio);
         }
     }
 
-    // ==========================================
-    // 核心綁定邏輯 (維持不變)
-    // ==========================================
-    // ★ 核心綁定邏輯 (修改這裡)
     public void BindTarget(EntityRuntime newTarget)
     {
         UnbindTarget();
@@ -191,21 +261,9 @@ public class MetaInteractiveShaderHUD3D : MonoBehaviour
                 UpdateTargetRatio(_cachedTimerTrait.TimerRatio);
             }
         }
-        
-        // 瞬間填滿，不跑動畫
+
         _currentRatio = _targetRatio;
-        
-        if (visualMode == VisualMode.Scale2D && _fillPivot != null)
-        {
-            Vector3 currentScale = _initialScale;
-            currentScale.x = _initialScale.x * _currentRatio;
-            _fillPivot.localScale = currentScale;
-            if (_fillSprite != null) _fillSprite.color = Color.Lerp(emptyColor, fullColor, _currentRatio);
-        }
-        else if (visualMode == VisualMode.Shader3D && _runtimeMaterial != null)
-        {
-            _runtimeMaterial.SetFloat(_fillAmountPropertyID, _currentRatio);
-        }
+        ApplyVisual(_currentRatio);
     }
 
     private void UnbindTarget()
@@ -227,17 +285,14 @@ public class MetaInteractiveShaderHUD3D : MonoBehaviour
         _target = null;
     }
 
-    // ★ 在這裡攔截並翻轉數值！
-    private void UpdateTargetRatio(float newRatio) 
+    private void UpdateTargetRatio(float newRatio)
     {
-        // 如果開啟翻轉，就把 0 變 1，把 0.8 變 0.2
         _targetRatio = invertFill ? (1f - newRatio) : newRatio;
     }
 
     [ContextMenu("Calculate Bounds")]
     public void SetupBounds()
     {
-        // 邊界計算邏輯...
         if (targetRenderer == null) targetRenderer = GetComponent<Renderer>();
         if (targetRenderer == null) return;
         Material mat = Application.isPlaying ? targetRenderer.material : targetRenderer.sharedMaterial;
@@ -246,7 +301,7 @@ public class MetaInteractiveShaderHUD3D : MonoBehaviour
         if (mf == null || mf.sharedMesh == null) return;
 
         Vector3 fillDir = mat.GetVector("_FillDirection").normalized;
-        if (fillDir == Vector3.zero) fillDir = Vector3.up; 
+        if (fillDir == Vector3.zero) fillDir = Vector3.up;
         Bounds bounds = mf.sharedMesh.bounds;
         Vector3[] corners = new Vector3[8];
         Vector3 min = bounds.min; Vector3 max = bounds.max;

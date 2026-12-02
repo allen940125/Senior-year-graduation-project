@@ -281,7 +281,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBullet
   useTransformScale: 1
-  bulletData: {fileID: 11400000, guid: cf04a837fbf606141a3a33be83277d67, type: 2}
+  bulletData: {fileID: 11400000, guid: 1d9828596ce3f034799f3ba71e1f602c, type: 2}
   enableDeepDebug: 0
   stats:
     speedRange: {x: 8, y: 8}

@@ -1458,7 +1458,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ExploreShopTutorialTrigger
   tutorialInkId: 3001
   dialogueUI: 500
-  autoOpenStoreMenu: 1
+  shopButton: {fileID: 0}
   forceRunInEditorTest: 0
   onAddRestoreUIOption:
     m_PersistentCalls:
@@ -1616,10 +1616,6 @@ PrefabInstance:
     - target: {fileID: 2382524369942867951, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
       propertyPath: m_Name
       value: Player_TopDown_Base_Entity Variant
-      objectReference: {fileID: 0}
-    - target: {fileID: 3226232049793973809, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
-      propertyPath: m_Size.z
-      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 5711259275316127223, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
       propertyPath: m_LocalPosition.x
