@@ -97,6 +97,12 @@ MonoBehaviour:
     sprite: {fileID: 4498556367033041641, guid: 75533db6cb36df9469c2375d0d871e74, type: 3}
   - key: boss5_silhouette
     sprite: {fileID: -855298285791758126, guid: c87848b4c1e2e9b4ebf3a1b0193e6ecc, type: 3}
+  - key: 
+    sprite: {fileID: -4380494521951243042, guid: 8d1d25066e2bd5a4782280c4fad0915e, type: 3}
+  - key: 
+    sprite: {fileID: 268998020273346717, guid: fd66774838c7d334e80d08349930be21, type: 3}
+  - key: 
+    sprite: {fileID: 3191924909704675218, guid: 5f87a96bab995644d81a7f2629cad19e, type: 3}
   skipButton: {fileID: 1212060411118126841}
   synopsisPopup: {fileID: 3965781792122709517}
   synopsisText: {fileID: 5964774033101425643}
