@@ -46,11 +46,18 @@ public class GameManager : Singleton<GameManager>
     public bool IsInitialized { get; private set; } = false;
     
     // 劇情與教學進度旗標
+    public bool HasCompletedDummyTutorial { get; set; } = false;
+    public bool HasSeenFirstBossIntro { get; set; } = false;
+    public bool HasCompletedUITransformHint { get; set; } = false;
     public bool HasCompletedTutorialBattle { get; set; } = false;
     public bool HasCompletedShopTutorial { get; set; } = false;
     public bool HasCompletedExplore1ChargerDialogue { get; set; } = false;
+    public bool HasSeenDextraIntro { get; set; } = false;
     public bool HasCompletedDextraBattle { get; set; } = false;
     public bool HasCompletedExplore2ChargerDialogue { get; set; } = false;
+
+    // 戰鬥死亡狀態保護旗標（防止死亡後非同步對話或暫停殘留）
+    public bool IsGameOver { get; private set; } = false;
 
     protected override void Awake()
     {
@@ -67,14 +74,41 @@ public class GameManager : Singleton<GameManager>
         TransitionUIManager.Initialize();
         UIManager.Initialize();
         InputManagers.Initialize();
+
+        MainGameEvent.SetSubscribe(MainGameEvent.OnGameOverEvent, HandleGameOverEvent);
+        MainGameEvent.SetSubscribe(MainGameEvent.OnSceneTransitionStartedEvent, HandleSceneTransitionStarted);
+        MainGameEvent.SetSubscribe(MainGameEvent.OnSceneLoadedEvent, HandleSceneLoaded);
     }
     
     private void OnDestroy()
     {
+        if (this != Instance) return;
+
+        MainGameEvent.Unsubscribe<GameOverEvent>(HandleGameOverEvent);
+        MainGameEvent.Unsubscribe<SceneTransitionStartedEvent>(HandleSceneTransitionStarted);
+        MainGameEvent.Unsubscribe<SceneLoadedEvent>(HandleSceneLoaded);
+
         SceneTransitionManager.Cleanup();
         TransitionUIManager.Cleanup();
         UIManager.Cleanup();
         InputManagers.Cleanup();
+    }
+
+    private void HandleGameOverEvent(GameOverEvent evt)
+    {
+        IsGameOver = true;
+    }
+
+    private void HandleSceneTransitionStarted(SceneTransitionStartedEvent evt)
+    {
+        IsGameOver = false;
+        if (Time.timeScale == 0f) Time.timeScale = 1f;
+    }
+
+    private void HandleSceneLoaded(SceneLoadedEvent evt)
+    {
+        IsGameOver = false;
+        if (Time.timeScale == 0f) Time.timeScale = 1f;
     }
     
     private void Start()
@@ -157,11 +191,17 @@ public class GameManager : Singleton<GameManager>
 
     public void NewGame()
     {
+        IsGameOver = false;
+        HasCompletedDummyTutorial = false;
+        HasSeenFirstBossIntro = false;
+        HasCompletedUITransformHint = false;
         HasCompletedTutorialBattle = false;
         HasCompletedShopTutorial = false;
         HasCompletedExplore1ChargerDialogue = false;
+        HasSeenDextraIntro = false;
         HasCompletedDextraBattle = false;
         HasCompletedExplore2ChargerDialogue = false;
+        GameFlowManager.ClearPendingBattleEnemyData();
     }
 
     public void GameStart()
@@ -172,7 +212,20 @@ public class GameManager : Singleton<GameManager>
     
     public void GameOver()
     {
-        UIManager.OpenPanel<GameOverMenu>(UIType.GameOverMenu);
+        IsGameOver = true;
+
+        if (Time.timeScale == 0f)
+        {
+            Time.timeScale = 1f;
+        }
+
+        if (Dialoguecontroller.Instance != null && Dialoguecontroller.Instance.DialogueIsPlaying)
+        {
+            Dialoguecontroller.Instance.EndDialogue();
+        }
+
+        UIManager.CloseAllPanels();
+        UIManager.OpenPanel<GameOverMenu>(UIType.GameOverMenu).Forget();
     }
     
     public void StartCoroutineFromManager(IEnumerator coroutine)

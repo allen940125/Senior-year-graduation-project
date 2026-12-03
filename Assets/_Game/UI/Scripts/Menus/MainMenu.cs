@@ -46,6 +46,7 @@ namespace Game.UI
         void OnStartButtonClicked()
         {
             Debug.Log("Click OnStartButtonClicked");
+            GameManager.Instance.NewGame();
             GameManager.Instance.SceneTransitionManager.LoadScene(sceneType);
         }
         void OnSettingsButtonClicked()
