@@ -31,3 +31,7 @@ MonoBehaviour:
     startBGMData:
     - audioClip: {fileID: 8300000, guid: ec3855fe1addae14ead487da1c20e978, type: 3}
     startSFXData: []
+  - sceneType: 4
+    startBGMData:
+    - audioClip: {fileID: 8300000, guid: 0667de7fdd9232c44b462c40627031cb, type: 3}
+    startSFXData: []
