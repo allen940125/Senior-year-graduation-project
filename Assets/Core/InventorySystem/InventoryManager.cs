@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Datamanager;
 using Gamemanager;
@@ -8,16 +9,18 @@ using UnityEngine.Serialization;
 
 public class InventoryManager : Singleton<InventoryManager>
 {
+    public const int MoneyItemId = 3001;
+
     public static InventoryPanelController InventoryPanelController { get; private set; }
 
     [Header("物品、角色資料")]
     public InventoryItemRuntimeData curClickInventoryItemRuntimeData;
-    public InventoryItemRuntimeData PlayerMoney => GetInventoryData(100);
+    public InventoryItemRuntimeData PlayerMoney => GetInventoryData(MoneyItemId);
 
     [Header("玩家背包資料")]
     public ItemControllerType curCategoryTypeName;
 
-    public int initializeMoney;
+    public int initializeMoney = 200;
 
     // 直接從 SaveManager 獲取背包數據
     private InventoryRuntimeData CurrentInventory => SaveManager.Instance.CurrentSaveData.InventoryData;
@@ -42,9 +45,57 @@ public class InventoryManager : Singleton<InventoryManager>
         UnsubscribeFromEvents();
     }
 
-    void Start()
+    private IEnumerator Start()
     {
+        while (GameManager.Instance == null || !GameManager.Instance.IsInitialized)
+        {
+            yield return null;
+        }
+
+        EnsureInitialMoney();
         PrintInventory();
+    }
+
+    /// <summary>
+    /// 確保開局（或尚未領過初始金幣的存檔）自動發放初始金幣（ID: 3001）。
+    /// </summary>
+    public void EnsureInitialMoney()
+    {
+        if (SaveManager.Instance?.CurrentSaveData == null) return;
+        if (SaveManager.Instance.CurrentSaveData.HasInitializedStartingMoney) return;
+
+        var dataMgr = GameContainer.Get<DataManager>();
+        if (dataMgr?.Database == null || dataMgr.GetDataByID<ItemDataBaseTemplete>(MoneyItemId) == null)
+        {
+            return;
+        }
+
+        SaveManager.Instance.CurrentSaveData.HasInitializedStartingMoney = true;
+
+        var existingMoney = FindExistingItemInInventory(MoneyItemId);
+        if (existingMoney == null || existingMoney.quantity <= 0)
+        {
+            int startAmount = initializeMoney > 0 ? initializeMoney : 200;
+            AddItem(MoneyItemId, startAmount);
+            Debug.Log($"[InventoryManager] 已自動發放初始金幣: {startAmount}");
+        }
+    }
+
+    /// <summary>
+    /// 從主選單開始新遊戲時重置背包並重新發放初始金幣。
+    /// </summary>
+    public void ResetForNewGame()
+    {
+        if (SaveManager.Instance?.CurrentSaveData == null) return;
+
+        SaveManager.Instance.CurrentSaveData.InventoryData = new InventoryRuntimeData();
+        SaveManager.Instance.CurrentSaveData.HasInitializedStartingMoney = false;
+        curClickInventoryItemRuntimeData = null;
+
+        if (GameManager.Instance != null && GameManager.Instance.IsInitialized)
+        {
+            EnsureInitialMoney();
+        }
     }
 
     #region 初始化
@@ -103,9 +154,9 @@ public class InventoryManager : Singleton<InventoryManager>
         if (Keyboard.current != null && Keyboard.current.oKey.wasPressedThisFrame)
         {
             Debug.Log("鍵盤上的 O 鍵被按下了 (Was Pressed This Frame)！");
-            AddItem(3001, initializeMoney);
-            AddItem(2001, 1);  // 測試加入 120 個 ID 為 101 的物品
-            AddItem(2002, 1);   // 測試加入 50 個 ID 為 102 的物品
+            AddItem(MoneyItemId, initializeMoney > 0 ? initializeMoney : 200);
+            AddItem(2001, 1);
+            AddItem(2002, 1);
             PrintInventory();
         }
         
@@ -120,28 +171,54 @@ public class InventoryManager : Singleton<InventoryManager>
     {
         curClickInventoryItemRuntimeData = slotInventoryItemRuntime;
     }
+
+    private InventoryItemRuntimeData FindExistingItemInInventory(int itemId)
+    {
+        if (SaveManager.Instance?.CurrentSaveData?.InventoryData?.categoryGroups == null)
+            return null;
+
+        foreach (var category in CurrentInventory.categoryGroups)
+        {
+            if (category?.items == null) continue;
+            var found = category.items.Find(item => item != null && item.itemId == itemId);
+            if (found != null) return found;
+        }
+
+        return null;
+    }
     
     /// <summary>
     /// 取得背包內的物品數據
     /// </summary>
     public InventoryItemRuntimeData GetInventoryData(int itemId)
     {
-        ItemControllerType itemType = GameContainer.Get<DataManager>().GetDataByID<ItemDataBaseTemplete>(itemId).ItemControllerType;
-        
-        foreach (var category in CurrentInventory.categoryGroups)
+        var template = GameContainer.Get<DataManager>()?.GetDataByID<ItemDataBaseTemplete>(itemId);
+        if (template != null && SaveManager.Instance?.CurrentSaveData?.InventoryData?.categoryGroups != null)
         {
-            if (category.categoryName == itemType)
+            ItemControllerType itemType = template.ItemControllerType;
+
+            foreach (var category in CurrentInventory.categoryGroups)
             {
-                return category.items.Find(item => item.itemId == itemId);
+                if (category.categoryName == itemType)
+                {
+                    var found = category.items.Find(item => item.itemId == itemId);
+                    if (found != null) return found;
+                }
             }
         }
-
-        if (itemId == 100)
+        else
         {
-            InventoryItemRuntimeData inventoryItemRuntimeData = new InventoryItemRuntimeData();
-            inventoryItemRuntimeData.itemId = itemId;
-            inventoryItemRuntimeData.quantity = 0;
-            return inventoryItemRuntimeData;
+            var fallbackFound = FindExistingItemInInventory(itemId);
+            if (fallbackFound != null) return fallbackFound;
+        }
+
+        if (itemId == MoneyItemId)
+        {
+            return new InventoryItemRuntimeData
+            {
+                itemId = itemId,
+                quantity = 0
+            };
         }
         
         return null; // 找不到物品
@@ -152,7 +229,14 @@ public class InventoryManager : Singleton<InventoryManager>
     /// </summary>
     public void AddItem(int itemId, int count)
     {
-        ItemControllerType itemType = GameContainer.Get<DataManager>().GetDataByID<ItemDataBaseTemplete>(itemId).ItemControllerType;
+        var template = GameContainer.Get<DataManager>()?.GetDataByID<ItemDataBaseTemplete>(itemId);
+        if (template == null)
+        {
+            Debug.LogError($"[InventoryManager] ItemDatabase 找不到物品 ID: {itemId}，請確認 CSV 是否已烘焙！");
+            return;
+        }
+
+        ItemControllerType itemType = template.ItemControllerType;
 
         // 先找到對應類別的背包
         InventoryCategoryGroup category = CurrentInventory.categoryGroups.Find(c => c.categoryName == itemType);
@@ -184,7 +268,14 @@ public class InventoryManager : Singleton<InventoryManager>
     /// </summary>
     public void RemoveItem(int itemId, int count)
     {
-        ItemControllerType itemType = GameContainer.Get<DataManager>().GetDataByID<ItemDataBaseTemplete>(itemId).ItemControllerType;
+        var template = GameContainer.Get<DataManager>()?.GetDataByID<ItemDataBaseTemplete>(itemId);
+        if (template == null)
+        {
+            Debug.LogError($"[InventoryManager] ItemDatabase 找不到物品 ID: {itemId}");
+            return;
+        }
+
+        ItemControllerType itemType = template.ItemControllerType;
 
         // 找到對應類別
         InventoryCategoryGroup category = CurrentInventory.categoryGroups.Find(c => c.categoryName == itemType);

@@ -146,7 +146,11 @@ public class ExploreShopTutorialTrigger : MonoBehaviour
         if (forceOpenShopAutomatically)
         {
             onForceOpenShop?.Invoke();
-            if (GameManager.Instance?.UIManager != null && !GameManager.Instance.UIManager.IsPanelOpen(UIType.StoreMenu))
+            if (StoreManager.Instance != null)
+            {
+                StoreManager.Instance.OpenStore(StoreManager.DefaultStoreId);
+            }
+            else if (GameManager.Instance?.UIManager != null && !GameManager.Instance.UIManager.IsPanelOpen(UIType.StoreMenu))
             {
                 GameManager.Instance.UIManager.OpenPanel<StoreMenu>(UIType.StoreMenu).Forget();
             }

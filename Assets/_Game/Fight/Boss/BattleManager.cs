@@ -11,6 +11,11 @@ public class BattleManager : MonoBehaviour
 
     [Header("場景設定")]
     public Transform bossSpawnPoint;
+    [Tooltip("勾選後：完全使用 Boss Prefab 自己的 Position 與 Rotation（忽略 bossSpawnPoint）")]
+    [SerializeField] private bool usePrefabTransform = false;
+    [Tooltip("若未勾選上方完全使用 Prefab 座標，是否將 Prefab 原本的 Position 當作相對於 bossSpawnPoint 的微調偏移量")]
+    [SerializeField] private bool applyPrefabPositionAsOffset = true;
+
     [SerializeField] private DialogueUIManager dialogueUI;
 
     [Header("流程開關")]
@@ -40,13 +45,12 @@ public class BattleManager : MonoBehaviour
 
     private void Start()
     {
-        // ★ 修改 1：如果是手動模式（新手教學），Start() 什麼都不做，等外部指揮
         if (manualFlowControl) return;
 
         InitializeDefaultBoss();
         StartCoroutine(EvaluateOpeningFlowRoutine());
     }
-    
+
     private void OnDestroy()
     {
         if (currentBoss != null)
@@ -81,7 +85,6 @@ public class BattleManager : MonoBehaviour
         }
     }
 
-    // 原本的 InitializeBoss 改成只負責「抓預設資料」，真正生怪交給下面的 SpawnBoss
     private void InitializeDefaultBoss()
     {
         EntityRuntime incomingData = GameFlowManager.PendingBattleEnemyData;
@@ -105,7 +108,7 @@ public class BattleManager : MonoBehaviour
     }
 
     /// <summary>
-    /// ★ 新增 2：公開的生怪方法。正式關卡跟新手教學都呼叫這個。
+    /// 公開的生怪方法。正式關卡跟新手教學都呼叫這個。
     /// </summary>
     public void SpawnBoss(EntityRuntime incomingData)
     {
@@ -115,14 +118,36 @@ public class BattleManager : MonoBehaviour
             return;
         }
 
-        // 清理舊 BOSS 前，先解除它的事件訂閱
         if (currentBoss != null)
         {
             currentBoss.OnPhaseEntered -= HandleBossPhaseEntered;
             Destroy(currentBoss.gameObject);
         }
 
-        GameObject bossObj = Instantiate(incomingData.Blueprint.battlePrefab, bossSpawnPoint.position, bossSpawnPoint.rotation);
+        GameObject prefab = incomingData.Blueprint.battlePrefab;
+        Vector3 spawnPos;
+        Quaternion spawnRot;
+
+        if (usePrefabTransform || bossSpawnPoint == null)
+        {
+            // 模式 A：完全吃 Boss Prefab 自己的 Transform 數值
+            spawnPos = prefab.transform.position;
+            spawnRot = prefab.transform.rotation;
+        }
+        else if (applyPrefabPositionAsOffset)
+        {
+            // 模式 B：以 bossSpawnPoint 為基準，疊加 Prefab 自身設定的局部偏移與旋轉（方便每隻怪在 Prefab 調高度/前後微調）
+            spawnPos = bossSpawnPoint.TransformPoint(prefab.transform.position);
+            spawnRot = bossSpawnPoint.rotation * prefab.transform.rotation;
+        }
+        else
+        {
+            // 模式 C：原本的寫法，完全對齊 bossSpawnPoint
+            spawnPos = bossSpawnPoint.position;
+            spawnRot = bossSpawnPoint.rotation;
+        }
+
+        GameObject bossObj = Instantiate(prefab, spawnPos, spawnRot);
         currentBoss = bossObj.GetComponent<BossStateMachine>();
 
         if (currentBoss != null)
@@ -136,20 +161,18 @@ public class BattleManager : MonoBehaviour
         }
     }
 
-    // ★ 核心防呆：只有在「非手動模式」下，BOSS 死亡才會自動判勝離場
     private void HandleBossPhaseEntered(BossStateMachine.BossPhase phase)
     {
         if (phase != BossStateMachine.BossPhase.Dead) return;
 
         if (manualFlowControl)
         {
-            // 手動模式（如新手教學）：不自動結算，交給外部決定要換下一隻怪還是結束戰鬥
             return;
         }
 
         ChangeState(BattleState.Win);
     }
-    
+
     public void ChangeState(BattleState newState)
     {
         Debug.Log("[BattleManager] ChangeState: " + newState);

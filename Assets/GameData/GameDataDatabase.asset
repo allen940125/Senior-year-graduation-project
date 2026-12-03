@@ -180,57 +180,21 @@ MonoBehaviour:
   StoreDatabase:
   - <Id>k__BackingField: 1
     <StoreId>k__BackingField: 1001
-    <Name>k__BackingField: "\u6E2C\u8A66\u5546\u5E97"
-    <ItemId>k__BackingField: 101
-    <ItemBasePrice>k__BackingField: 100
-    <ItemQuantity>k__BackingField: 3
+    <Name>k__BackingField: "\u9053\u5177\u5546\u5E97"
+    <ItemId>k__BackingField: 2001
+    <ItemBasePrice>k__BackingField: 50
+    <ItemQuantity>k__BackingField: 1
     <Discount>k__BackingField: 1
     <MaxPurchase>k__BackingField: -1
     <RestockInterval>k__BackingField: 0
   - <Id>k__BackingField: 2
     <StoreId>k__BackingField: 1001
-    <Name>k__BackingField: "\u6E2C\u8A66\u5546\u5E97"
-    <ItemId>k__BackingField: 102
-    <ItemBasePrice>k__BackingField: 30
-    <ItemQuantity>k__BackingField: 8
-    <Discount>k__BackingField: 1
-    <MaxPurchase>k__BackingField: 100
-    <RestockInterval>k__BackingField: 0
-  - <Id>k__BackingField: 3
-    <StoreId>k__BackingField: 1002
-    <Name>k__BackingField: "\u6E2C\u8A66\u5546\u5E972"
-    <ItemId>k__BackingField: 101
-    <ItemBasePrice>k__BackingField: 30
-    <ItemQuantity>k__BackingField: 10
+    <Name>k__BackingField: "\u9053\u5177\u5546\u5E97"
+    <ItemId>k__BackingField: 2002
+    <ItemBasePrice>k__BackingField: 50
+    <ItemQuantity>k__BackingField: 1
     <Discount>k__BackingField: 1
     <MaxPurchase>k__BackingField: -1
-    <RestockInterval>k__BackingField: 0
-  - <Id>k__BackingField: 4
-    <StoreId>k__BackingField: 1002
-    <Name>k__BackingField: "\u6E2C\u8A66\u5546\u5E972"
-    <ItemId>k__BackingField: 102
-    <ItemBasePrice>k__BackingField: 30
-    <ItemQuantity>k__BackingField: 10
-    <Discount>k__BackingField: 1
-    <MaxPurchase>k__BackingField: 10
-    <RestockInterval>k__BackingField: 0
-  - <Id>k__BackingField: 5
-    <StoreId>k__BackingField: 1002
-    <Name>k__BackingField: "\u6E2C\u8A66\u5546\u5E972"
-    <ItemId>k__BackingField: 101
-    <ItemBasePrice>k__BackingField: 30
-    <ItemQuantity>k__BackingField: 10
-    <Discount>k__BackingField: 1
-    <MaxPurchase>k__BackingField: -1
-    <RestockInterval>k__BackingField: 0
-  - <Id>k__BackingField: 6
-    <StoreId>k__BackingField: 1002
-    <Name>k__BackingField: "\u6E2C\u8A66\u5546\u5E972"
-    <ItemId>k__BackingField: 102
-    <ItemBasePrice>k__BackingField: 30
-    <ItemQuantity>k__BackingField: 10
-    <Discount>k__BackingField: 1
-    <MaxPurchase>k__BackingField: 10
     <RestockInterval>k__BackingField: 0
   DialogueDataBase:
   - <Id>k__BackingField: 1001

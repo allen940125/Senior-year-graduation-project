@@ -4968,7 +4968,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1197695025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6208,7 +6208,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!212 &1583595978
 SpriteRenderer:
   serializedVersion: 2
@@ -8220,6 +8220,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BattleManager
   currentState: 2
   bossSpawnPoint: {fileID: 1796668556}
+  usePrefabTransform: 1
+  applyPrefabPositionAsOffset: 1
   dialogueUI: {fileID: 2110070343}
   manualFlowControl: 0
   enableOpeningDialogue: 0
@@ -9467,7 +9469,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2780442333805136373, guid: 10b297e2ff86540469d75d47f74eb5f8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1
+      value: -0.37
       objectReference: {fileID: 0}
     - target: {fileID: 2780442333805136373, guid: 10b297e2ff86540469d75d47f74eb5f8, type: 3}
       propertyPath: m_LocalPosition.z
@@ -9989,7 +9991,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7011712891635095239, guid: d2923f532d5684f4a94f22772cdbdda1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1
+      value: -1.08
       objectReference: {fileID: 0}
     - target: {fileID: 7011712891635095239, guid: d2923f532d5684f4a94f22772cdbdda1, type: 3}
       propertyPath: m_LocalPosition.z

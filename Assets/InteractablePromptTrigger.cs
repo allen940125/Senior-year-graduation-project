@@ -20,6 +20,10 @@ public class InteractablePromptTrigger : MonoBehaviour
     [Tooltip("掛在物件頭上的驚嘆號（SpriteRenderer、3D 物件或 World Space UI 皆可）")]
     [SerializeField] private GameObject exclamationMark;
 
+    [Header("商店設定")]
+    [Tooltip("要開啟的商店 ID（對應 StoreDatabase.csv 的 StoreId，預設 1001）")]
+    [SerializeField] private int storeId = StoreManager.DefaultStoreId;
+
     [Header("額外事件（可選，不拉線也能正常開商店）")]
     public UnityEvent onInteract;
 
@@ -48,6 +52,12 @@ public class InteractablePromptTrigger : MonoBehaviour
             return;
         }
 
+        // 商店已經開著時不重複觸發
+        if (GameManager.Instance?.UIManager != null && GameManager.Instance.UIManager.IsPanelOpen(UIType.StoreMenu))
+        {
+            return;
+        }
+
         if (Keyboard.current.fKey.wasPressedThisFrame)
         {
             Debug.Log("按下F -> 開啟商店");
@@ -58,10 +68,17 @@ public class InteractablePromptTrigger : MonoBehaviour
 
     private void OpenStoreDirectly()
     {
-        var uiManager = GameManager.Instance?.UIManager;
-        if (uiManager != null && !uiManager.IsPanelOpen(UIType.StoreMenu))
+        if (StoreManager.Instance != null)
         {
-            uiManager.OpenPanel<StoreMenu>(UIType.StoreMenu).Forget();
+            StoreManager.Instance.OpenStore(storeId);
+        }
+        else
+        {
+            var uiManager = GameManager.Instance?.UIManager;
+            if (uiManager != null && !uiManager.IsPanelOpen(UIType.StoreMenu))
+            {
+                uiManager.OpenPanel<StoreMenu>(UIType.StoreMenu).Forget();
+            }
         }
 
         var tutorialTrigger = FindFirstObjectByType<ExploreShopTutorialTrigger>();

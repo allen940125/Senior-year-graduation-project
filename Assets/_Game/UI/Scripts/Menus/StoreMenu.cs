@@ -1,4 +1,4 @@
-﻿using Gamemanager;
+using Gamemanager;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -48,18 +48,28 @@ namespace Game.UI
         {
             base.OnDestroy();
             
-            GameManager.Instance.UIManager.OpenPanel<GameHUD>(UIType.GameHUD);
-            
             // 取消訂閱事件，避免記憶體洩漏
-            GameManager.Instance.MainGameEvent.Unsubscribe<StoreItemClickedEvent>(OnStoreItemClickedEvent);
-            GameManager.Instance.MainGameEvent.Unsubscribe<PurchaseItemClickedEvent>(OnPurchaseItemClickedEvent);
+            if (GameManager.Instance?.MainGameEvent != null)
+            {
+                GameManager.Instance.MainGameEvent.Unsubscribe<StoreItemClickedEvent>(OnStoreItemClickedEvent);
+                GameManager.Instance.MainGameEvent.Unsubscribe<PurchaseItemClickedEvent>(OnPurchaseItemClickedEvent);
+            }
         }
         
         protected override void Start()
         {
             base.Start();
+
+            InventoryManager.Instance?.EnsureInitialMoney();
+
+            if (StoreManager.Instance != null && StoreManager.Instance.CurrentStoreId <= 0)
+            {
+                StoreManager.Instance.LoadStoreData(StoreManager.DefaultStoreId);
+            }
+
             Update_StoreItemDataInGrid();
             UpdateMoneyVolueText();
+            RefreshPurchaseButtonState();
         }
         
         #region 事件訂閱
@@ -67,11 +77,13 @@ namespace Game.UI
         void OnStoreItemClickedEvent(StoreItemClickedEvent cmd)
         {
             UpdateClickItemInfo(cmd.StoreItemData);
+            RefreshPurchaseButtonState();
         }
 
         void OnPurchaseItemClickedEvent(PurchaseItemClickedEvent cmd)
         {
             UpdateMoneyVolueText();
+            RefreshPurchaseButtonState();
         }
 
         #endregion
@@ -83,8 +95,8 @@ namespace Game.UI
         /// </summary>
         void InitializeCommonButtons()
         {
-            useButton.onClick.AddListener(OnUseButtonClicked);
-            closeButton.onClick.AddListener(OnCloseButtonClicked);
+            if (useButton != null) useButton.onClick.AddListener(OnUseButtonClicked);
+            if (closeButton != null) closeButton.onClick.AddListener(OnCloseButtonClicked);
         }
         /// <summary>
         /// 初始化設定類別按鈕
@@ -97,12 +109,16 @@ namespace Game.UI
             keyItemTabButton.onClick.AddListener(OnKeyItemTabButtonClicked);
         }
 
-        //設定通用按鈕
+        //設定通用按鈕（購買按鈕）
         void OnUseButtonClicked()
         {
-            if (InventoryManager.Instance.curClickInventoryItemRuntimeData != null)
+            if (StoreManager.Instance != null && StoreManager.Instance.curClickStoreItemData != null)
             {
                 StoreManager.Instance.PurchaseItem(StoreManager.Instance.curClickStoreItemData, 1);
+            }
+            else
+            {
+                Debug.LogWarning("[StoreMenu] 尚未選擇要購買的商品！");
             }
         }
 
@@ -142,9 +158,10 @@ namespace Game.UI
         /// <summary>
         /// 添加商店物品數據至ScrollView_Content
         /// </summary>
-        /// <param name="recipeData"></param>
         void Update_StoreItemDataInGrid()
         {
+            if (scrollViewContentStoreItemList == null || StoreManager.Instance == null) return;
+
             // 清空現有物品
             foreach (Transform child in scrollViewContentStoreItemList.transform)
             {
@@ -152,8 +169,8 @@ namespace Game.UI
             }
 
             // 根據當前商店ID獲取資料
-            var targetStore = StoreManager.Instance.AllStoresRuntimeData.stores
-                .Find(s => s.storeId == StoreManager.Instance.CurrentStoreId);
+            var targetStore = StoreManager.Instance.AllStoresRuntimeData?.stores
+                ?.Find(s => s.storeId == StoreManager.Instance.CurrentStoreId);
 
             // 安全檢查
             if (targetStore == null || 
@@ -161,16 +178,37 @@ namespace Game.UI
                 targetStore.categoryGroups[0].items == null)
             {
                 Debug.LogWarning($"找不到商店ID {StoreManager.Instance.CurrentStoreId} 的資料");
+                UpdateClickItemInfo(null);
                 return;
             }
+
+            StoreItemRuntimeData firstValidItem = null;
 
             // 動態生成物品
             foreach (StoreItemRuntimeData storeItemData in targetStore.categoryGroups[0].items)
             {
-                Debug.Log(storeItemData.storeItemId);
+                if (storeItemData == null || storeItemData.BaseTemplete == null || storeItemData.ItemBaseTemplete == null)
+                {
+                    Debug.LogWarning($"[StoreMenu] 商店商品 EntryId={storeItemData?.entryId} (ItemId={storeItemData?.storeItemId}) 找不到對應資料，請至 Tools -> 資料管線 -> 烘焙 CSV 至 SO 重新烘焙！");
+                    continue;
+                }
+
                 GameObject newSlot = Instantiate(prefabSlotStoreItem, scrollViewContentStoreItemList.transform);
-                Debug.Log("表格內增加的商店格子資料ID" + storeItemData.storeItemId + "商店物品初始化的StoreItemBaseTemplete為" + storeItemData.BaseTemplete.ItemId);
                 newSlot.GetComponent<SlotStoreItem>().Initialize(storeItemData, gameObject);
+
+                if (firstValidItem == null)
+                {
+                    firstValidItem = storeItemData;
+                }
+            }
+
+            if (firstValidItem != null)
+            {
+                GameManager.Instance.MainGameEvent.Send(new StoreItemClickedEvent() { StoreItemData = firstValidItem });
+            }
+            else
+            {
+                UpdateClickItemInfo(null);
             }
         }
 
@@ -178,22 +216,36 @@ namespace Game.UI
         /// 更新點擊的物品資訊
         /// </summary>
         /// <param name="itemData"></param>
-        async void UpdateClickItemInfo(StoreItemRuntimeData itemData)
+        void UpdateClickItemInfo(StoreItemRuntimeData itemData)
         {
-            Debug.Log($"UpdateClickItemInfo called with itemData: {itemData}");
-            Debug.Log($"Image component: {selectedItemIcon}");
-            Debug.Log($"Text component (Name): {selectedItemName}");
-            Debug.Log($"Text component (Description): {selectedItemDescription}");
-
-            if (itemData == null || selectedItemIcon == null || selectedItemName == null || selectedItemDescription == null)
+            if (selectedItemIcon == null || selectedItemName == null || selectedItemDescription == null)
             {
-                Debug.LogWarning("Item data or UI elements are null!");
+                return;
+            }
+
+            if (itemData == null || itemData.BaseTemplete == null || itemData.ItemBaseTemplete == null)
+            {
+                selectedItemIcon.gameObject.SetActive(false);
+                selectedItemName.text = string.Empty;
+                selectedItemDescription.text = string.Empty;
                 return;
             }
             
+            selectedItemIcon.gameObject.SetActive(true);
             selectedItemIcon.LoadSpriteAsync(itemData.ItemBaseTemplete.ItemIconPath);
             selectedItemName.text = itemData.ItemBaseTemplete.Name;
-            selectedItemDescription.text = itemData.ItemBaseTemplete.ItemDescription;
+            selectedItemDescription.text = $"{itemData.ItemBaseTemplete.ItemDescription}\n價格：{itemData.BaseTemplete.ItemBasePrice}";
+        }
+
+        void RefreshPurchaseButtonState()
+        {
+            if (useButton == null) return;
+
+            var currentSelected = StoreManager.Instance != null ? StoreManager.Instance.curClickStoreItemData : null;
+            useButton.interactable = currentSelected != null
+                                     && currentSelected.BaseTemplete != null
+                                     && currentSelected.ItemBaseTemplete != null
+                                     && StoreManager.Instance.CanPurchase(currentSelected, 1);
         }
         
         /// <summary>
@@ -201,7 +253,11 @@ namespace Game.UI
         /// </summary>
         void UpdateMoneyVolueText()
         {
-            textMoneyVolue.text = InventoryManager.Instance.PlayerMoney.quantity.ToString();
+            if (textMoneyVolue == null) return;
+            int money = InventoryManager.Instance?.PlayerMoney != null
+                ? InventoryManager.Instance.PlayerMoney.quantity
+                : 0;
+            textMoneyVolue.text = money.ToString();
         }
     }
 }

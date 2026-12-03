@@ -2075,7 +2075,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3eb540f8800e86940afe167b51ea965c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Allen.EntityGas::EntityCore
-  _blueprint: {fileID: 0}
+  _blueprint: {fileID: 11400000, guid: 34c7c94623f0100438b24abb069c0544, type: 2}
   _runtimeData:
     Blueprint: {fileID: 0}
     MaxHealth:
@@ -2974,7 +2974,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3eb540f8800e86940afe167b51ea965c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Allen.EntityGas::EntityCore
-  _blueprint: {fileID: 0}
+  _blueprint: {fileID: 11400000, guid: 1215c0d69b9ebef45849462743aaacfc, type: 2}
   _runtimeData:
     Blueprint: {fileID: 0}
     MaxHealth:

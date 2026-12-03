@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using Datamanager;
 using Game.UI;
 using Gamemanager;
@@ -12,15 +13,17 @@ using UnityEngine.Serialization;
 
 public class StoreManager : Singleton<StoreManager>
 {
+    public const int DefaultStoreId = 1001;
+
     public static StorePanelController StorePanelController { get; private set; }
     
     [Header("商店當前資訊")]
-    public int CurrentStoreId {get; private set;}
+    public int CurrentStoreId { get; private set; }
     
     public StoreItemRuntimeData curClickStoreItemData;
     
     [Header("商店所需資料")]
-    public AllStoresRuntimeData AllStoresRuntimeData;
+    public AllStoresRuntimeData AllStoresRuntimeData = new();
     
     protected override void Awake()
     {
@@ -35,6 +38,8 @@ public class StoreManager : Singleton<StoreManager>
 
     private void OnDestroy()
     {
+        if (_instance != this) return;
+
         StorePanelController?.Dispose();
         UnsubscribeFromEvents();
     }
@@ -68,7 +73,7 @@ public class StoreManager : Singleton<StoreManager>
     {
         if (GameManager.Instance != null && GameManager.Instance.MainGameEvent != null)
         {
-            GameManager.Instance.MainGameEvent.Unsubscribe<StoreItemClickedEvent>();
+            GameManager.Instance.MainGameEvent.Unsubscribe<StoreItemClickedEvent>(OnStoreItemClickedEvent);
         }
     }
     
@@ -89,127 +94,185 @@ public class StoreManager : Singleton<StoreManager>
         SetCurrentSelectedStoreItem(cmd.StoreItemData);
     }
 
-    
     #endregion
     
-    #region 讀取資料初始化
+    #region 讀取資料與開啟商店
+
+    /// <summary>
+    /// 供外部觸發器（如 InteractablePromptTrigger）呼叫：確保資料載入後載入指定商店並開啟 StoreMenu。
+    /// </summary>
+    public void OpenStore(int storeId = DefaultStoreId)
+    {
+        OpenStoreAsync(storeId).Forget();
+    }
+
+    public async UniTask OpenStoreAsync(int storeId = DefaultStoreId)
+    {
+        if (GameManager.Instance == null) return;
+
+        if (!GameManager.Instance.IsInitialized)
+        {
+            await UniTask.WaitUntil(() => GameManager.Instance != null && GameManager.Instance.IsInitialized);
+        }
+
+        InventoryManager.Instance?.EnsureInitialMoney();
+
+        int targetId = storeId > 0 ? storeId : DefaultStoreId;
+        LoadStoreData(targetId);
+
+        var uiManager = GameManager.Instance.UIManager;
+        if (uiManager != null && !uiManager.IsPanelOpen(UIType.StoreMenu))
+        {
+            await uiManager.OpenPanel<StoreMenu>(UIType.StoreMenu);
+        }
+    }
+
+    public void ResetForNewGame()
+    {
+        AllStoresRuntimeData = new AllStoresRuntimeData();
+        if (SaveManager.Instance?.CurrentSaveData != null)
+        {
+            SaveManager.Instance.CurrentSaveData.AllStoresData = AllStoresRuntimeData;
+        }
+        CurrentStoreId = 0;
+        curClickStoreItemData = null;
+    }
     
     /// <summary>
     /// 載入該商店ID的資訊
     /// </summary>
     /// <param name="storeId"></param>
-    private void LoadStoreData(int storeId)
-{
-    CurrentStoreId = storeId;
-    
-    // 從 CSV 獲取該商店所有商品
-    var csvStoreItems = GameContainer.Get<DataManager>()
-        .Database.StoreDatabase.ToList()
-        .Cast<StoreDataBaseTemplete>()
-        .Where(item => item.StoreId == storeId)
-        .ToList();
-
-    // 查找現有商店數據
-    var existingStore = AllStoresRuntimeData.stores.Find(s => s.storeId == storeId);
-
-    if (existingStore == null)
+    public void LoadStoreData(int storeId)
     {
-        // 創建新商店數據
-        var newStore = CreateNewStore(storeId, csvStoreItems);
-        AllStoresRuntimeData.stores.Add(newStore);
-    }
-    else
-    {
-        // 合併數據
-        MergeStoreData(existingStore, csvStoreItems);
-    }
-}
+        CurrentStoreId = storeId;
+        curClickStoreItemData = null;
 
-private StoreRuntimeData CreateNewStore(int storeId, List<StoreDataBaseTemplete> csvItems)
-{
-    var newStore = new StoreRuntimeData
-    {
-        storeId = storeId,
-        categoryGroups = new List<StoreCategoryGroup>()
-    };
-
-    var defaultCategory = new StoreCategoryGroup
-    {
-        categoryName = "Default",
-        items = new List<StoreItemRuntimeData>()
-    };
-
-    foreach (var item in csvItems)
-    {
-        defaultCategory.items.Add(new StoreItemRuntimeData
+        var dataManager = GameContainer.Get<DataManager>();
+        if (dataManager?.Database?.StoreDatabase == null)
         {
-            entryId = item.Id,
-            storeID = item.StoreId,
-            storeItemId = item.ItemId,
-            remainingPurchases = item.MaxPurchase,
-            lastPurchaseTime = DateTime.MinValue
-        });
-    }
+            Debug.LogError("[StoreManager] StoreDatabase 尚未載入完成！");
+            return;
+        }
 
-    newStore.categoryGroups.Add(defaultCategory);
-    return newStore;
-}
-
-private void MergeStoreData(StoreRuntimeData existingStore, List<StoreDataBaseTemplete> csvItems)
-{
-    // 確保有 Default 分類
-    var existingCategory = existingStore.categoryGroups.FirstOrDefault(c => c.categoryName == "Default");
-    if (existingCategory == null)
-    {
-        existingCategory = new StoreCategoryGroup { categoryName = "Default", items = new List<StoreItemRuntimeData>() };
-        existingStore.categoryGroups.Add(existingCategory);
-    }
-
-    // 建立 CSV 條目字典
-    var csvItemDict = csvItems.ToDictionary(item => item.Id);
-
-    // 處理現有項目：更新或移除
-    var existingItemsCopy = existingCategory.items.ToList(); // 避免遍歷時修改集合
-    foreach (var existingItem in existingItemsCopy)
-    {
-        if (csvItemDict.TryGetValue(existingItem.entryId, out var csvItem))
+        if (AllStoresRuntimeData == null)
         {
-            // 同步基礎屬性
-            existingItem.storeItemId = csvItem.ItemId;
-            
-            // 調整剩餘購買次數
-            if (csvItem.MaxPurchase != -1)
-            {
-                // 若 CSV 的 MaxPurchase 比存檔的剩餘次數小，則調整
-                existingItem.remainingPurchases = Math.Min(
-                    existingItem.remainingPurchases,
-                    csvItem.MaxPurchase
-                );
-            }
+            AllStoresRuntimeData = new AllStoresRuntimeData();
+        }
+        if (AllStoresRuntimeData.stores == null)
+        {
+            AllStoresRuntimeData.stores = new List<StoreRuntimeData>();
+        }
+        
+        // 從 CSV 獲取該商店所有商品
+        var csvStoreItems = dataManager
+            .Database.StoreDatabase
+            .Where(item => item != null && item.StoreId == storeId)
+            .ToList();
+
+        // 查找現有商店數據
+        var existingStore = AllStoresRuntimeData.stores.Find(s => s.storeId == storeId);
+
+        if (existingStore == null)
+        {
+            // 創建新商店數據
+            var newStore = CreateNewStore(storeId, csvStoreItems);
+            AllStoresRuntimeData.stores.Add(newStore);
         }
         else
         {
-            // 移除 CSV 中不存在的項目
-            existingCategory.items.Remove(existingItem);
+            // 合併數據
+            MergeStoreData(existingStore, csvStoreItems);
         }
     }
 
-    // 添加新項目
-    foreach (var csvItem in csvItems)
+    private StoreRuntimeData CreateNewStore(int storeId, List<StoreDataBaseTemplete> csvItems)
     {
-        if (!existingCategory.items.Any(item => item.entryId == csvItem.Id))
+        var newStore = new StoreRuntimeData
         {
-            existingCategory.items.Add(new StoreItemRuntimeData
+            storeId = storeId,
+            categoryGroups = new List<StoreCategoryGroup>()
+        };
+
+        var defaultCategory = new StoreCategoryGroup
+        {
+            categoryName = "Default",
+            items = new List<StoreItemRuntimeData>()
+        };
+
+        foreach (var item in csvItems)
+        {
+            defaultCategory.items.Add(new StoreItemRuntimeData
             {
-                entryId = csvItem.Id,
-                storeID = csvItem.StoreId,
-                storeItemId = csvItem.ItemId,
-                remainingPurchases = csvItem.MaxPurchase,
+                entryId = item.Id,
+                storeID = item.StoreId,
+                storeItemId = item.ItemId,
+                remainingPurchases = item.MaxPurchase,
                 lastPurchaseTime = DateTime.MinValue
             });
         }
+
+        newStore.categoryGroups.Add(defaultCategory);
+        return newStore;
     }
-}
+
+    private void MergeStoreData(StoreRuntimeData existingStore, List<StoreDataBaseTemplete> csvItems)
+    {
+        // 確保有 Default 分類
+        var existingCategory = existingStore.categoryGroups.FirstOrDefault(c => c.categoryName == "Default");
+        if (existingCategory == null)
+        {
+            existingCategory = new StoreCategoryGroup { categoryName = "Default", items = new List<StoreItemRuntimeData>() };
+            existingStore.categoryGroups.Add(existingCategory);
+        }
+
+        // 建立 CSV 條目字典
+        var csvItemDict = csvItems.ToDictionary(item => item.Id);
+
+        // 處理現有項目：更新或移除
+        var existingItemsCopy = existingCategory.items.ToList(); // 避免遍歷時修改集合
+        foreach (var existingItem in existingItemsCopy)
+        {
+            if (csvItemDict.TryGetValue(existingItem.entryId, out var csvItem))
+            {
+                // 同步基礎屬性
+                existingItem.storeItemId = csvItem.ItemId;
+                
+                // 調整剩餘購買次數
+                if (csvItem.MaxPurchase == -1)
+                {
+                    existingItem.remainingPurchases = -1;
+                }
+                else
+                {
+                    // 若原本是無限(-1)但改為有限，設為上限；否則取較小值
+                    existingItem.remainingPurchases = existingItem.remainingPurchases < 0
+                        ? csvItem.MaxPurchase
+                        : Math.Min(existingItem.remainingPurchases, csvItem.MaxPurchase);
+                }
+            }
+            else
+            {
+                // 移除 CSV 中不存在的項目
+                existingCategory.items.Remove(existingItem);
+            }
+        }
+
+        // 添加新項目
+        foreach (var csvItem in csvItems)
+        {
+            if (!existingCategory.items.Any(item => item.entryId == csvItem.Id))
+            {
+                existingCategory.items.Add(new StoreItemRuntimeData
+                {
+                    entryId = csvItem.Id,
+                    storeID = csvItem.StoreId,
+                    storeItemId = csvItem.ItemId,
+                    remainingPurchases = csvItem.MaxPurchase,
+                    lastPurchaseTime = DateTime.MinValue
+                });
+            }
+        }
+    }
     
     /// <summary>
     /// 從存檔載入資料
@@ -217,18 +280,7 @@ private void MergeStoreData(StoreRuntimeData existingStore, List<StoreDataBaseTe
     /// <param name="savedData"></param>
     public void LoadFromSave(AllStoresRuntimeData savedData)
     {
-        AllStoresRuntimeData = savedData;
-        
-        // // 驗證資料完整性
-        // foreach (var store in AllStoresRuntimeData.stores)
-        // {
-        //     foreach (var category in store.categoryGroups)
-        //     {
-        //         category.items.RemoveAll(item => 
-        //             GameContainer.Get<DataManager>()
-        //                 .GetDataByID<StoreDataBaseTemplete>(item.storeItemId) == null);
-        //     }
-        // }
+        AllStoresRuntimeData = savedData ?? new AllStoresRuntimeData();
     }
     
     #endregion
@@ -250,10 +302,10 @@ private void MergeStoreData(StoreRuntimeData existingStore, List<StoreDataBaseTe
     /// <returns>是否可以購買</returns>
     public bool CanPurchase(StoreItemRuntimeData storeItemData, int quantity)
     {
-        // 基本 null 檢查（保持不變）
-        if (storeItemData == null || storeItemData.BaseTemplete == null)
+        // 基本 null 檢查
+        if (storeItemData == null || storeItemData.BaseTemplete == null || storeItemData.ItemBaseTemplete == null)
         {
-            Debug.LogError("Invalid store item data");
+            Debug.LogError("Invalid store item data (請確認 StoreDatabase.csv 與 ItemDatabase.csv 已烘焙至 GameDataDatabaseSO)");
             return false;
         }
 
@@ -265,7 +317,10 @@ private void MergeStoreData(StoreRuntimeData existingStore, List<StoreDataBaseTe
                                     || (storeItemData.remainingPurchases >= quantity); // 有限且足夠
 
         // 條件 2：玩家貨幣足夠
-        bool isCurrencyEnough = InventoryManager.Instance.PlayerMoney.quantity >= totalCost;
+        int currentMoney = InventoryManager.Instance?.PlayerMoney != null
+            ? InventoryManager.Instance.PlayerMoney.quantity
+            : 0;
+        bool isCurrencyEnough = currentMoney >= totalCost;
 
         // 需同時滿足兩個條件
         return isPurchaseLimitValid && isCurrencyEnough;
@@ -278,7 +333,7 @@ private void MergeStoreData(StoreRuntimeData existingStore, List<StoreDataBaseTe
     /// <param name="quantity">購買數量</param>
     public void PurchaseItem(StoreItemRuntimeData storeItemData, int quantity = 1)
     {
-        if (storeItemData == null)
+        if (storeItemData == null || storeItemData.BaseTemplete == null || storeItemData.ItemBaseTemplete == null)
         {
             Debug.LogWarning("無效的物品資料");
             return;
@@ -288,14 +343,12 @@ private void MergeStoreData(StoreRuntimeData existingStore, List<StoreDataBaseTe
         if (CanPurchase(storeItemData, quantity))
         {
             int totalCost = storeItemData.BaseTemplete.ItemBasePrice * quantity;
+            int addedQty = Mathf.Max(1, storeItemData.BaseTemplete.ItemQuantity) * quantity;
 
             // 扣除金錢並添加物品
-            InventoryManager.Instance.RemoveItem(InventoryManager.Instance.PlayerMoney.itemId, totalCost);
-            InventoryManager.Instance.AddItem(storeItemData.ItemBaseTemplete.Id, storeItemData.BaseTemplete.ItemQuantity * quantity);
+            InventoryManager.Instance.RemoveItem(InventoryManager.MoneyItemId, totalCost);
+            InventoryManager.Instance.AddItem(storeItemData.ItemBaseTemplete.Id, addedQty);
 
-            GameManager.Instance.MainGameEvent.Send(new PurchaseItemClickedEvent());  
-            Debug.Log("購買成功！");
-            
             // 更新剩餘次數（若非無限）
             if (storeItemData.remainingPurchases != -1)
             {
@@ -303,21 +356,22 @@ private void MergeStoreData(StoreRuntimeData existingStore, List<StoreDataBaseTe
             }
             
             storeItemData.lastPurchaseTime = DateTime.Now;
+
+            GameManager.Instance.MainGameEvent.Send(new PurchaseItemClickedEvent());
+            GameManager.Instance.MainGameEvent.Send(new PlayerBagRefreshedEvent() { ItemControllerType = ItemControllerType.All });
+            Debug.Log($"[StoreManager] 購買成功：{storeItemData.ItemBaseTemplete.Name} x{addedQty}（花費 {totalCost} 金幣，剩餘 {InventoryManager.Instance.PlayerMoney.quantity} 金幣）");
         }
         else
         {
-            Debug.Log("金錢不足無法購買");
+            Debug.Log("[StoreManager] 金錢不足或已達購買上限，無法購買！");
         }
     }
 
     // 售卖物品
     public void SellItem(string itemName, int sellPrice)
     {
-        // 假设售卖的物品都存在，不需要在商店列表中进行验证
-        InventoryManager.Instance.RemoveItem(100, sellPrice);
+        InventoryManager.Instance.AddItem(InventoryManager.MoneyItemId, sellPrice);
         Debug.Log($"Sold {itemName} for {sellPrice} gold. New currency: {InventoryManager.Instance.PlayerMoney.quantity}");
-
-        // 更新UI或者玩家的库存 (inventory)，移除已出售的物品
     }
 }
 
@@ -330,8 +384,10 @@ public class StoreItemRuntimeData
     public int remainingPurchases;// 剩餘可購買次數（動態）
     public DateTime lastPurchaseTime; // 最後購買時間（用於補貨）
 
-    public StoreDataBaseTemplete BaseTemplete => GameContainer.Get<DataManager>().GetDataByID<StoreDataBaseTemplete>(entryId);
-    public ItemDataBaseTemplete ItemBaseTemplete => GameContainer.Get<DataManager>().GetDataByID<ItemDataBaseTemplete>(BaseTemplete.ItemId);
+    public StoreDataBaseTemplete BaseTemplete => GameContainer.Get<DataManager>()?.GetDataByID<StoreDataBaseTemplete>(entryId);
+    public ItemDataBaseTemplete ItemBaseTemplete => BaseTemplete != null
+        ? GameContainer.Get<DataManager>()?.GetDataByID<ItemDataBaseTemplete>(BaseTemplete.ItemId)
+        : null;
 }
 
 [Serializable]

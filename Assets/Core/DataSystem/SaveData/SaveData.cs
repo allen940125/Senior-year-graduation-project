@@ -8,8 +8,10 @@ public class GameSaveData
     public InventoryRuntimeData InventoryData = new();
 
     // 商店數據
-    
     public AllStoresRuntimeData AllStoresData = new();
+
+    // 是否已發放過開局初始金幣（避免花光歸零後切場景重複補發）
+    public bool HasInitializedStartingMoney = false;
 
     // 其他系統的數據...
 }

@@ -65,6 +65,7 @@ public class PlayerExplorationController : MonoBehaviour
     private bool startingInteraction;
     private bool wasDialoguePlaying;
     private bool bagWasOpen;
+    private bool storeWasOpen;
 
     /// <summary>被外部鎖住（例如過場演出）。對話、背包、選單造成的鎖定不算在內。</summary>
     public bool IsLockedExternally => externalLock;
@@ -100,15 +101,24 @@ public class PlayerExplorationController : MonoBehaviour
         wasDialoguePlaying = dialoguePlaying;
 
         bool bagOpen = IsBagOpen();
+        bool storeOpen = IsStoreOpen();
         bool menuOpen = pauseMenu != null && pauseMenu.IsOpen;
 
-        // 1. ESC：優先順序 = 關選單 > 關背包 > 開選單
+        // 1. ESC：優先順序 = 關選單 > 關商店 / 關背包 > 開選單
         if (kb != null && handleMenuKey && kb[menuKey].wasPressedThisFrame)
         {
             if (menuOpen)
             {
                 pauseMenu.Close();
                 menuOpen = false;
+            }
+            else if (storeOpen || storeWasOpen)
+            {
+                if (storeOpen)
+                {
+                    CloseStore();
+                    storeOpen = IsStoreOpen();
+                }
             }
             else if (bagOpen || bagWasOpen)
             {
@@ -127,21 +137,22 @@ public class PlayerExplorationController : MonoBehaviour
             }
         }
 
-        // 2. E：對話中、選單開著、被外部鎖定時不能開；背包本身開著時可以按 E 關閉
+        // 2. E：對話中、選單開著、商店開著、被外部鎖定時不能開；背包本身開著時可以按 E 關閉
         if (kb != null && handleBagKey && !externalLock && !dialoguePlaying
-            && !startingInteraction && !menuOpen && kb[bagKey].wasPressedThisFrame)
+            && !startingInteraction && !menuOpen && !storeOpen && kb[bagKey].wasPressedThisFrame)
         {
             ToggleBag();
             bagOpen = IsBagOpen();
         }
 
-        // 背包從開著變成關閉（不管是我們關的、ESC 關的，還是背包自己的按鈕關的）
-        if (bagWasOpen && !bagOpen && restorePlayerInputOnBagClose)
+        // 背包或商店從開著變成關閉（不管是我們關的、ESC 關的，還是 UI 自己的按鈕關的）
+        if (((bagWasOpen && !bagOpen) || (storeWasOpen && !storeOpen)) && restorePlayerInputOnBagClose)
             RestorePlayerInput();
 
         bagWasOpen = bagOpen;
+        storeWasOpen = storeOpen;
 
-        bool locked = externalLock || dialoguePlaying || startingInteraction || bagOpen || menuOpen;
+        bool locked = externalLock || dialoguePlaying || startingInteraction || bagOpen || storeOpen || menuOpen;
 
         // 3. 移動
         if (locked || kb == null)
@@ -345,6 +356,12 @@ public class PlayerExplorationController : MonoBehaviour
         return ui != null && ui.IsPanelOpen(UIType.BagMenu);
     }
 
+    private static bool IsStoreOpen()
+    {
+        var ui = GetUIManager();
+        return ui != null && ui.IsPanelOpen(UIType.StoreMenu);
+    }
+
     private static void ToggleBag()
     {
         var ui = GetUIManager();
@@ -368,6 +385,13 @@ public class PlayerExplorationController : MonoBehaviour
         var ui = GetUIManager();
         if (ui != null && ui.IsPanelOpen(UIType.BagMenu))
             ui.ClosePanel(UIType.BagMenu);
+    }
+
+    private static void CloseStore()
+    {
+        var ui = GetUIManager();
+        if (ui != null && ui.IsPanelOpen(UIType.StoreMenu))
+            ui.ClosePanel(UIType.StoreMenu);
     }
 
     private void OnDrawGizmosSelected()
