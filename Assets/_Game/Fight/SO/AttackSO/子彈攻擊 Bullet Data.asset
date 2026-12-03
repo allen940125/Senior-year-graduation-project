@@ -42,6 +42,9 @@ MonoBehaviour:
     m_Bits: 768
   baseSpeed: 10
   maxBounces: -1
+  showTrajectory: 1
+  trajectoryMaxBounces: 2
+  clampTrajectoryToRemainingBounces: 1
   maxPredictionDistance: 100
   maxBounceAngleJitter: 0
   jitterFirstBounceOnly: 0

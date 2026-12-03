@@ -130,8 +130,9 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
         if (_visualizer != null && bulletData != null)
         {
             // 每一幀都從「子彈當下的位置」與「當下的方向」，重新往未來發射虛擬射線！
-            // 這樣算出來的點，永遠是精確的「接下來會去哪裡」
-            Vector3[] futurePoints = bulletData.CalculatePredictedTrajectory(transform.position, currentDirection);
+            // 傳入 _bounceCount：若子彈是無限反彈 (maxBounces = -1)，射線固定顯示 trajectoryMaxBounces 次；
+            // 若子彈是有限反彈，飛行中也會自動配合剩餘反彈次數收斂。
+            Vector3[] futurePoints = bulletData.CalculatePredictedTrajectory(transform.position, currentDirection, _bounceCount);
             
             _visualizer.DrawTrajectory(futurePoints);
         }

@@ -8114,6 +8114,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BattleManager
   currentState: 2
   bossSpawnPoint: {fileID: 1796668556}
+  usePrefabTransform: 1
+  applyPrefabPositionAsOffset: 1
   dialogueUI: {fileID: 2110070343}
   manualFlowControl: 0
   enableOpeningDialogue: 0

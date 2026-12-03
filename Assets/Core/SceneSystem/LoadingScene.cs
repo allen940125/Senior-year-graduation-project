@@ -9,6 +9,9 @@ namespace Game.SceneManagement
     /// </summary>
     public class LoadingScreenController : MonoBehaviour
     {
+        // 暫時用靜態旗標限制整局只觸發一次 Hold，避免影響後續切場景
+        private static bool _hasTriggeredHold = false;
+
         private void Start()
         {
             Debug.Log("LoadingScreenController: 當前要載入的目標場景：" + SceneTransitionManager.NextTargetScene);
@@ -33,15 +36,24 @@ namespace Game.SceneManagement
                     // 延遲播放完成動畫或其他效果
                     yield return new WaitForSeconds(0.5f);
 
-                    // loading 畫面即將消失：先蓋黑幕，等 B 場景的對話黑底就緒後會自動放開
-                    if (target == SceneType.GameScene)   // ← 改成「一進去就播對話」的場景
+                    // loading 畫面即將消失：先蓋黑幕，等 B 場景的對話黑底就緒後會自動放開（暫時只觸發一次）
+                    if (!_hasTriggeredHold && target == SceneType.GameScene)
+                    {
+                        _hasTriggeredHold = true;
                         ScreenBlackout.Hold();
+                    }
 
                     asyncOperation.allowSceneActivation = true;
                     activated = true;
                 }
                 yield return null;
             }
+        }
+
+        // 若之後需要重設（例如回到主選單或重開遊戲），可手動呼叫此方法
+        public static void ResetHoldFlag()
+        {
+            _hasTriggeredHold = false;
         }
     }
 }

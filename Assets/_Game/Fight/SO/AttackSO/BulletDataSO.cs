@@ -12,10 +12,18 @@ public class BulletDataSO : AttackDataSO
     public CollisionShapeConfig bounceShape;
     public LayerMask bounceLayer;
     
-    [Header("★ 飛行與反彈行為")]
+    [Header("★ 飛行與反彈行為 (子彈實體)")]
     public float baseSpeed = 10f;
-    [Tooltip("-1 = 無限次反彈；0 = 不反彈（撞牆即銷毀）；>0 = 最多反彈次數（超過次數後再撞牆即銷毀）")]
+    [Tooltip("子彈實際物理反彈次數：-1 = 無限次反彈；0 = 不反彈（撞牆即銷毀）；>0 = 最多反彈次數（超過次數後再撞牆即銷毀）")]
     public int maxBounces = 3;
+
+    [Header("★ 預測射線設定 (TrajectoryVisualizer)")]
+    [Tooltip("是否顯示預測射線（取消勾選則不畫線）")]
+    public bool showTrajectory = true;
+    [Tooltip("預測射線顯示的反彈次數（與子彈 maxBounces 獨立）：-1 = 無限反彈（最多算 16 次）；0 = 不顯示反彈（只畫到第一面牆）；>0 = 最多顯示幾次反彈（例如設 2 或 3）")]
+    public int trajectoryMaxBounces = 3;
+    [Tooltip("勾選時：若子彈並非無限反彈 (maxBounces >= 0)，射線反彈次數不會超過子彈剩餘可反彈次數；子彈無限反彈 (maxBounces = -1) 時不受影響，固定顯示 trajectoryMaxBounces 次")]
+    public bool clampTrajectoryToRemainingBounces = true;
     public float maxPredictionDistance = 50f;
 
     [Header("★ 反彈擾動 (Jitter)")]
@@ -26,9 +34,19 @@ public class BulletDataSO : AttackDataSO
     [Tooltip("勾選：物件與碰撞框自動朝向飛行方向；取消：維持自身旋轉 (Z=0)")]
     public bool alignRotationWithDirection = true;
     
-    // ★ 實作預測軌跡 (把你原本寫在 TrajectoryVisualizer 裡面的長串迴圈搬過來)
+    // ★ 實作預測軌跡 (供發射前預警線與飛行中 TrajectoryVisualizer 呼叫)
     public override Vector3[] CalculatePredictedTrajectory(Vector3 startPos, Vector3 direction)
     {
+        return CalculatePredictedTrajectory(startPos, direction, 0);
+    }
+
+    public Vector3[] CalculatePredictedTrajectory(Vector3 startPos, Vector3 direction, int currentBounceCount)
+    {
+        if (!showTrajectory || direction.sqrMagnitude <= 0.000001f)
+        {
+            return System.Array.Empty<Vector3>();
+        }
+
         List<Vector3> points = new List<Vector3>();
         points.Add(startPos);
         
@@ -39,8 +57,15 @@ public class BulletDataSO : AttackDataSO
         // 為了效能，我們在這裡宣告一個暫存的 HitBuffer
         RaycastHit[] tempBuffer = new RaycastHit[4]; 
 
-        // 若 maxBounces < 0 (無限反彈)，預測線最多算 16 次反彈防無窮迴圈
-        int predictionBounceLimit = maxBounces < 0 ? 16 : maxBounces;
+        // ★ 射線反彈次數獨立使用 trajectoryMaxBounces（若 < 0 最多算 16 次防無窮迴圈）
+        int predictionBounceLimit = trajectoryMaxBounces < 0 ? 16 : trajectoryMaxBounces;
+
+        // 若開啟「依剩餘反彈次數限制」且子彈本身並非無限反彈 (maxBounces >= 0)，避免快銷毀卻畫出假反彈
+        if (clampTrajectoryToRemainingBounces && maxBounces >= 0)
+        {
+            int remainingPhysicalBounces = Mathf.Max(0, maxBounces - Mathf.Max(0, currentBounceCount));
+            predictionBounceLimit = Mathf.Min(predictionBounceLimit, remainingPhysicalBounces);
+        }
 
         for (int i = 0; i <= predictionBounceLimit; i++)
         {
