@@ -14,6 +14,9 @@ public class RelicEntry
     [Tooltip("大小倍率（1 = 預設大小）。在展示框內與全螢幕展示兩種模式都有效。")]
     public float scale = 1f;
 
+    [Tooltip("展示完後是否淡出全黑底。信封這類後面還要接黑畫面的，請取消勾選。")]
+    public bool revealAfterShow = true;
+
     [Header("只在『沒有指定 Item Area』（全螢幕展示）時有效")]
     [Tooltip("勾選：這個物品用下面指定的位置，不用 ShowcaseOverlay 的預設。")]
     public bool overridePosition;
@@ -162,7 +165,7 @@ public class DialogueStageEffects : MonoBehaviour
             await ShowcaseOverlay.Play(sprite, relicAutoHideSeconds, null, scale);
         }
 
-        if (revealAfterRelic) SetBlack(false);
+        if (revealAfterRelic && entry.revealAfterShow) SetBlack(false);
     }
 
     /// <summary>在 Item Area（展示框內、對話框以上）裡展示物品。注意：IsBusy 要在第一個 await 之前就變 true。</summary>
