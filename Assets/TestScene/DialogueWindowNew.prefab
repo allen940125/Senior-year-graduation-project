@@ -71,7 +71,7 @@ MonoBehaviour:
   typewriter: {fileID: 8444223057736087331}
   narrationSpeakerNames:
   - "\u65C1\u767D"
-  narrationSpeakerSymbol: "\u25A0\u25A0"
+  narrationSpeakerSymbol: 
   narrationShakeTarget: {fileID: 8412028083876947275}
   narrationShakeStrength: 3
   narrationShakeInterval: 0.04
@@ -203,21 +203,25 @@ MonoBehaviour:
   - key: relic1
     sprite: {fileID: 6937817954938267909, guid: fe1497886a0e2c04d8209bd901ca06c8, type: 3}
     scale: 1
+    revealAfterShow: 1
     overridePosition: 0
     center: {x: 0.5, y: 0.58}
   - key: bullet
     sprite: {fileID: 8671100410815094494, guid: c2ad5ca5c4720734cbd2adc215dfcae5, type: 3}
     scale: 1
+    revealAfterShow: 1
     overridePosition: 0
     center: {x: 0.5, y: 0.58}
   - key: envelope
     sprite: {fileID: -94502469103256229, guid: 89667b054914efc4497c70428bfef50b, type: 3}
     scale: 1
+    revealAfterShow: 0
     overridePosition: 0
     center: {x: 0.5, y: 0.58}
   - key: task_manager
     sprite: {fileID: -5426838714354678201, guid: d89864600c23a6b4ab8e67c21a549d4f, type: 3}
     scale: 1
+    revealAfterShow: 1
     overridePosition: 0
     center: {x: 0.5, y: 0.58}
   revealAfterRelic: 1
