@@ -215,6 +215,7 @@ GameObject:
   - component: {fileID: 5442447739557394286}
   - component: {fileID: 6711851928096927710}
   - component: {fileID: 7063611852894552830}
+  - component: {fileID: 840732306848533949}
   m_Layer: 7
   m_Name: "Enemy_\u6728\u4EBA\u88DD"
   m_TagString: Boss
@@ -611,6 +612,28 @@ MonoBehaviour:
   lowHealthIdleState: 
   lowHealthHitState: 
   ignoreHitDuringOverride: 1
+  ignoreHitDuringAction: 1
+--- !u!114 &840732306848533949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992103494201206248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63794418c4956c146868f62586c29023, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossAttackAnimationBridge
+  stateMachine: {fileID: 0}
+  animationPresenter: {fileID: 0}
+  defaultAttackState: Attack
+  lowHealthDefaultAttackState: 
+  cueMappings: []
+  allowDirectStateNameFallback: 1
+  suppressStateMachineDirectPlay: 1
+  cancelActionOnIdleOrDead: 1
+  transitionPhaseState: 
 --- !u!1 &2865839645750683603
 GameObject:
   m_ObjectHideFlags: 0

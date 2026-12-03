@@ -1,3 +1,4 @@
+using Gamemanager;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -27,6 +28,7 @@ public class InteractionController3D : MonoBehaviour
     private bool _isDragging = false;
     private bool _isRotating = false;
     private Vector2 _mouseDownPos;
+    private bool _subscribedToGameOver = false;
 
     // 儲存最後一次的射線與命中狀態供 Gizmos 繪製
     private Ray _debugRay;
@@ -35,6 +37,54 @@ public class InteractionController3D : MonoBehaviour
     private void Awake()
     {
         _mainCam = Camera.main;
+        TrySubscribeGameOver();
+    }
+
+    private void Start()
+    {
+        TrySubscribeGameOver();
+    }
+
+    private void OnDisable()
+    {
+        // 若被關閉當下玩家正抓著物件拖曳，強制安全放手（不觸發點擊與砸擊）
+        if (_isDragging && _currentDraggable != null)
+        {
+            _currentDraggable.OnDragCancel();
+        }
+
+        _isDragging = false;
+        _isRotating = false;
+        isDraggingMonitor = false;
+        _debugHitSuccess = false;
+        currentTargetName = "None";
+        _currentDraggable = null;
+        _currentRotatable = null;
+        _currentClickable = null;
+    }
+
+    private void OnDestroy()
+    {
+        if (_subscribedToGameOver && GameManager.Instance?.MainGameEvent != null)
+        {
+            GameManager.Instance.MainGameEvent.Unsubscribe<GameOverEvent>(OnGameOver);
+            _subscribedToGameOver = false;
+        }
+    }
+
+    private void TrySubscribeGameOver()
+    {
+        if (_subscribedToGameOver || GameManager.Instance?.MainGameEvent == null)
+            return;
+
+        GameManager.Instance.MainGameEvent.SetSubscribe(
+            GameManager.Instance.MainGameEvent.OnGameOverEvent, OnGameOver);
+        _subscribedToGameOver = true;
+    }
+
+    private void OnGameOver(GameOverEvent evt)
+    {
+        enabled = false;
     }
 
     private void Update()
@@ -199,6 +249,7 @@ public interface IDragHandler3D
     void OnDragStart(Vector3 hitPoint);
     void OnDrag(Vector3 targetWorldPosition);
     void OnDragEnd();
+    void OnDragCancel();
 }
 
 // --- 3D 旋轉行為合約 ---

@@ -29,6 +29,11 @@ public class BaseButtonController3D : InteractiveMetaEntity3D, IPointerClickHand
 
     public void OnClick()
     {
+        if (_isGameOver)
+        {
+            return;
+        }
+
         // 1. 檢查是否被 Boss 階段鎖定
         if (_isPhaseLocked)
         {
@@ -69,10 +74,17 @@ public class BaseButtonController3D : InteractiveMetaEntity3D, IPointerClickHand
     // 覆寫父類別的事件處理 (完美融合)
     // ==========================================
 
+    protected override void OnGameOver(GameOverEvent evt)
+    {
+        base.OnGameOver(evt);
+        _isPhaseLocked = true;
+    }
+
     // ★ 新增：處理轉場時的按鈕鎖定
     protected override void OnBossTransition(BossEnterTransitionPhaseEvent evt)
     {
-        base.OnBossTransition(evt); 
+        base.OnBossTransition(evt);
+        if (_isGameOver) return;
         
         if (!ignorePhaseLock) 
         {
@@ -83,7 +95,8 @@ public class BaseButtonController3D : InteractiveMetaEntity3D, IPointerClickHand
     protected override void OnBossAttacking(BossEnterAttackingPhaseEvent evt)
     {
         // 1. 呼叫 base，讓父類別去關閉拖曳跟旋轉
-        base.OnBossAttacking(evt); 
+        base.OnBossAttacking(evt);
+        if (_isGameOver) return;
         
         // 2. 執行子類別特有的邏輯：把自己鎖起來不給點
         if (!ignorePhaseLock) 
@@ -96,6 +109,7 @@ public class BaseButtonController3D : InteractiveMetaEntity3D, IPointerClickHand
     {
         // 1. 呼叫 base，讓父類別去開啟拖曳跟旋轉
         base.OnBossIdle(evt);
+        if (_isGameOver) return;
         
         // 2. 執行子類別特有的邏輯：解鎖並重置次數
         if (!ignorePhaseLock) 

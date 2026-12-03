@@ -81,13 +81,19 @@ public class DraggableBehavior3D : MonoBehaviour, IDragHandler3D
     private void OnDisable()
     {
         isDraggable = false;
+        OnDragCancel();
+    }
 
-        // ★ 核心修復：如果在拖曳中途腳本被強制關閉，必須手動中斷拖曳狀態！
+    /// <summary>
+    /// 強制中斷拖曳並還原物理鎖定狀態，但不觸發 OnDropped（避免玩家死亡瞬間誤觸砸擊判定）。
+    /// </summary>
+    public void OnDragCancel()
+    {
         if (_isDragging)
         {
             _isDragging = false;
 
-            // 必須還原所有被暫時抽乾或修改的物理屬性，否則會把錯誤的狀態帶到下一次
+            // 還原所有被暫時抽乾或修改的物理屬性，避免把錯誤狀態帶到下一次
             if (usePhysicsCollision && _rb != null)
             {
                 _rb.useGravity = _wasGravityOn;
@@ -99,8 +105,7 @@ public class DraggableBehavior3D : MonoBehaviour, IDragHandler3D
             }
         }
 
-        // 狀態清理完畢後，再執行鎖定
-        UpdatePhysicsLockState(); 
+        UpdatePhysicsLockState();
     }
     
     // ==========================================

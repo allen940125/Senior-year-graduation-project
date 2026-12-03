@@ -18,6 +18,18 @@ public abstract class AttackPatternBase : MonoBehaviour
     [Tooltip("這個攻擊有預警時，等預警結束（真正發射時）才播放音效")]
     public bool sfxAfterWarning = true;
 
+    [Header("Boss 攻擊動畫連動")]
+    [Tooltip("勾選時，此攻擊會通知 Boss 播放攻擊動畫")]
+    public bool playBossAnim = false;
+    [Tooltip("動作代號或 Animator 狀態名稱（留空 = 使用 Boss 預設攻擊動畫，也可填 Attack1 / Heavy 等）")]
+    public string bossAnimKey = "";
+    [Tooltip("動畫前搖秒數：在實際出彈前幾秒先讓 Boss 開始播動畫，讓打擊點剛好對上出彈瞬間")]
+    [Min(0f)] public float bossAnimLeadTime = 0f;
+    [Tooltip("強制維持攻擊動畫秒數（0 = 播完一次自動回待機；> 0 = 維持指定秒數，適合持續施法）")]
+    [Min(0f)] public float bossAnimHoldDuration = 0f;
+    [Tooltip("有預警（紅線）時，對齊『預警結束、真正射出子彈』那一刻；取消勾選則對齊『預警剛出現』那一刻")]
+    public bool bossAnimAfterWarning = true;
+
     [Header("空間定位")]
     [Tooltip("執行時強制移動到世界座標原點並重置旋轉")]
     public bool snapToWorldOrigin = false;
@@ -36,9 +48,39 @@ public abstract class AttackPatternBase : MonoBehaviour
     public bool IsFinished { get; private set; }
 
     private readonly List<GameObject> _activeWarnings = new List<GameObject>();
+    private bool _suppressSelfAnimCueOnce = false;
 
     /// <summary>子類別若要自己決定音效時機（例如子彈真的射出時），覆寫為 true。</summary>
     protected virtual bool HandlesSfxManually => false;
+
+    /// <summary>子類別若要自己決定 Boss 動畫觸發時機（例如多輪連發瞄準），覆寫為 true。</summary>
+    public virtual bool HandlesBossAnimManually => false;
+
+    /// <summary>
+    /// 從 Execute() 呼叫開始，到「第一波子彈真正射出」之前的等待秒數（例如紅線預警或追蹤鎖定時間）。
+    /// 供 PatternSequence 計算動畫前搖提前量使用。
+    /// </summary>
+    public virtual float GetPreFireDelay()
+    {
+        return (useWarning && warningTime > 0f && warningPrefab != null) ? warningTime : 0f;
+    }
+
+    /// <summary>
+    /// 由外部序列（如 PatternSequence）排程動畫時呼叫，避免 Execute() 內重複觸發第二次動畫通知。
+    /// </summary>
+    public void SuppressSelfAnimCueOnce()
+    {
+        _suppressSelfAnimCueOnce = true;
+    }
+
+    protected bool ConsumeSelfAnimCueSuppression()
+    {
+        if (!_suppressSelfAnimCueOnce)
+            return false;
+
+        _suppressSelfAnimCueOnce = false;
+        return true;
+    }
 
     public void Execute(BossStateMachine boss, float speedMultiplier, bool isAngry)
     {
@@ -56,16 +98,16 @@ public abstract class AttackPatternBase : MonoBehaviour
             boss.RegisterActivePattern(gameObject);
         }
 
-        if (boss != null)
-        {
-            boss.RegisterActivePattern(gameObject);
-        }
-
-        if (playsfx && !HandlesSfxManually)   // 原本是 if (playSfx)
+        if (playsfx && !HandlesSfxManually)
         {
             TriggerSfx();
         }
 
+        bool animSuppressed = ConsumeSelfAnimCueSuppression();
+        if (playBossAnim && !HandlesBossAnimManually && !animSuppressed)
+        {
+            TriggerBossAnim();
+        }
 
         OnExecute(boss, speedMultiplier, isAngry);
     }
@@ -315,4 +357,36 @@ public abstract class AttackPatternBase : MonoBehaviour
         }
     }
 
+    private void TriggerBossAnim()
+    {
+        if (_ownerBoss == null)
+            return;
+
+        float fireDelay = bossAnimAfterWarning ? GetPreFireDelay() : 0f;
+        float waitTime = Mathf.Max(0f, fireDelay - Mathf.Max(0f, bossAnimLeadTime));
+
+        if (waitTime > 0f)
+        {
+            StartCoroutine(PlayBossAnimAfterDelay(waitTime));
+        }
+        else
+        {
+            SendBossAnimCue();
+        }
+    }
+
+    private IEnumerator PlayBossAnimAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        SendBossAnimCue();
+    }
+
+    /// <summary>直接向所屬 Boss 發出本次攻擊動畫通知。</summary>
+    protected void SendBossAnimCue()
+    {
+        if (_ownerBoss != null)
+        {
+            _ownerBoss.TriggerAttackAnimCue(bossAnimKey, bossAnimHoldDuration, true);
+        }
+    }
 }

@@ -23,6 +23,7 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
     protected DraggableBehavior3D _draggable;
     protected RotatableBehavior3D _rotatable;
     protected GlowBehavior3D _glow;
+    protected bool _isGameOver = false;
 
     // --- 編輯器生命週期 ---
     protected virtual void Reset() => SetupComponentsAutomagically();
@@ -35,11 +36,11 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
 
         if (GameManager.Instance?.MainGameEvent != null)
         {
-            // ★ 新增：訂閱轉場事件
+            // ★ 新增：訂閱轉場事件與遊戲結束事件
             GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnBossEnterTransitionPhaseEvent, OnBossTransition);
-            
             GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnBossEnterAttackingPhaseEvent, OnBossAttacking);
             GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnBossEnterIdlePhaseEvent, OnBossIdle);
+            GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnGameOverEvent, OnGameOver);
         }
     }
 
@@ -47,11 +48,10 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
     {
         if (GameManager.Instance?.MainGameEvent != null)
         {
-            // ★ 新增：解除訂閱轉場事件
             GameManager.Instance.MainGameEvent.Unsubscribe<BossEnterTransitionPhaseEvent>(OnBossTransition);
-            
             GameManager.Instance.MainGameEvent.Unsubscribe<BossEnterAttackingPhaseEvent>(OnBossAttacking);
             GameManager.Instance.MainGameEvent.Unsubscribe<BossEnterIdlePhaseEvent>(OnBossIdle);
+            GameManager.Instance.MainGameEvent.Unsubscribe<GameOverEvent>(OnGameOver);
         }
     }
 
@@ -96,16 +96,6 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
         if (_draggable != null) _draggable.enabled = canBeDragged;
         if (_rotatable != null) _rotatable.enabled = canBeRotated;
         if (_glow != null) _glow.enabled = (canBeDragged || canBeRotated);
-
-        // if (canBlockBullets)
-        // {
-        //     try { gameObject.tag = "Wall"; } 
-        //     catch { Debug.LogWarning($"找不到 'Wall' Tag，無法將 {gameObject.name} 設為護盾！"); }
-        // }
-        // else
-        // {
-        //     if (gameObject.CompareTag("Wall")) gameObject.tag = "Untagged";
-        // }
     }
 
     // 提供通用介面供外部或子類別動態修改狀態
@@ -116,8 +106,34 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
         ApplyToggles();
     }
 
+    protected virtual void OnGameOver(GameOverEvent evt)
+    {
+        _isGameOver = true;
+
+        if (_draggable != null)
+        {
+            _draggable.LockPhysicsWhenDisabled = true;
+        }
+
+        SetInteractable(false, false);
+
+        // 關閉 Hover 放大與甩動感測器，避免死亡結算畫面背後仍有互動回饋或誤噴道具
+        var hoverVisualizers = GetComponentsInChildren<HoverScaleVisualizer3D>(true);
+        for (int i = 0; i < hoverVisualizers.Length; i++)
+        {
+            hoverVisualizers[i].enabled = false;
+        }
+
+        if (TryGetComponent(out KineticDumpSensor3D dumpSensor))
+        {
+            dumpSensor.enabled = false;
+        }
+    }
+
     protected virtual void OnBossTransition(BossEnterTransitionPhaseEvent evt)
     {
+        if (_isGameOver) return;
+
         if (!ignorePhaseLock)
         {
             Debug.Log($"<color=orange>[權限沒收] {gameObject.name} 進入轉場，提前鎖死玩家操作，但允許被擊飛！</color>");
@@ -135,6 +151,8 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
 
     protected virtual void OnBossAttacking(BossEnterAttackingPhaseEvent evt)
     {
+        if (_isGameOver) return;
+
         if (!ignorePhaseLock)
         {
             Debug.Log($"<color=orange>[掩體鎖定] {gameObject.name} 進入防禦態，徹底鎖死！</color>");
@@ -152,6 +170,8 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
 
     protected virtual void OnBossIdle(BossEnterIdlePhaseEvent evt)
     {
+        if (_isGameOver) return;
+
         if (!ignorePhaseLock)
         {
             Debug.Log($"<color=cyan>[武器解鎖] {gameObject.name} 進入休眠態，開啟權限！</color>");

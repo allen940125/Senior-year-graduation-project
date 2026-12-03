@@ -13,6 +13,14 @@ public abstract class BossStateMachine : MonoBehaviour
     public event Action<BossPhase> OnPhaseEntered;
     public event Action<BossPhase> OnPhaseExited;
 
+    // ★ 波次 / Pattern 出招時的攻擊動畫通知事件（只負責轉發訊號，不耦合具體動畫系統）
+    public event Action<BossAttackAnimCue> OnAttackAnimCue;
+
+    /// <summary>
+    /// 當外部掛有專用動畫管理腳本（如 BossAttackAnimationBridge）時設為 true，避免內建 animator.Play 搶控制權或找不到狀態報錯。
+    /// </summary>
+    public bool SuppressBuiltInAnimatorCalls { get; set; }
+
     [System.Serializable]
     public struct BulletWaveData { public string note; public GameObject patternPrefab; public float delayBeforeNext; }
 
@@ -231,6 +239,28 @@ public abstract class BossStateMachine : MonoBehaviour
     }
 
     // ==========================================
+    // ★ 波次 / Pattern 觸發 Boss 攻擊動畫的公開通知入口
+    // ==========================================
+
+    public void TriggerAttackAnimCue(BossAttackAnimCue cue)
+    {
+        if (_currentPhase == BossPhase.Dead || _isPaused)
+            return;
+
+        OnAttackAnimCue?.Invoke(cue);
+    }
+
+    public void TriggerAttackAnimCue(string cueKey = "", float holdDuration = 0f, bool restartIfPlaying = true)
+    {
+        TriggerAttackAnimCue(new BossAttackAnimCue
+        {
+            cueKey = cueKey,
+            holdDuration = holdDuration,
+            restartIfPlaying = restartIfPlaying
+        });
+    }
+
+    // ==========================================
     // 註冊與清理機制 (子彈、Pattern 與地圖道具)
     // ==========================================
 
@@ -391,7 +421,7 @@ public abstract class BossStateMachine : MonoBehaviour
                 _bossData?.RemoveState(EntityStateFlags.Invincible);
                 ClearAllActiveProjectiles();
                 GameManager.Instance.MainGameEvent.Send(new BossEnterIdlePhaseEvent());
-                if (animator) animator.Play("Idle");
+                if (animator && !SuppressBuiltInAnimatorCalls) animator.Play("Idle");
                 if (_bossData != null && _bossData.TryGetTrait(out TimerTrait idleTimer)) idleTimer.StartTimer(0f);
                 phaseTimer = 0f;
                 _phaseTimerDisplay = 0f;
@@ -408,7 +438,7 @@ public abstract class BossStateMachine : MonoBehaviour
             case BossPhase.Attacking:
                 GameManager.Instance.MainGameEvent.Send(new BossEnterAttackingPhaseEvent());
                 _bossData?.AddState(EntityStateFlags.Invincible);
-                if (animator) animator.Play("Attack");
+                if (animator && !SuppressBuiltInAnimatorCalls) animator.Play("Attack");
                 if (_bossData != null && _bossData.TryGetTrait(out TimerTrait attackTimer))
                 {
                     attackTimer.StartTimer(attackPhaseDuration);
@@ -424,7 +454,7 @@ public abstract class BossStateMachine : MonoBehaviour
                 break;
 
             case BossPhase.WaitingForBullets:
-                if (animator) animator.Play("Attack");
+                if (animator && !SuppressBuiltInAnimatorCalls) animator.Play("Attack");
                 break;
 
             case BossPhase.Dead:

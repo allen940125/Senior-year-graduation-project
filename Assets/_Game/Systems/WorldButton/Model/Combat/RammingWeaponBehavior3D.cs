@@ -30,6 +30,7 @@ public class RammingWeaponBehavior3D : MonoBehaviour
 
     private KinematicTracker3D _tracker; // ★ 速度資料來源
     private bool _isOnCooldown = false;
+    private bool _isGameOver = false;
     private GlowBehavior3D _glow;
 
     private void Awake()
@@ -42,6 +43,7 @@ public class RammingWeaponBehavior3D : MonoBehaviour
         {
             GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnBossEnterAttackingPhaseEvent, OnBossAttacking);
             GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnBossEnterIdlePhaseEvent, OnBossIdle);
+            GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnGameOverEvent, OnGameOver);
         }
     }
 
@@ -51,6 +53,7 @@ public class RammingWeaponBehavior3D : MonoBehaviour
         {
             GameManager.Instance.MainGameEvent.Unsubscribe<BossEnterAttackingPhaseEvent>(OnBossAttacking);
             GameManager.Instance.MainGameEvent.Unsubscribe<BossEnterIdlePhaseEvent>(OnBossIdle);
+            GameManager.Instance.MainGameEvent.Unsubscribe<GameOverEvent>(OnGameOver);
         }
     }
 
@@ -60,7 +63,7 @@ public class RammingWeaponBehavior3D : MonoBehaviour
 
     private void TryExecuteRamming(GameObject target)
     {
-        if (target == this.gameObject) return;
+        if (_isGameOver || target == this.gameObject) return;
 
         // 1. 基礎防呆
         if (!isArmed || _isOnCooldown || damageDealer == null) return;
@@ -113,15 +116,26 @@ public class RammingWeaponBehavior3D : MonoBehaviour
         if (_glow != null) _glow.enabled = false;
         yield return new WaitForSeconds(rammingCooldown);
         _isOnCooldown = false;
-        if (isArmed && _glow != null) _glow.enabled = true;
+        if (!_isGameOver && isArmed && _glow != null) _glow.enabled = true;
+    }
+
+    private void OnGameOver(GameOverEvent evt)
+    {
+        _isGameOver = true;
+        SetArmedState(false);
     }
 
     private void OnBossAttacking(BossEnterAttackingPhaseEvent evt) => SetArmedState(false);
-    private void OnBossIdle(BossEnterIdlePhaseEvent evt) => SetArmedState(true);
+
+    private void OnBossIdle(BossEnterIdlePhaseEvent evt)
+    {
+        if (_isGameOver) return;
+        SetArmedState(true);
+    }
 
     public void SetArmedState(bool armed)
     {
-        isArmed = armed;
-        if (_glow != null) _glow.enabled = armed;
+        isArmed = armed && !_isGameOver;
+        if (_glow != null) _glow.enabled = isArmed;
     }
 }

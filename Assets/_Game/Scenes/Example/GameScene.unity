@@ -710,6 +710,7 @@ MonoBehaviour:
   lowHealthIdleState: LowHealth_Idle
   lowHealthHitState: LowHealth_Hit
   ignoreHitDuringOverride: 1
+  ignoreHitDuringAction: 1
 --- !u!1 &81222228 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8895194303198956771, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
@@ -2009,6 +2010,11 @@ MonoBehaviour:
   sfx:
     audioClip: {fileID: 0}
   sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
   snapToWorldOrigin: 1
   useWarning: 0
   warningTime: 1
@@ -2017,6 +2023,11 @@ MonoBehaviour:
   steps:
   - pattern: {fileID: 1896496461}
     delayBefore: 0.5
+    triggerBossAnim: 0
+    animCueKey: 
+    animLeadTime: 0
+    animHoldDuration: 0
+    animAlignMode: 0
 --- !u!4 &462709516
 Transform:
   m_ObjectHideFlags: 0
@@ -2227,6 +2238,7 @@ MonoBehaviour:
   lowHealthIdleState: LowHealth_Idle
   lowHealthHitState: LowHealth_Hit
   ignoreHitDuringOverride: 1
+  ignoreHitDuringAction: 1
 --- !u!1 &467585609 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8895194303198956771, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
@@ -2436,7 +2448,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4989275966189868475, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5513,6 +5525,7 @@ MonoBehaviour:
   lowHealthIdleState: LowHealth_Idle
   lowHealthHitState: LowHealth_Hit
   ignoreHitDuringOverride: 1
+  ignoreHitDuringAction: 1
 --- !u!1 &1266381019 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8895194303198956771, guid: ff442044ed5ca9944831616c08b378f0, type: 3}
@@ -6265,6 +6278,7 @@ MonoBehaviour:
   lowHealthIdleState: LowHealth_Idle
   lowHealthHitState: LowHealth_Hit
   ignoreHitDuringOverride: 1
+  ignoreHitDuringAction: 1
 --- !u!95 &1587255161
 Animator:
   serializedVersion: 7
@@ -7484,6 +7498,11 @@ MonoBehaviour:
   sfx:
     audioClip: {fileID: 0}
   sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1

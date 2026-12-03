@@ -26,6 +26,8 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
     [Header("覆寫狀態行為（例如 Attacking 期間持續播放）")]
     [Tooltip("勾選後，處於 OverrideState（如 Attacking）期間受擊不會切去播 Hit，避免打斷攻擊動作")]
     [SerializeField] private bool ignoreHitDuringOverride = true;
+    [Tooltip("勾選後，正在播放單次出招動畫（PlayActionState）期間受擊不會切去播 Hit，避免揮擊被打斷")]
+    [SerializeField] private bool ignoreHitDuringAction = true;
 
     private EntityRuntime _entityData;
     private bool _isPlayingHit;
@@ -33,6 +35,14 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
     private bool _isDead;
     private string _activeHitState;
     private string _overrideState;
+
+    private bool _isPlayingAction;
+    private bool _skipActionCheckNextUpdate;
+    private string _activeActionState;
+    private float _actionHoldTimer;
+    private bool _useTimedActionHold;
+
+    public bool IsPlayingAction => _isPlayingAction;
 
     private void Awake()
     {
@@ -81,6 +91,32 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
         if (_isDead || animator == null)
             return;
 
+        if (_isPlayingAction)
+        {
+            if (_useTimedActionHold)
+            {
+                _actionHoldTimer -= Time.deltaTime;
+                if (_actionHoldTimer > 0f)
+                    return;
+            }
+            else
+            {
+                if (_skipActionCheckNextUpdate)
+                {
+                    _skipActionCheckNextUpdate = false;
+                    return;
+                }
+
+                if (!IsAnimationFinished(_activeActionState))
+                    return;
+            }
+
+            _isPlayingAction = false;
+            _activeActionState = null;
+            SyncDesiredBaseState(transitionDuration);
+            return;
+        }
+
         if (_isPlayingHit)
         {
             if (_skipHitCheckNextUpdate)
@@ -101,6 +137,76 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
     }
 
     /// <summary>
+    /// 檢查 Animator 第 0 層是否存在指定狀態名稱。
+    /// </summary>
+    public bool HasAnimatorState(string stateName)
+    {
+        if (animator == null || string.IsNullOrEmpty(stateName))
+            return false;
+
+        return animator.HasState(0, Animator.StringToHash(stateName));
+    }
+
+    /// <summary>
+    /// 播放單次或指定秒數的動作動畫（例如配合彈幕波次揮擊），播完後自動退回待機或 OverrideState。
+    /// </summary>
+    /// <param name="stateName">Animator 狀態名稱</param>
+    /// <param name="holdDuration">小於等於 0 代表播完一次動畫即結束；大於 0 代表維持指定秒數</param>
+    /// <param name="restartIfPlaying">若已在播放同一狀態，是否從第 0 幀重新觸發</param>
+    public void PlayActionState(string stateName, float holdDuration = 0f, bool restartIfPlaying = true)
+    {
+        if (_isDead || animator == null || string.IsNullOrEmpty(stateName))
+            return;
+
+        if (!HasAnimatorState(stateName))
+        {
+            Debug.LogWarning($"[BossAnimationPresenter] Animator 找不到狀態 '{stateName}'，已略過播放。", this);
+            return;
+        }
+
+        _isPlayingHit = false;
+        _activeActionState = stateName;
+        _isPlayingAction = true;
+        _skipActionCheckNextUpdate = true;
+        _useTimedActionHold = holdDuration > 0f;
+        _actionHoldTimer = Mathf.Max(0f, holdDuration);
+
+        AnimatorStateInfo currentInfo = animator.GetCurrentAnimatorStateInfo(0);
+        bool isAlreadyInState = currentInfo.IsName(stateName) && !animator.IsInTransition(0);
+
+        if (isAlreadyInState)
+        {
+            if (restartIfPlaying)
+            {
+                animator.Play(stateName, 0, 0f);
+            }
+        }
+        else
+        {
+            animator.CrossFadeInFixedTime(stateName, transitionDuration, 0, 0f);
+        }
+    }
+
+    /// <summary>
+    /// 立即中止當前單次動作動畫，退回待機或 OverrideState。
+    /// </summary>
+    public void CancelActionState()
+    {
+        if (!_isPlayingAction)
+            return;
+
+        _isPlayingAction = false;
+        _activeActionState = null;
+        _actionHoldTimer = 0f;
+        _useTimedActionHold = false;
+
+        if (!_isDead && !_isPlayingHit)
+        {
+            SyncDesiredBaseState(transitionDuration);
+        }
+    }
+
+    /// <summary>
     /// 持續強制維持指定動畫狀態（例如 Attacking），直到呼叫 ClearOverrideState()。
     /// </summary>
     public void SetOverrideState(string stateName)
@@ -109,7 +215,10 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
 
         _overrideState = stateName;
         _isPlayingHit = false;
-        SyncDesiredBaseState(transitionDuration);
+        if (!_isPlayingAction)
+        {
+            SyncDesiredBaseState(transitionDuration);
+        }
     }
 
     /// <summary>
@@ -120,7 +229,7 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
         if (string.IsNullOrEmpty(_overrideState)) return;
 
         _overrideState = null;
-        if (!_isDead && !_isPlayingHit)
+        if (!_isDead && !_isPlayingHit && !_isPlayingAction)
         {
             SyncDesiredBaseState(transitionDuration);
         }
@@ -134,9 +243,15 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
         if (ignoreHitDuringOverride && !string.IsNullOrEmpty(_overrideState))
             return;
 
+        if (ignoreHitDuringAction && _isPlayingAction)
+            return;
+
         string targetHit = GetActiveHitState();
         if (string.IsNullOrEmpty(targetHit))
             return;
+
+        _isPlayingAction = false;
+        _activeActionState = null;
 
         _activeHitState = targetHit;
         _isPlayingHit = true;
@@ -152,6 +267,8 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
 
         _isDead = true;
         _isPlayingHit = false;
+        _isPlayingAction = false;
+        _activeActionState = null;
         _overrideState = null;
         animator.CrossFadeInFixedTime(dieState, transitionDuration, 0, 0f);
     }
@@ -194,7 +311,7 @@ public class BossAnimationPresenter : MonoBehaviour, IEntityRuntimeDependent
         return GetActiveIdleState();
     }
 
-    private bool IsLowHealth()
+    public bool IsLowHealth()
     {
         if (!useLowHealthVariants)
             return false;

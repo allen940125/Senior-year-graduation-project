@@ -4,6 +4,12 @@ using System.Collections.Generic;
 
 public class PatternSequence : AttackPatternBase
 {
+    public enum AnimCueAlignMode
+    {
+        AlignWithActualFire = 0, // 對齊「子彈真正射出」瞬間（自動把子 Pattern 的預警/瞄準秒數算進去）
+        AlignWithStepStart = 1   // 對齊「此步驟開始執行（例如紅線預警剛出現）」瞬間
+    }
+
     [System.Serializable]
     public struct PatternStep
     {
@@ -12,6 +18,22 @@ public class PatternSequence : AttackPatternBase
 
         [Tooltip("絕對時間軸模式：從 0 秒開始算，在第幾秒觸發（例如 0.5 與 7 代表第 0.5 秒與第 7 秒觸發）。\n相對間隔模式：距離上一個步驟『觸發當下』再隔幾秒觸發。")]
         public float delayBefore;
+
+        [Header("Boss 攻擊動畫通知（選填）")]
+        [Tooltip("勾選後，此步驟會通知 Boss 播放攻擊動畫（若同一秒有多個子彈幕齊發，只需在其中一筆勾選）")]
+        public bool triggerBossAnim;
+
+        [Tooltip("動作代號或 Animator 狀態名稱（留空 = 播 Boss 預設攻擊動畫，也可填 Attack1 / Heavy 等）")]
+        public string animCueKey;
+
+        [Tooltip("動畫前搖秒數：在目標時間點之前幾秒先叫 Boss 開播動畫，讓打擊點剛好對上出彈瞬間")]
+        [Min(0f)] public float animLeadTime;
+
+        [Tooltip("強制維持攻擊動畫秒數（0 = 播完一次自動回待機；> 0 = 持續維持指定秒數）")]
+        [Min(0f)] public float animHoldDuration;
+
+        [Tooltip("AlignWithActualFire：對齊子彈真正射出瞬間（自動加上預警秒數）；AlignWithStepStart：對齊步驟啟動瞬間")]
+        public AnimCueAlignMode animAlignMode;
     }
 
     [Header("序列設定")]
@@ -20,6 +42,8 @@ public class PatternSequence : AttackPatternBase
 
     [Tooltip("依序執行的攻擊步驟")]
     public List<PatternStep> steps = new List<PatternStep>();
+
+    public override float GetPreFireDelay() => 0f;
 
     [ContextMenu("自動抓取子物件 Pattern")]
     public void AutoGetChildrenPatterns()
@@ -69,6 +93,8 @@ public class PatternSequence : AttackPatternBase
                 triggerTime = accumulatedRelativeTime;
             }
 
+            ScheduleStepBossAnimationIfNeeded(step, triggerTime, boss);
+
             remainingSteps++;
             StartCoroutine(ExecuteSingleStepAtTime(step.pattern, triggerTime, boss, speedMultiplier, isAngry, () =>
             {
@@ -83,6 +109,55 @@ public class PatternSequence : AttackPatternBase
         }
 
         FinishPattern();
+    }
+
+    private void ScheduleStepBossAnimationIfNeeded(PatternStep step, float stepTriggerTime, BossStateMachine boss)
+    {
+        if (boss == null || step.pattern == null)
+            return;
+
+        // 1. 優先使用寫在 PatternStep 上的設定
+        if (step.triggerBossAnim)
+        {
+            float preFire = step.animAlignMode == AnimCueAlignMode.AlignWithActualFire
+                ? step.pattern.GetPreFireDelay()
+                : 0f;
+            float cueTime = Mathf.Max(0f, stepTriggerTime + preFire - Mathf.Max(0f, step.animLeadTime));
+
+            // 抑制子 Pattern 自身的自動動畫通知，避免重複觸發兩次
+            step.pattern.SuppressSelfAnimCueOnce();
+            StartCoroutine(EmitBossAnimCueAtTime(boss, step.pattern, cueTime, step.animCueKey, step.animHoldDuration));
+            return;
+        }
+
+        // 2. 若 PatternStep 沒勾，但子 Pattern 本身有勾選 playBossAnim（且非手動多波次控制），
+        //    由時間軸提前幫忙排程，這樣就算 animLeadTime 比預警時間長，也能在 stepTriggerTime 之前提早播前搖！
+        if (step.pattern.playBossAnim && !step.pattern.HandlesBossAnimManually)
+        {
+            float preFire = step.pattern.bossAnimAfterWarning ? step.pattern.GetPreFireDelay() : 0f;
+            float cueTime = Mathf.Max(0f, stepTriggerTime + preFire - Mathf.Max(0f, step.pattern.bossAnimLeadTime));
+
+            step.pattern.SuppressSelfAnimCueOnce();
+            StartCoroutine(EmitBossAnimCueAtTime(boss, step.pattern, cueTime, step.pattern.bossAnimKey, step.pattern.bossAnimHoldDuration));
+        }
+    }
+
+    private IEnumerator EmitBossAnimCueAtTime(
+        BossStateMachine boss,
+        AttackPatternBase targetPattern,
+        float cueTime,
+        string cueKey,
+        float holdDuration)
+    {
+        if (cueTime > 0f)
+        {
+            yield return new WaitForSeconds(cueTime);
+        }
+
+        if (boss == null || targetPattern == null)
+            yield break;
+
+        boss.TriggerAttackAnimCue(cueKey, holdDuration, true);
     }
 
     private IEnumerator ExecuteSingleStepAtTime(

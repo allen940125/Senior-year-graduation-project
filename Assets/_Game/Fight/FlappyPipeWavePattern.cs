@@ -65,6 +65,8 @@ public class FlappyPipeWavePattern : AttackPatternBase
     private readonly List<GameObject> _validTopPrefabs = new List<GameObject>();
     private readonly List<GameObject> _validBottomPrefabs = new List<GameObject>();
 
+    public override float GetPreFireDelay() => 0f;
+
     protected override void OnExecute(BossStateMachine boss, float speedMultiplier, bool isAngry)
     {
         transform.SetParent(null);

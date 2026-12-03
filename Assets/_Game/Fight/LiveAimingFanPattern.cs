@@ -50,13 +50,25 @@ public class LiveAimingFanPattern : AttackPatternBase
     private readonly List<TrajectoryVisualizer> _spawnedVisualizers = new List<TrajectoryVisualizer>();
 
     protected override bool HandlesSfxManually => true;
+    public override bool HandlesBossAnimManually => true;
 
     [Tooltip("勾選：每一輪連發都播音效。取消：只在第一輪播一次")]
     public bool sfxEveryBurst = true;
 
+    [Tooltip("勾選：每一輪連發都觸發 Boss 攻擊動畫。取消：只在第一輪觸發一次")]
+    public bool bossAnimEveryBurst = true;
+
+    private bool _shouldPlaySelfBossAnim = false;
+
+    public override float GetPreFireDelay()
+    {
+        return Mathf.Max(0f, trackDuration) + Mathf.Max(0f, lockDuration);
+    }
+
     protected override void OnExecute(BossStateMachine boss, float speedMultiplier, bool isAngry)
     {
         transform.SetParent(null);
+        _shouldPlaySelfBossAnim = playBossAnim && !ConsumeSelfAnimCueSuppression();
 
         float finalSpeed = baseSpeed * speedMultiplier;
         float effectiveTurnSpeed = turnSpeed;
@@ -86,6 +98,13 @@ public class LiveAimingFanPattern : AttackPatternBase
 
         burstCount = Mathf.Max(1, burstCount);
         bulletCount = Mathf.Max(1, bulletCount);
+
+        if (_shouldPlaySelfBossAnim && boss != null)
+        {
+            float firstFireDelay = bossAnimAfterWarning ? GetPreFireDelay() : 0f;
+            float firstCueWait = Mathf.Max(0f, firstFireDelay - Mathf.Max(0f, bossAnimLeadTime));
+            StartCoroutine(EmitBurstAnimAfterDelay(boss, firstCueWait));
+        }
 
         Transform playerTransform = FindPlayerTransform();
         CreateAimLines();
@@ -119,9 +138,9 @@ public class LiveAimingFanPattern : AttackPatternBase
 
         for (int b = 0; b < burstCount; b++)
         {
-            if (sfxEveryBurst || b == 0)      // 新增
+            if (sfxEveryBurst || b == 0)
             {
-                PlayAttackSfx();              // 新增：這一輪子彈射出時播放
+                PlayAttackSfx();
             }
             for (int i = 0; i < bulletCount; i++)
             {
@@ -130,13 +149,49 @@ public class LiveAimingFanPattern : AttackPatternBase
                 SpawnSingleBullet(boss, transform.position, fireDir, speed);
             }
 
-            if (b < burstCount - 1 && burstInterval > 0f)
+            if (b < burstCount - 1)
             {
-                yield return new WaitForSeconds(burstInterval);
+                bool triggerNextBurstAnim = _shouldPlaySelfBossAnim && bossAnimEveryBurst && bossAnimAfterWarning && boss != null;
+                if (burstInterval > 0f)
+                {
+                    if (triggerNextBurstAnim)
+                    {
+                        float preWait = Mathf.Max(0f, burstInterval - Mathf.Max(0f, bossAnimLeadTime));
+                        float postWait = burstInterval - preWait;
+                        if (preWait > 0f)
+                            yield return new WaitForSeconds(preWait);
+
+                        SendBossAnimCue();
+
+                        if (postWait > 0f)
+                            yield return new WaitForSeconds(postWait);
+                    }
+                    else
+                    {
+                        yield return new WaitForSeconds(burstInterval);
+                    }
+                }
+                else if (triggerNextBurstAnim)
+                {
+                    SendBossAnimCue();
+                }
             }
         }
 
         FinishPattern();
+    }
+
+    private IEnumerator EmitBurstAnimAfterDelay(BossStateMachine boss, float delay)
+    {
+        if (delay > 0f)
+        {
+            yield return new WaitForSeconds(delay);
+        }
+
+        if (boss != null)
+        {
+            SendBossAnimCue();
+        }
     }
 
     private float GetAngleOffset(int index, int count)
