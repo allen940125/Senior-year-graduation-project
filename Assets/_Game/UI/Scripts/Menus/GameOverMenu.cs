@@ -34,12 +34,14 @@ namespace Game.UI
         void OnBtn_PlayAgain()
         {
             Debug.Log("Click Btn_PlayAgain");
+            if (Time.timeScale == 0f) Time.timeScale = 1f;
             GameManager.Instance.SceneTransitionManager.LoadScene(SceneType.GameScene);
         }
 
         void OnBtn_GoMainMenu()
         {
             Debug.Log("Click Btn_Cancel");
+            if (Time.timeScale == 0f) Time.timeScale = 1f;
             GameManager.Instance.SceneTransitionManager.LoadScene(SceneType.MainMenuScene);
         }
     }

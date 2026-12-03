@@ -14,6 +14,8 @@ public class GameFlowManager : MonoBehaviour
     // 跨場景暫存區 (Gameplay 專用)
     public static EntityRuntime PendingBattleEnemyData { get; private set; }
 
+    public static void ClearPendingBattleEnemyData() => PendingBattleEnemyData = null;
+
     [Header("探索場景進入戰鬥前（坐上充電樁）劇情設定")]
     [SerializeField] private int tutorialInkId = 3001;
     [SerializeField] private UIType dialogueUI = UIType.DialogueWindowNew;

@@ -14,11 +14,20 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
     public event System.Action OnDialogueEnded;
     private UIType currentUIType;
 
+    private static bool IsBlockedByGameOver()
+    {
+        var gm = GameManager.Instance;
+        if (gm == null) return false;
+        if (gm.IsGameOver) return true;
+        return gm.UIManager != null && gm.UIManager.IsPanelOpen(UIType.GameOverMenu);
+    }
+
     public async UniTask StartDialogue(int inkId, UIType uiType, string knotName = null)
     {
-        if (DialogueIsPlaying) return;
+        if (DialogueIsPlaying || IsBlockedByGameOver()) return;
 
         await UniTask.WaitUntil(() => GameContainer.Get<DataManager>().Database != null);
+        if (IsBlockedByGameOver()) return;
 
         var entry = GameContainer.Get<DataManager>().GetDataByID<DialogueDataBaseTemplete>(inkId);
         if (entry == null)
@@ -32,6 +41,13 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
         if (inkJson == null)
         {
             Debug.LogError($"找不到 Address 為 {entry.PrefabPath} 的 Ink 檔案");
+            if (handle.IsValid()) Addressables.Release(handle);
+            return;
+        }
+
+        if (IsBlockedByGameOver())
+        {
+            if (handle.IsValid()) Addressables.Release(handle);
             return;
         }
 
@@ -49,8 +65,12 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
         if (uiType == UIType.DialogueWindowNew)
         {
             var dialogueWindow = await GameManager.Instance.UIManager.OpenPanel<Dialogueshow>(uiType);
-            if (dialogueWindow == null)
+            if (dialogueWindow == null || IsBlockedByGameOver())
             {
+                if (dialogueWindow != null && GameManager.Instance?.UIManager != null && GameManager.Instance.UIManager.IsPanelOpen(uiType))
+                {
+                    GameManager.Instance.UIManager.ClosePanel(uiType);
+                }
                 DialogueIsPlaying = false;
                 CurrentStory = null;
                 CurrentNpcId = null;
@@ -61,8 +81,12 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
         else if (uiType == UIType.NarrationWindow)
         {
             var narrationWindow = await GameManager.Instance.UIManager.OpenPanel<NarrationWindow>(uiType);
-            if (narrationWindow == null)
+            if (narrationWindow == null || IsBlockedByGameOver())
             {
+                if (narrationWindow != null && GameManager.Instance?.UIManager != null && GameManager.Instance.UIManager.IsPanelOpen(uiType))
+                {
+                    GameManager.Instance.UIManager.ClosePanel(uiType);
+                }
                 DialogueIsPlaying = false;
                 CurrentStory = null;
                 CurrentNpcId = null;
@@ -77,7 +101,10 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
         DialogueIsPlaying = false;
         CurrentStory = null;
         CurrentNpcId = null;
-        GameManager.Instance.UIManager.ClosePanel(currentUIType);
+        if (GameManager.Instance?.UIManager != null && GameManager.Instance.UIManager.IsPanelOpen(currentUIType))
+        {
+            GameManager.Instance.UIManager.ClosePanel(currentUIType);
+        }
         OnDialogueEnded?.Invoke();
     }
 }

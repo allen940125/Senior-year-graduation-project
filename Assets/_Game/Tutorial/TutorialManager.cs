@@ -29,6 +29,10 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] private EntityBlueprintSO dummyBlueprint;      // 木人樁
     [SerializeField] private EntityBlueprintSO antivirusBlueprint;  // AEGIS（防毒軟體 BOSS）
 
+    [Header("進度與測試開關")]
+    [Tooltip("開發測試用：勾選後直接略過開場信封與木人樁教學，直接從第一隻正式 BOSS（AEGIS）開打。")]
+    [SerializeField] private bool skipDummyTutorialToFirstBoss = false;
+
     [Header("第二隻 BOSS (Dextra) 劇情設定")]
     [Tooltip("勾選後，完成新手教學後的下一場 Dextra 戰鬥會自動接管開場與戰敗對話流程。")]
     [SerializeField] private bool enableDextraStoryFlow = true;
@@ -82,8 +86,11 @@ public class TutorialManager : MonoBehaviour
     private bool _isCurrentBossDead = false;
     private bool _isWaitingForUITransform = false;
     private bool _hasFirstUITransformed = false;
+    private bool _isGameOver = false;
 
     private BossStateMachine _trackedBoss;
+
+    private bool IsPlayerGameOver => _isGameOver || (GameManager.Instance != null && GameManager.Instance.IsGameOver);
 
     private void Awake()
     {
@@ -161,6 +168,7 @@ public class TutorialManager : MonoBehaviour
             var evt = GameManager.Instance.MainGameEvent;
             evt.SetSubscribe(evt.OnBossEnterIdlePhaseEvent, OnBossEnteredIdle);
             evt.SetSubscribe(evt.OnItemDroppedInWorldEvent, OnFirstUITransformed);
+            evt.SetSubscribe(evt.OnGameOverEvent, OnGameOver);
         }
 
         Dialogueshow.OnInkEvent += HandleInkEvent;
@@ -187,9 +195,23 @@ public class TutorialManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (Time.timeScale == 0f)
+        {
+            Time.timeScale = 1f;
+        }
+
         UnbindCurrentBoss();
-        RestoreButtonsAfterDialogue();
-        UnlockAllButtons();
+
+        if (!IsPlayerGameOver)
+        {
+            RestoreButtonsAfterDialogue();
+            UnlockAllButtons();
+        }
+        else
+        {
+            _savedButtonLockStates.Clear();
+            _isLockingButtonsForDialogue = false;
+        }
 
         Dialogueshow.OnInkEvent -= HandleInkEvent;
         PhaseTransitionController.OnAnyPhase2Spawned -= OnAnyButtonTransformedTo3D;
@@ -209,6 +231,33 @@ public class TutorialManager : MonoBehaviour
             var evt = GameManager.Instance.MainGameEvent;
             evt.Unsubscribe<BossEnterIdlePhaseEvent>(OnBossEnteredIdle);
             evt.Unsubscribe<ItemDroppedInWorldEvent>(OnFirstUITransformed);
+            evt.Unsubscribe<GameOverEvent>(OnGameOver);
+        }
+    }
+
+    private void OnGameOver(GameOverEvent evt)
+    {
+        if (_isGameOver) return;
+        _isGameOver = true;
+
+        StopAllCoroutines();
+
+        if (Time.timeScale == 0f)
+        {
+            Time.timeScale = 1f;
+        }
+
+        _isWaitingForUITransform = false;
+        HideHighlight();
+
+        if (attackButton3D != null)
+        {
+            attackButton3D.OnCommandExecuted.RemoveListener(OnAttackButtonExecuted);
+        }
+
+        if (Dialoguecontroller.Instance != null && Dialoguecontroller.Instance.DialogueIsPlaying)
+        {
+            Dialoguecontroller.Instance.EndDialogue();
         }
     }
 
@@ -232,124 +281,196 @@ public class TutorialManager : MonoBehaviour
         // 0. 等待大管家初始化完成
         if (GameManager.Instance != null)
         {
-            while (!GameManager.Instance.IsInitialized) yield return null;
+            while (!GameManager.Instance.IsInitialized)
+            {
+                if (IsPlayerGameOver) yield break;
+                yield return null;
+            }
         }
         yield return null;
+        if (IsPlayerGameOver) yield break;
 
-        // ==========================================
-        // 階段零：開場黑畫面信封訊息 + 操作角色與第五隻 BOSS 剪影留言
-        // ==========================================
-        yield return StartCoroutine(PlayTutorialDialogue("step1_envelope"));
-        yield return StartCoroutine(PlayTutorialDialogue("step2_intro_silhouette"));
+        var gm = GameManager.Instance;
+        bool skipDummySection = skipDummyTutorialToFirstBoss || (gm != null && gm.HasCompletedDummyTutorial);
 
-        // ==========================================
-        // 階段一：木人樁出現 -> 對白 -> 敵人先動 -> 3D 攻擊按鈕教學
-        // ==========================================
-        _isBossInIdle = false;
-        _isCurrentBossDead = false;
-
-        yield return StartCoroutine(SpawnBossOnly(dummyBlueprint));
-        yield return StartCoroutine(PlayTutorialDialogue("step3_dummy_spawn"));
-        StartSpawnedBossBattle();
-
-        yield return new WaitUntil(() => _isBossInIdle);
-
-        yield return StartCoroutine(PlayTutorialDialogue("step4_player_turn_hint"));
-
-        _hasAttackExecuted = false;
-        if (attackButton3D != null)
+        if (!skipDummySection)
         {
-            attackButton3D.OnCommandExecuted.AddListener(OnAttackButtonExecuted);
-            SetTutorialButtonLock(attackButton3D, allowDragAndRotate: false);
-            ShowHighlight3D(attackButton3D.gameObject, "請點擊攻擊");
+            // ==========================================
+            // 階段零：開場黑畫面信封訊息 + 操作角色與第五隻 BOSS 剪影留言
+            // ==========================================
+            yield return StartCoroutine(PlayTutorialDialogue("step1_envelope"));
+            if (IsPlayerGameOver) yield break;
+
+            yield return StartCoroutine(PlayTutorialDialogue("step2_intro_silhouette"));
+            if (IsPlayerGameOver) yield break;
+
+            // ==========================================
+            // 階段一：木人樁出現 -> 對白 -> 敵人先動 -> 3D 攻擊按鈕教學
+            // ==========================================
+            _isBossInIdle = false;
+            _isCurrentBossDead = false;
+
+            yield return StartCoroutine(SpawnBossOnly(dummyBlueprint));
+            if (IsPlayerGameOver) yield break;
+
+            yield return StartCoroutine(PlayTutorialDialogue("step3_dummy_spawn"));
+            if (IsPlayerGameOver) yield break;
+
+            StartSpawnedBossBattle();
+
+            yield return new WaitUntil(() => _isBossInIdle || IsPlayerGameOver);
+            if (IsPlayerGameOver) yield break;
+
+            yield return StartCoroutine(PlayTutorialDialogue("step4_player_turn_hint"));
+            if (IsPlayerGameOver) yield break;
+
+            _hasAttackExecuted = false;
+            if (attackButton3D != null)
+            {
+                attackButton3D.OnCommandExecuted.AddListener(OnAttackButtonExecuted);
+                SetTutorialButtonLock(attackButton3D, allowDragAndRotate: false);
+                ShowHighlight3D(attackButton3D.gameObject, "請點擊攻擊");
+            }
+
+            _isBossInIdle = false;
+            yield return new WaitUntil(() => _hasAttackExecuted || IsPlayerGameOver);
+
+            if (attackButton3D != null)
+            {
+                attackButton3D.OnCommandExecuted.RemoveListener(OnAttackButtonExecuted);
+            }
+            HideHighlight();
+            if (IsPlayerGameOver) yield break;
+
+            UnlockAllButtons();
+
+            yield return new WaitUntil(() => _isBossInIdle || _isCurrentBossDead || IsPlayerGameOver);
+            if (IsPlayerGameOver) yield break;
+
+            yield return StartCoroutine(PlayTutorialDialogue("step5_after_first_attack"));
+            if (IsPlayerGameOver) yield break;
+
+            yield return new WaitUntil(() => _isCurrentBossDead || IsPlayerGameOver);
+            if (IsPlayerGameOver) yield break;
+
+            // ★ 紀錄木人樁教學已完成：後續若在正式 BOSS 落敗重試，將直接跳到第一隻正式 BOSS（AEGIS）
+            if (gm != null)
+            {
+                gm.HasCompletedDummyTutorial = true;
+            }
+
+            // ★ 木人樁死掉後，先播完死亡演出再切換成 AEGIS，避免馬上被蓋掉
+            yield return StartCoroutine(PlayCurrentBossDeathAnimationOnly());
+            if (IsPlayerGameOver) yield break;
         }
 
-        _isBossInIdle = false;
-        yield return new WaitUntil(() => _hasAttackExecuted);
-
-        if (attackButton3D != null)
-        {
-            attackButton3D.OnCommandExecuted.RemoveListener(OnAttackButtonExecuted);
-        }
-        HideHighlight();
-        UnlockAllButtons();
-
-        yield return new WaitUntil(() => _isBossInIdle || _isCurrentBossDead);
-
-        yield return StartCoroutine(PlayTutorialDialogue("step5_after_first_attack"));
-
-        yield return new WaitUntil(() => _isCurrentBossDead);
-
-        // ★ 木人樁死掉後，先播完死亡演出再切換成 AEGIS，避免馬上被蓋掉
-        yield return StartCoroutine(PlayCurrentBossDeathAnimationOnly());
-
         // ==========================================
-        // 階段二：戰鬥中無縫切換第一隻 BOSS（AEGIS）
-        // ==========================================
-        _isCurrentBossDead = false;
-
-        // ==========================================
-        // 階段二：戰鬥中無縫切換第一隻 BOSS（AEGIS）
+        // 階段二：第一隻正式 BOSS（AEGIS）
         // ==========================================
         _isCurrentBossDead = false;
         _hasFirstUITransformed = false;
         _spawned3DObjects.Clear();
-        _isWaitingForUITransform = true;
+
+        bool needUITransformHint = (gm == null || !gm.HasCompletedUITransformHint);
+        _isWaitingForUITransform = needUITransformHint;
 
         yield return StartCoroutine(SpawnBossOnly(antivirusBlueprint));
-        yield return StartCoroutine(PlayTutorialDialogue("step6_antivirus_appear"));
+        if (IsPlayerGameOver) yield break;
+
+        if (gm == null || !gm.HasSeenFirstBossIntro)
+        {
+            yield return StartCoroutine(PlayTutorialDialogue("step6_antivirus_appear"));
+            if (IsPlayerGameOver) yield break;
+
+            if (gm != null)
+            {
+                gm.HasSeenFirstBossIntro = true;
+            }
+        }
+
         StartSpawnedBossBattle();
 
-        yield return new WaitUntil(() => _hasFirstUITransformed || _isCurrentBossDead);
-        _isWaitingForUITransform = false;
-
-        if (!_isCurrentBossDead && _trackedBoss != null && _trackedBoss.CurrentPhase != BossStateMachine.BossPhase.Idle)
+        if (needUITransformHint)
         {
-            _isBossInIdle = false;
-            yield return new WaitUntil(() => _isBossInIdle || _isCurrentBossDead);
+            yield return new WaitUntil(() => _hasFirstUITransformed || _isCurrentBossDead || IsPlayerGameOver);
+            _isWaitingForUITransform = false;
+            if (IsPlayerGameOver) yield break;
+
+            if (!_isCurrentBossDead && _trackedBoss != null && _trackedBoss.CurrentPhase != BossStateMachine.BossPhase.Idle)
+            {
+                _isBossInIdle = false;
+                yield return new WaitUntil(() => _isBossInIdle || _isCurrentBossDead || IsPlayerGameOver);
+                if (IsPlayerGameOver) yield break;
+            }
+
+            // ==========================================
+            // 階段三：只有在 BOSS 還沒死且玩家存活時，才跳對話與拖曳旋轉提示
+            // ==========================================
+            if (!_isCurrentBossDead && !IsPlayerGameOver)
+            {
+                Time.timeScale = 0f;
+
+                yield return StartCoroutine(PlayTutorialDialogue("step7_ui_transformed"));
+                if (IsPlayerGameOver)
+                {
+                    if (Time.timeScale == 0f) Time.timeScale = 1f;
+                    yield break;
+                }
+
+                // 清理已銷毀的 3D 物件，取得目前所有已轉 3D 的物件（例如一次 3 個都會一起框出來）
+                CleanupSpawned3DObjects();
+
+                if (_spawned3DObjects.Count > 0)
+                {
+                    ShowHighlight3DMulti(_spawned3DObjects, "拖曳與旋轉物件來抵擋彈幕（按空白鍵或點擊繼續）");
+                }
+                else if (attackButton3D != null)
+                {
+                    ShowHighlight3D(attackButton3D.gameObject, "拖曳與旋轉物件來抵擋彈幕（按空白鍵或點擊繼續）");
+                }
+
+                yield return null;
+                yield return new WaitUntil(() => IsPlayerGameOver || Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0));
+
+                HideHighlight();
+                Time.timeScale = 1f;
+                if (IsPlayerGameOver) yield break;
+
+                if (gm != null)
+                {
+                    gm.HasCompletedUITransformHint = true;
+                }
+            }
         }
 
-        // ==========================================
-        // 階段三：只有在 BOSS 還沒死的情況下，才跳對話與拖曳旋轉提示
-        // ==========================================
         if (!_isCurrentBossDead)
         {
-            Time.timeScale = 0f;
-
-            yield return StartCoroutine(PlayTutorialDialogue("step7_ui_transformed"));
-
-            // 清理已銷毀的 3D 物件，取得目前所有已轉 3D 的物件（例如一次 3 個都會一起框出來）
-            CleanupSpawned3DObjects();
-
-            if (_spawned3DObjects.Count > 0)
-            {
-                ShowHighlight3DMulti(_spawned3DObjects, "拖曳與旋轉物件來抵擋彈幕（按空白鍵或點擊繼續）");
-            }
-            else if (attackButton3D != null)
-            {
-                ShowHighlight3D(attackButton3D.gameObject, "拖曳與旋轉物件來抵擋彈幕（按空白鍵或點擊繼續）");
-            }
-
-            yield return null;
-            yield return new WaitUntil(() => Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0));
-
-            HideHighlight();
-            Time.timeScale = 1f;
-
-            yield return new WaitUntil(() => _isCurrentBossDead);
+            yield return new WaitUntil(() => _isCurrentBossDead || IsPlayerGameOver);
         }
+        if (IsPlayerGameOver) yield break;
 
         // ==========================================
         // 階段四：擊敗 AEGIS -> 戰敗前對白 -> 死亡動畫與任務完成音效 -> 戰後玩家獨白
         // ==========================================
         yield return StartCoroutine(PlayTutorialDialogue("step8a_aegis_defeated"));
+        if (IsPlayerGameOver) yield break;
+
         yield return StartCoroutine(PlayBossDeathPresentation());
+        if (IsPlayerGameOver) yield break;
+
         yield return StartCoroutine(PlayTutorialDialogue("step8b_after_aegis_death"));
+        if (IsPlayerGameOver) yield break;
 
         // ==========================================
         // 教學結束
         // ==========================================
-        GameManager.Instance.HasCompletedTutorialBattle = true;
+        if (gm != null)
+        {
+            gm.HasCompletedDummyTutorial = true;
+            gm.HasSeenFirstBossIntro = true;
+            gm.HasCompletedUITransformHint = true;
+            gm.HasCompletedTutorialBattle = true;
+        }
 
         Debug.Log("[TutorialManager] 新手教學戰鬥完成，準備切換至探索場景");
         BattleManager.Instance.ChangeState(BattleState.Win);
@@ -362,10 +483,16 @@ public class TutorialManager : MonoBehaviour
     {
         if (GameManager.Instance != null)
         {
-            while (!GameManager.Instance.IsInitialized) yield return null;
+            while (!GameManager.Instance.IsInitialized)
+            {
+                if (IsPlayerGameOver) yield break;
+                yield return null;
+            }
         }
         yield return null;
+        if (IsPlayerGameOver) yield break;
 
+        var gm = GameManager.Instance;
         _isBossInIdle = false;
         _isCurrentBossDead = false;
 
@@ -387,22 +514,42 @@ public class TutorialManager : MonoBehaviour
         if (incomingData != null)
         {
             yield return StartCoroutine(SpawnBossRuntimeOnly(incomingData));
+            if (IsPlayerGameOver) yield break;
         }
 
-        // 2. Dextra 開場宣戰對白
-        yield return StartCoroutine(PlayTutorialDialogue("step14_dextra_appear"));
+        // 2. Dextra 開場宣戰對白（看過一次後，重試時直接開打不重播）
+        if (gm == null || !gm.HasSeenDextraIntro)
+        {
+            yield return StartCoroutine(PlayTutorialDialogue("step14_dextra_appear"));
+            if (IsPlayerGameOver) yield break;
+
+            if (gm != null)
+            {
+                gm.HasSeenDextraIntro = true;
+            }
+        }
 
         // 3. 正式開打並等待擊敗 Dextra
         StartSpawnedBossBattle();
-        yield return new WaitUntil(() => _isCurrentBossDead);
+        yield return new WaitUntil(() => _isCurrentBossDead || IsPlayerGameOver);
+        if (IsPlayerGameOver) yield break;
 
         // 4. 擊敗 Dextra：戰敗前對白（含 # event: dextra_buff 觸發 onDextraBuffPlayer） -> 死亡動畫與音效 -> 戰後玩家獨白
         yield return StartCoroutine(PlayTutorialDialogue("step15a_dextra_defeated"));
+        if (IsPlayerGameOver) yield break;
+
         yield return StartCoroutine(PlayBossDeathPresentation());
+        if (IsPlayerGameOver) yield break;
+
         yield return StartCoroutine(PlayTutorialDialogue("step15b_after_dextra_death"));
+        if (IsPlayerGameOver) yield break;
 
         // 5. 標記 Dextra 戰鬥完成並返回探索場景
-        GameManager.Instance.HasCompletedDextraBattle = true;
+        if (gm != null)
+        {
+            gm.HasSeenDextraIntro = true;
+            gm.HasCompletedDextraBattle = true;
+        }
 
         Debug.Log("[TutorialManager] Dextra 劇情戰鬥完成，準備切換至探索場景");
         BattleManager.Instance.ChangeState(BattleState.Win);
@@ -541,13 +688,14 @@ public class TutorialManager : MonoBehaviour
     /// </summary>
     private IEnumerator PlayTutorialDialogue(string knotName)
     {
-        if (tutorialInkId <= 0) yield break;
+        if (tutorialInkId <= 0 || IsPlayerGameOver) yield break;
 
         if (Dialoguecontroller.Instance == null)
         {
             var go = new GameObject("Dialoguecontroller (AutoCreated)");
             go.AddComponent<Dialoguecontroller>();
             yield return null;
+            if (IsPlayerGameOver) yield break;
         }
 
         var dc = Dialoguecontroller.Instance;
@@ -569,9 +717,12 @@ public class TutorialManager : MonoBehaviour
         float waitStart = 0f;
         while (!dc.DialogueIsPlaying && waitStart < 5f)
         {
+            if (IsPlayerGameOver) yield break;
             waitStart += Time.unscaledDeltaTime;
             yield return null;
         }
+
+        if (IsPlayerGameOver) yield break;
 
         if (!dc.DialogueIsPlaying)
         {
@@ -582,7 +733,8 @@ public class TutorialManager : MonoBehaviour
             yield break;
         }
 
-        yield return new WaitUntil(() => !dc.DialogueIsPlaying);
+        yield return new WaitUntil(() => !dc.DialogueIsPlaying || IsPlayerGameOver);
+        if (IsPlayerGameOver) yield break;
 
         RestoreButtonsAfterDialogue();
 
@@ -611,11 +763,14 @@ public class TutorialManager : MonoBehaviour
     {
         if (!_isLockingButtonsForDialogue) return;
 
-        foreach (var pair in _savedButtonLockStates)
+        if (!IsPlayerGameOver)
         {
-            if (pair.Key != null)
+            foreach (var pair in _savedButtonLockStates)
             {
-                pair.Key.IsExternallyLocked = pair.Value;
+                if (pair.Key != null)
+                {
+                    pair.Key.IsExternallyLocked = pair.Value;
+                }
             }
         }
         _savedButtonLockStates.Clear();
