@@ -13,7 +13,6 @@
 # relic: envelope
 # speaker: 旁白
 「我賭你沒辦法用我想不到的方法通關。」
-# bg: black
 訊息只有這一行，並附上了一個遊戲執行檔。
 寄件人是坐在隔壁的同事，他經常送我糖吃，說幹這行要隨時補充葡萄糖。
 偶爾也會請我吃飯，有時候下班會一起出去玩。
@@ -24,23 +23,24 @@
 // 新手教學戰鬥：可操作角色與第五隻 BOSS 剪影留言
 // ==========================================
 === step2_intro_silhouette ===
-# synopsis: 可操作角色登場，並轉達來自作者的留言。
-# bg: none
-# speaker: 操作角色
-# portrait: left protagonist
-# event: protagonist_bow
+#synopsis: 可操作角色登場，並轉達來自作者的留言。
+#speaker: 操作角色
+#portrait: left protagonist
+#event: protagonist_bow
 歡迎來到本作品，我是您的可操作角色。在開始遊戲前，有一則來自作者的留言。
-# speaker: ？？？
-# portrait: right boss5_silhouette
+
+#speaker: ？？？
+#portrait: right boss5_silhouette
 你果然來玩了。那也不說廢話了。想個出人意料的方法通關吧。
 改數值、改通關判定、改回報。可不要用這種爛招喔。
 如果你能用我沒想到的方法通關，下次午飯我請。
-# portrait: right none
-# speaker: 操作角色
-# portrait: left protagonist
+
+#bg: none
+#portrait: right none
+#speaker: 操作角色
+#portrait: left protagonist
 接下來，會由我來對您進行新手教學。
 -> END
-
 // ==========================================
 // 木人樁教學（敵人先動 ※ 版）
 // ==========================================

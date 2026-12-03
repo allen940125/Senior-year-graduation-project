@@ -46,6 +46,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomShapePattern
   destroyOnFinish: 1
+  playsfx: 0
+  sfx:
+    audioClip: {fileID: 0}
+  sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -105,6 +114,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PatternSequence
   destroyOnFinish: 1
+  playsfx: 0
+  sfx:
+    audioClip: {fileID: 0}
+  sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
   snapToWorldOrigin: 1
   useWarning: 0
   warningTime: 1
@@ -113,8 +131,18 @@ MonoBehaviour:
   steps:
   - pattern: {fileID: 8672705388122424792}
     delayBefore: 0.5
+    triggerBossAnim: 0
+    animCueKey: 
+    animLeadTime: 0
+    animHoldDuration: 0
+    animAlignMode: 0
   - pattern: {fileID: 2553172365163939980}
     delayBefore: 9
+    triggerBossAnim: 0
+    animCueKey: 
+    animLeadTime: 0
+    animHoldDuration: 0
+    animAlignMode: 0
 --- !u!1 &8135128238550771458
 GameObject:
   m_ObjectHideFlags: 0
@@ -191,6 +219,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlappyPipeWavePattern
   destroyOnFinish: 1
+  playsfx: 0
+  sfx:
+    audioClip: {fileID: 0}
+  sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
   snapToWorldOrigin: 1
   useWarning: 0
   warningTime: 1
@@ -209,10 +246,10 @@ MonoBehaviour:
   pipeCount: 30
   pipeSpacing: 4.09
   gapHeight: 3.3
-  spawnOffset: {x: 19, y: -3}
+  spawnOffset: {x: 19.3, y: -0.6}
   moveDirection: {x: -1, y: 0}
   curveMode: 0
-  maxAmplitudeY: 5.01
+  maxAmplitudeY: 3
   waveCycles: 1.5
   randomStartPhase: 1
   maxStepDeltaY: 1.2
