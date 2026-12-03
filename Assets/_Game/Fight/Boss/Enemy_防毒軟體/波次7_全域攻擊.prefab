@@ -77,6 +77,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomShapePattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: ac601d19dd0354c438a0a010ba0df273, type: 3}
+  sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -135,6 +144,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomShapePattern
   destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: ac601d19dd0354c438a0a010ba0df273, type: 3}
+  sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
   warningTime: 1
@@ -194,6 +212,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PatternSequence
   destroyOnFinish: 1
+  playsfx: 0
+  sfx:
+    audioClip: {fileID: 0}
+  sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
   snapToWorldOrigin: 1
   useWarning: 0
   warningTime: 1
@@ -202,8 +229,18 @@ MonoBehaviour:
   steps:
   - pattern: {fileID: 1636197913876816239}
     delayBefore: 0
+    triggerBossAnim: 0
+    animCueKey: 
+    animLeadTime: 0
+    animHoldDuration: 0
+    animAlignMode: 0
   - pattern: {fileID: 5605779124175815566}
     delayBefore: 1.5
+    triggerBossAnim: 0
+    animCueKey: 
+    animLeadTime: 0
+    animHoldDuration: 0
+    animAlignMode: 0
 --- !u!1 &7778121070583451365
 GameObject:
   m_ObjectHideFlags: 0
