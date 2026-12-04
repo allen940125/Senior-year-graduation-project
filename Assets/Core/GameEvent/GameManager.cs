@@ -202,6 +202,11 @@ public class GameManager : Singleton<GameManager>
         HasCompletedDextraBattle = false;
         HasCompletedExplore2ChargerDialogue = false;
         GameFlowManager.ClearPendingBattleEnemyData();
+        EntitySession.ClearAll();
+        if (MainGameMediator?.RealTimePlayerData != null)
+        {
+            MainGameMediator.RealTimePlayerData.NowLevel = 0;
+        }
         InventoryManager.Instance?.ResetForNewGame();
         StoreManager.Instance?.ResetForNewGame();
     }

@@ -32,6 +32,8 @@ public class TutorialManager : MonoBehaviour
     [Header("進度與測試開關")]
     [Tooltip("開發測試用：勾選後直接略過開場信封與木人樁教學，直接從第一隻正式 BOSS（AEGIS）開打。")]
     [SerializeField] private bool skipDummyTutorialToFirstBoss = false;
+    [Tooltip("勾選後，每次觸發此劇情戰鬥（包含戰敗重試或重進關卡）時，自動將玩家血量與體力補滿。")]
+    [SerializeField] private bool restorePlayerFullHealthOnEnter = true;
 
     [Header("第二隻 BOSS (Dextra) 劇情設定")]
     [Tooltip("勾選後，完成新手教學後的下一場 Dextra 戰鬥會自動接管開場與戰敗對話流程。")]
@@ -270,6 +272,36 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 進入或重試劇情戰鬥時，自動從 GameManager.MainGameMediator 取得玩家 EntityRuntime 並補滿血量與體力。
+    /// </summary>
+    private void RestorePlayerFullHealth()
+    {
+        if (!restorePlayerFullHealthOnEnter) return;
+
+        EntityRuntime playerRuntime = GameManager.Instance?.MainGameMediator?.CurrentPlayerRuntime;
+        if (playerRuntime == null)
+        {
+            var playerReg = FindFirstObjectByType<PlayerRegistration>();
+            if (playerReg != null && playerReg.TryGetComponent(out EntityCore core))
+            {
+                playerRuntime = core.RuntimeData;
+            }
+        }
+
+        if (playerRuntime != null && playerRuntime.IsInitialized)
+        {
+            playerRuntime.SetCurrentHealth(playerRuntime.MaxHealth.Value);
+
+            if (playerRuntime.TryGetTrait(out StaminaTrait stamina))
+            {
+                stamina.RegenStamina(stamina.maxStamina, 1f);
+            }
+
+            Debug.Log($"<color=green>[TutorialManager] 已自動將玩家血量補滿：{playerRuntime.CurrentHealth}/{playerRuntime.MaxHealth.Value}</color>");
+        }
+    }
+
     // ==========================================
     // 流程一：新手教學戰鬥（木人樁 + AEGIS）
     // ==========================================
@@ -286,6 +318,8 @@ public class TutorialManager : MonoBehaviour
         }
         yield return null;
         if (IsPlayerGameOver) yield break;
+
+        RestorePlayerFullHealth();
 
         var gm = GameManager.Instance;
         bool skipDummySection = skipDummyTutorialToFirstBoss || (gm != null && gm.HasCompletedDummyTutorial);
@@ -488,6 +522,8 @@ public class TutorialManager : MonoBehaviour
         }
         yield return null;
         if (IsPlayerGameOver) yield break;
+
+        RestorePlayerFullHealth();
 
         var gm = GameManager.Instance;
         _isBossInIdle = false;
