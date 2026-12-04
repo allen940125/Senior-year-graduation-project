@@ -75,9 +75,8 @@ public class TutorialManager : MonoBehaviour
     // 記錄已轉成 3D 的物件（支援同時多個高亮）
     private readonly List<GameObject> _spawned3DObjects = new List<GameObject>();
 
-    // 跑劇情時暫存按鈕原本的外部鎖定狀態
-    private readonly Dictionary<BaseButtonController3D, bool> _savedButtonLockStates = new Dictionary<BaseButtonController3D, bool>();
-    private bool _isLockingButtonsForDialogue = false;
+    // 劇情 / 死亡演出期間，TutorialManager 是否持有世界互動鎖（透過 MainGameEvent 廣播）
+    private bool _isHoldingWorldLock = false;
 
     // 流程狀態旗標
     private StoryFlowMode _flowMode = StoryFlowMode.None;
@@ -202,15 +201,12 @@ public class TutorialManager : MonoBehaviour
 
         UnbindCurrentBoss();
 
+        // 世界互動鎖一律歸還（GameOver 時 InteractionController3D 本身已停用，歸還也無副作用）
+        ReleaseWorldInteractionLock();
+
         if (!IsPlayerGameOver)
         {
-            RestoreButtonsAfterDialogue();
             UnlockAllButtons();
-        }
-        else
-        {
-            _savedButtonLockStates.Clear();
-            _isLockingButtonsForDialogue = false;
         }
 
         Dialogueshow.OnInkEvent -= HandleInkEvent;
@@ -241,6 +237,7 @@ public class TutorialManager : MonoBehaviour
         _isGameOver = true;
 
         StopAllCoroutines();
+        ReleaseWorldInteractionLock(); // 協程被中止後，裡面的解鎖不會跑到，這裡補還
 
         if (Time.timeScale == 0f)
         {
@@ -560,7 +557,7 @@ public class TutorialManager : MonoBehaviour
     // ==========================================
     private IEnumerator PlayBossDeathPresentation()
     {
-        LockAllButtonsForDialogue();
+        AcquireWorldInteractionLock();
 
         // 1. 播放任務完成的炫酷音效與外部綁定特效
         if (bossDefeatVictorySfx != null && bossDefeatVictorySfx.audioClip != null && AudioManager.Instance != null)
@@ -629,7 +626,7 @@ public class TutorialManager : MonoBehaviour
             }
         }
 
-        RestoreButtonsAfterDialogue();
+        ReleaseWorldInteractionLock();
     }
 
     private IEnumerator FallbackBossDissolveRoutine(GameObject bossObj, float duration)
@@ -710,7 +707,7 @@ public class TutorialManager : MonoBehaviour
             _trackedBoss.SetPaused(true, clearProjectilesOnPause: true);
         }
 
-        LockAllButtonsForDialogue();
+        AcquireWorldInteractionLock();
 
         dc.StartDialogue(tutorialInkId, dialogueUI, knotName).Forget();
 
@@ -727,7 +724,7 @@ public class TutorialManager : MonoBehaviour
         if (!dc.DialogueIsPlaying)
         {
             Debug.LogWarning($"[TutorialManager] 對話 {tutorialInkId} ({knotName}) 未能成功啟動，自動放行後續流程。");
-            RestoreButtonsAfterDialogue();
+            ReleaseWorldInteractionLock();
             if (_trackedBoss != null && _trackedBoss.CurrentPhase != BossStateMachine.BossPhase.Dead)
                 _trackedBoss.SetPaused(false);
             yield break;
@@ -736,7 +733,7 @@ public class TutorialManager : MonoBehaviour
         yield return new WaitUntil(() => !dc.DialogueIsPlaying || IsPlayerGameOver);
         if (IsPlayerGameOver) yield break;
 
-        RestoreButtonsAfterDialogue();
+        ReleaseWorldInteractionLock();
 
         if (_trackedBoss != null && _trackedBoss.CurrentPhase != BossStateMachine.BossPhase.Dead)
         {
@@ -744,37 +741,32 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
-    private void LockAllButtonsForDialogue()
+    /// <summary>
+    /// 劇情 / 演出期間鎖住世界 3D 互動（拖曳、旋轉、點擊）。
+    /// 由 InteractionController3D 統一攔截，不改動任何按鈕自身狀態，因此不會和 BOSS 階段鎖互相覆蓋。
+    /// 涵蓋範圍從「準備播對話（含載入 Ink 的那幾幀）」到「對話結束、BOSS 恢復」為止。
+    /// </summary>
+    private void AcquireWorldInteractionLock()
     {
-        if (_isLockingButtonsForDialogue) return;
-
-        _savedButtonLockStates.Clear();
-        var allButtons = FindObjectsByType<BaseButtonController3D>(FindObjectsSortMode.None);
-        foreach (var btn in allButtons)
-        {
-            if (btn == null) continue;
-            _savedButtonLockStates[btn] = btn.IsExternallyLocked;
-            btn.IsExternallyLocked = true;
-        }
-        _isLockingButtonsForDialogue = true;
+        if (_isHoldingWorldLock) return;
+        _isHoldingWorldLock = true;
+        SendWorldInteractionLock(true);
     }
 
-    private void RestoreButtonsAfterDialogue()
+    private void ReleaseWorldInteractionLock()
     {
-        if (!_isLockingButtonsForDialogue) return;
+        if (!_isHoldingWorldLock) return;
+        _isHoldingWorldLock = false;
+        SendWorldInteractionLock(false);
+    }
 
-        if (!IsPlayerGameOver)
+    private void SendWorldInteractionLock(bool locked)
+    {
+        GameManager.Instance?.MainGameEvent?.Send(new WorldInteractionLockEvent
         {
-            foreach (var pair in _savedButtonLockStates)
-            {
-                if (pair.Key != null)
-                {
-                    pair.Key.IsExternallyLocked = pair.Value;
-                }
-            }
-        }
-        _savedButtonLockStates.Clear();
-        _isLockingButtonsForDialogue = false;
+            Source = this,
+            IsLocked = locked
+        });
     }
 
     /// <summary>先生成 BOSS 到畫面上（維持待機不攻擊），讓登場對話時畫面上看得到敵人。</summary>

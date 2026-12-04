@@ -59,7 +59,7 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
         }
         Addressables.Release(handle);
 
-        DialogueIsPlaying = true;
+        SetDialoguePlaying(true);
         currentUIType = uiType;
 
         if (uiType == UIType.DialogueWindowNew)
@@ -71,7 +71,7 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
                 {
                     GameManager.Instance.UIManager.ClosePanel(uiType);
                 }
-                DialogueIsPlaying = false;
+                SetDialoguePlaying(false);
                 CurrentStory = null;
                 CurrentNpcId = null;
                 return;
@@ -87,7 +87,7 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
                 {
                     GameManager.Instance.UIManager.ClosePanel(uiType);
                 }
-                DialogueIsPlaying = false;
+                SetDialoguePlaying(false);
                 CurrentStory = null;
                 CurrentNpcId = null;
                 return;
@@ -98,7 +98,7 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
 
     public void EndDialogue()
     {
-        DialogueIsPlaying = false;
+        SetDialoguePlaying(false);
         CurrentStory = null;
         CurrentNpcId = null;
         if (GameManager.Instance?.UIManager != null && GameManager.Instance.UIManager.IsPanelOpen(currentUIType))
@@ -106,5 +106,21 @@ public class Dialoguecontroller : Singleton<Dialoguecontroller>
             GameManager.Instance.UIManager.ClosePanel(currentUIType);
         }
         OnDialogueEnded?.Invoke();
+    }
+
+    /// <summary>
+    /// DialogueIsPlaying 的唯一修改入口：狀態改變時同步廣播世界互動鎖，
+    /// 保證「開始對話 → 上鎖」與「結束對話（含任何提早中止）→ 解鎖」一定成對。
+    /// </summary>
+    private void SetDialoguePlaying(bool playing)
+    {
+        if (DialogueIsPlaying == playing) return;
+        DialogueIsPlaying = playing;
+
+        GameManager.Instance?.MainGameEvent?.Send(new Gamemanager.WorldInteractionLockEvent
+        {
+            Source = this,
+            IsLocked = playing
+        });
     }
 }

@@ -52,6 +52,7 @@ namespace Gamemanager
         public IObservable<RunPressedEvent> OnRunPressedEvent => getSubject<RunPressedEvent>();
         public IObservable<JumpPressedEvent> OnJumpPressedEvent => getSubject<JumpPressedEvent>();
         public IObservable<AttackPressedEvent> OnAttackPressedEvent => getSubject<AttackPressedEvent>();
+        public IObservable<WorldInteractionLockEvent> OnWorldInteractionLockEvent => getSubject<WorldInteractionLockEvent>();
 
         // ======================
         // Input UI Event Streams

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Gamemanager;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,6 +19,8 @@ public class InteractionController3D : MonoBehaviour
     [SerializeField] private string currentTargetName = "None";
     [SerializeField] private Vector3 lastHitPoint;
     [SerializeField] private bool isDraggingMonitor;
+    [Tooltip("目前持有世界互動鎖的來源（唯讀，方便查是誰鎖住的）")]
+    [SerializeField] private string lockSourcesMonitor = "None";
 
     private Camera _mainCam;
     private IDragHandler3D _currentDraggable;
@@ -28,7 +31,13 @@ public class InteractionController3D : MonoBehaviour
     private bool _isDragging = false;
     private bool _isRotating = false;
     private Vector2 _mouseDownPos;
-    private bool _subscribedToGameOver = false;
+    private bool _subscribedToEvents = false;
+
+    // ★ 世界互動鎖：依來源記帳，只要還有任一來源持有鎖就不處理任何 3D 輸入
+    private readonly HashSet<object> _lockSources = new HashSet<object>();
+    private int _unlockedFrame = -1;
+
+    public bool IsInteractionLocked => _lockSources.Count > 0;
 
     // 儲存最後一次的射線與命中狀態供 Gizmos 繪製
     private Ray _debugRay;
@@ -37,17 +46,103 @@ public class InteractionController3D : MonoBehaviour
     private void Awake()
     {
         _mainCam = Camera.main;
-        TrySubscribeGameOver();
+        TrySubscribeEvents();
     }
 
     private void Start()
     {
-        TrySubscribeGameOver();
+        TrySubscribeEvents();
     }
 
     private void OnDisable()
     {
         // 若被關閉當下玩家正抓著物件拖曳，強制安全放手（不觸發點擊與砸擊）
+        CancelCurrentInteraction();
+        _debugHitSuccess = false;
+        currentTargetName = "None";
+    }
+
+    private void OnDestroy()
+    {
+        if (_subscribedToEvents && GameManager.Instance?.MainGameEvent != null)
+        {
+            GameManager.Instance.MainGameEvent.Unsubscribe<GameOverEvent>(OnGameOver);
+            GameManager.Instance.MainGameEvent.Unsubscribe<WorldInteractionLockEvent>(OnWorldInteractionLock);
+            _subscribedToEvents = false;
+        }
+    }
+
+    private void TrySubscribeEvents()
+    {
+        if (_subscribedToEvents || GameManager.Instance?.MainGameEvent == null)
+            return;
+
+        var evt = GameManager.Instance.MainGameEvent;
+        evt.SetSubscribe(evt.OnGameOverEvent, OnGameOver);
+        evt.SetSubscribe(evt.OnWorldInteractionLockEvent, OnWorldInteractionLock);
+        _subscribedToEvents = true;
+    }
+
+    private void OnGameOver(GameOverEvent evt)
+    {
+        enabled = false;
+    }
+
+    private void OnWorldInteractionLock(WorldInteractionLockEvent evt)
+    {
+        if (evt == null || evt.Source == null) return;
+
+        if (evt.IsLocked)
+        {
+            bool wasUnlocked = _lockSources.Count == 0;
+            _lockSources.Add(evt.Source);
+
+            // 剛進入鎖定：把玩家手上正在拖 / 轉的東西安全放掉（不觸發點擊與砸擊）
+            if (wasUnlocked) CancelCurrentInteraction();
+        }
+        else if (_lockSources.Remove(evt.Source) && _lockSources.Count == 0)
+        {
+            // 記下解鎖的幀：同一幀的滑鼠按下（例如點一下關閉對話）不可穿透到 3D 物件
+            _unlockedFrame = Time.frameCount;
+        }
+
+        RefreshLockMonitor();
+    }
+
+    /// <summary>
+    /// 防呆：若持有鎖的 Unity 物件已被銷毀卻沒解鎖，自動清掉，避免永久鎖死。
+    /// </summary>
+    private void PruneDestroyedLockSources()
+    {
+        int removed = _lockSources.RemoveWhere(s => s is Object unityObj && unityObj == null);
+        if (removed > 0)
+        {
+            if (_lockSources.Count == 0) _unlockedFrame = Time.frameCount;
+            RefreshLockMonitor();
+        }
+    }
+
+    private void RefreshLockMonitor()
+    {
+        if (_lockSources.Count == 0)
+        {
+            lockSourcesMonitor = "None";
+            return;
+        }
+
+        var names = new List<string>(_lockSources.Count);
+        foreach (var s in _lockSources)
+        {
+            names.Add(s is Object unityObj && unityObj != null ? unityObj.name : s.ToString());
+        }
+        lockSourcesMonitor = string.Join(", ", names);
+    }
+
+    /// <summary>
+    /// 安全中斷目前的拖曳 / 旋轉 / 點擊候選，不觸發 OnDropped 與 OnClick。
+    /// </summary>
+    private void CancelCurrentInteraction()
+    {
         if (_isDragging && _currentDraggable != null)
         {
             _currentDraggable.OnDragCancel();
@@ -56,35 +151,9 @@ public class InteractionController3D : MonoBehaviour
         _isDragging = false;
         _isRotating = false;
         isDraggingMonitor = false;
-        _debugHitSuccess = false;
-        currentTargetName = "None";
         _currentDraggable = null;
         _currentRotatable = null;
         _currentClickable = null;
-    }
-
-    private void OnDestroy()
-    {
-        if (_subscribedToGameOver && GameManager.Instance?.MainGameEvent != null)
-        {
-            GameManager.Instance.MainGameEvent.Unsubscribe<GameOverEvent>(OnGameOver);
-            _subscribedToGameOver = false;
-        }
-    }
-
-    private void TrySubscribeGameOver()
-    {
-        if (_subscribedToGameOver || GameManager.Instance?.MainGameEvent == null)
-            return;
-
-        GameManager.Instance.MainGameEvent.SetSubscribe(
-            GameManager.Instance.MainGameEvent.OnGameOverEvent, OnGameOver);
-        _subscribedToGameOver = true;
-    }
-
-    private void OnGameOver(GameOverEvent evt)
-    {
-        enabled = false;
     }
 
     private void Update()
@@ -106,6 +175,10 @@ public class InteractionController3D : MonoBehaviour
         }
 
         isDraggingMonitor = _isDragging;
+
+        // ★ 世界互動鎖：鎖定中、或剛解鎖的那一幀，都不處理任何拖曳 / 旋轉 / 點擊
+        if (_lockSources.Count > 0) PruneDestroyedLockSources();
+        if (_lockSources.Count > 0 || Time.frameCount == _unlockedFrame) return;
 
         HandleLeftClickAndDrag();
         HandleRightClickRotate();

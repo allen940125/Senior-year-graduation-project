@@ -137,6 +137,17 @@ namespace Gamemanager
         public bool AttackPressed = false;
     }
 
+    /// <summary>
+    /// 世界 3D 互動鎖（拖曳 / 旋轉 / 點擊）。
+    /// 任何系統都可以用「自己」當 Source 上鎖與解鎖；只要還有任一 Source 持有鎖，世界互動就保持鎖定。
+    /// 同一個 Source 重複上鎖只算一次，解鎖也只會解掉自己的那一把，不會影響其他人。
+    /// </summary>
+    public class WorldInteractionLockEvent : GameEventMessageBase
+    {
+        public object Source;
+        public bool IsLocked;
+    }
+
     // ======================
     // Input UI Event Streams
     // ======================
