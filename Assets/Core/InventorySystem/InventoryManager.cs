@@ -33,6 +33,8 @@ public class InventoryManager : Singleton<InventoryManager>
         if (_instance != this) return;
 
         InitializeManagers();
+        AddItem(2001, 1);
+        AddItem(2002, 1);
         SubscribeToEvents();
     }
 
@@ -149,18 +151,18 @@ public class InventoryManager : Singleton<InventoryManager>
     
     private void Update()
     {
-        #region 測試用
-        
-        if (Keyboard.current != null && Keyboard.current.oKey.wasPressedThisFrame)
-        {
-            Debug.Log("鍵盤上的 O 鍵被按下了 (Was Pressed This Frame)！");
-            AddItem(MoneyItemId, initializeMoney > 0 ? initializeMoney : 200);
-            AddItem(2001, 1);
-            AddItem(2002, 1);
-            PrintInventory();
-        }
-        
-        #endregion
+    #region 測試用
+    
+    if (Keyboard.current != null && Keyboard.current.oKey.wasPressedThisFrame)
+    {
+        Debug.Log("鍵盤上的 O 鍵被按下了 (Was Pressed This Frame)！");
+        AddItem(MoneyItemId, initializeMoney > 0 ? initializeMoney : 200);
+        AddItem(2001, 1);
+        AddItem(2002, 1);
+        PrintInventory();
+    }
+    
+    #endregion
     }
 
     /// <summary>
