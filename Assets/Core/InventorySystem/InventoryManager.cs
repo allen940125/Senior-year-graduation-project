@@ -33,8 +33,6 @@ public class InventoryManager : Singleton<InventoryManager>
         if (_instance != this) return;
 
         InitializeManagers();
-        AddItem(2001, 1);
-        AddItem(2002, 1);
         SubscribeToEvents();
     }
 
@@ -79,6 +77,8 @@ public class InventoryManager : Singleton<InventoryManager>
         {
             int startAmount = initializeMoney > 0 ? initializeMoney : 200;
             AddItem(MoneyItemId, startAmount);
+            AddItem(2001, 1);
+            AddItem(2002, 1);
             Debug.Log($"[InventoryManager] 已自動發放初始金幣: {startAmount}");
         }
     }

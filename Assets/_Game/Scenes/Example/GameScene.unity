@@ -623,7 +623,7 @@ PrefabInstance:
       objectReference: {fileID: -5097156498862428586, guid: fc370b46c0f180e46a089d33e862a34c, type: 3}
     - target: {fileID: 5307556485940078499, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 8
+      value: 12.2
       objectReference: {fileID: 0}
     - target: {fileID: 5307556485940078499, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2151,7 +2151,7 @@ PrefabInstance:
       objectReference: {fileID: 8345654865575118195, guid: 2aaab18f4261e6441809ca45cdd1b88d, type: 3}
     - target: {fileID: 5307556485940078499, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 4.2
       objectReference: {fileID: 0}
     - target: {fileID: 5307556485940078499, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2711,6 +2711,7 @@ MonoBehaviour:
   lineWidth: 0.05
   lineMaterial: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
   lineColor: {r: 1, g: 1, b: 1, a: 1}
+  maxDisplayBouncesOverride: -1
 --- !u!120 &715853257
 LineRenderer:
   serializedVersion: 3
@@ -5542,6 +5543,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: 2DRunMoveButton Variant
       objectReference: {fileID: 0}
+    - target: {fileID: 9196410745941619383, guid: ff442044ed5ca9944831616c08b378f0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6237,7 +6242,7 @@ PrefabInstance:
       objectReference: {fileID: 3229967263265751559, guid: b970859c84c10654a9c8bf4d52e0f7f7, type: 3}
     - target: {fileID: 5307556485940078499, guid: e392e76313bf2674e915171514361565, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -8
+      value: -3.8
       objectReference: {fileID: 0}
     - target: {fileID: 5307556485940078499, guid: e392e76313bf2674e915171514361565, type: 3}
       propertyPath: m_LocalPosition.y

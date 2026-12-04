@@ -58,7 +58,7 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: fb20fecd225359546952b8f809a8cb08, type: 3}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 67fcc02614539f640ad9a423d3b43a21, type: 3}
   baseSpeed: 1
   patternDamageMultiplier: 1
   burstCount: 2
@@ -136,7 +136,7 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: fb20fecd225359546952b8f809a8cb08, type: 3}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 67fcc02614539f640ad9a423d3b43a21, type: 3}
   baseSpeed: 1
   patternDamageMultiplier: 1
   burstCount: 2
@@ -298,7 +298,7 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: fb20fecd225359546952b8f809a8cb08, type: 3}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 67fcc02614539f640ad9a423d3b43a21, type: 3}
   baseSpeed: 1
   patternDamageMultiplier: 1
   burstCount: 2
