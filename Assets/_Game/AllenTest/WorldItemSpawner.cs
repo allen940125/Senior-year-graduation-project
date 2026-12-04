@@ -1,9 +1,17 @@
 using Gamemanager;
 using UnityEngine;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 public class WorldItemSpawner : MonoBehaviour
 {
+    [Header("★ 回合消耗設定")]
+    [Tooltip("只有從背包拖出清單內的物品類型時，才會算作戰鬥步數並觸發 Boss 回合（可按 + 複選多個類型）")]
+    [SerializeField] private List<ItemControllerType> turnConsumingTypes = new List<ItemControllerType>
+    {
+        ItemControllerType.Consumable
+    };
+
     private void Awake()
     {
         // 1. 訂閱：玩家手動拖曳丟棄
@@ -41,16 +49,32 @@ public class WorldItemSpawner : MonoBehaviour
     // ==========================================
     private void OnItemDroppedInWorld(ItemDroppedInWorldEvent cmd)
     {
+        if (cmd.ItemData?.BaseTemplete == null)
+        {
+            Debug.LogWarning("[WorldItemSpawner] 丟棄的物品資料或模板為空，忽略處理。");
+            return;
+        }
+
         // ★ 修改：滑鼠靜態丟棄沒有動能，傳入 Vector3.zero
         SpawnRealItemAsync(cmd.ItemData, cmd.DropPosition, false, Vector3.zero);
 
-        // ★ 新增：這是玩家在戰鬥中的實際動作，消耗一個回合，通知 Boss 攻擊
-        if (GameManager.Instance?.MainGameEvent != null)
+        // ★ 檢查該物品類型是否在「消耗回合」清單內（例如 Consumable 算步數，Junk 雜物不算步數）
+        ItemControllerType itemType = cmd.ItemData.BaseTemplete.ItemControllerType;
+        bool shouldConsumeTurn = turnConsumingTypes != null && turnConsumingTypes.Contains(itemType);
+
+        if (shouldConsumeTurn)
         {
-            GameManager.Instance.MainGameEvent.Send(new PlayerActionCompletedEvent 
-            { 
-                //TriggerSource = $"UI 拖曳丟棄 ({cmd.ItemData.BaseTemplete.Name})" 
-            });
+            if (GameManager.Instance?.MainGameEvent != null)
+            {
+                GameManager.Instance.MainGameEvent.Send(new PlayerActionCompletedEvent
+                {
+                    //TriggerSource = $"UI 拖曳丟棄 ({cmd.ItemData.BaseTemplete.Name})" 
+                });
+            }
+        }
+        else
+        {
+            Debug.Log($"<color=gray>[WorldItemSpawner] 拿出 {cmd.ItemData.BaseTemplete.Name} (類型: {itemType}) 不在回合消耗清單內，不消耗步數。</color>");
         }
     }
 

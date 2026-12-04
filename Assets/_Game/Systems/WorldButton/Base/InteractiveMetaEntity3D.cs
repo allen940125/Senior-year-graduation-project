@@ -106,6 +106,30 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
         ApplyToggles();
     }
 
+    /// <summary>
+    /// 階段轉換 (2D -> 3D) 時，將當前的階段鎖定與互動狀態交接給新生成的實體
+    /// </summary>
+    public virtual void CopyPhaseStateFrom(InteractiveMetaEntity3D source)
+    {
+        if (source == null) return;
+
+        if (source._isGameOver)
+        {
+            OnGameOver(default);
+            return;
+        }
+
+        if (_draggable != null && source._draggable != null)
+        {
+            _draggable.LockPhysicsWhenDisabled = source._draggable.LockPhysicsWhenDisabled;
+        }
+
+        if (!ignorePhaseLock)
+        {
+            SetInteractable(source.canBeDragged, source.canBeRotated);
+        }
+    }
+
     protected virtual void OnGameOver(GameOverEvent evt)
     {
         _isGameOver = true;

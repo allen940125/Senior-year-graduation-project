@@ -71,8 +71,24 @@ public class BaseButtonController3D : InteractiveMetaEntity3D, IPointerClickHand
     }
 
     // ==========================================
-    // 覆寫父類別的事件處理 (完美融合)
+    // 覆寫父類別的事件處理與狀態交接 (完美融合)
     // ==========================================
+
+    public override void CopyPhaseStateFrom(InteractiveMetaEntity3D source)
+    {
+        base.CopyPhaseStateFrom(source);
+
+        if (source is BaseButtonController3D sourceButton)
+        {
+            if (!ignorePhaseLock)
+            {
+                _isPhaseLocked = sourceButton._isPhaseLocked;
+            }
+
+            IsExternallyLocked = sourceButton.IsExternallyLocked;
+            _currentUses = sourceButton._currentUses;
+        }
+    }
 
     protected override void OnGameOver(GameOverEvent evt)
     {

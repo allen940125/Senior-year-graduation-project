@@ -36,8 +36,16 @@ public class PhaseTransitionController : MonoBehaviour
         // 1. 生成階段二物件，並完全複製當前的座標與旋轉
         GameObject phase2Instance = Instantiate(phase2Prefab, transform.position, transform.rotation);
 
-        // 2. 物理動能交接 (如果你的按鈕在移動中被打爆，切換後不能在空中瞬間停住)
-        if (rb != null && phase2Instance.TryGetComponent<Rigidbody>(out var phase2Rb))
+        // 2. 交接當前的戰鬥階段鎖定與互動權限 (2D -> 3D)
+        if (TryGetComponent<InteractiveMetaEntity3D>(out var currentMeta) &&
+            phase2Instance.TryGetComponent<InteractiveMetaEntity3D>(out var phase2Meta))
+        {
+            phase2Meta.CopyPhaseStateFrom(currentMeta);
+        }
+
+        // 3. 物理動能交接 (僅在雙方剛體皆為非 Kinematic 時轉移速度，保留轉場擊飛動能並避免鎖死狀態設速度警告)
+        if (rb != null && !rb.isKinematic &&
+            phase2Instance.TryGetComponent<Rigidbody>(out var phase2Rb) && !phase2Rb.isKinematic)
         {
             phase2Rb.linearVelocity = rb.linearVelocity;
             phase2Rb.angularVelocity = rb.angularVelocity;
@@ -46,7 +54,7 @@ public class PhaseTransitionController : MonoBehaviour
         // ★ 通知外部（如 TutorialManager）哪一顆新的 3D 物件剛被生出來了
         OnAnyPhase2Spawned?.Invoke(phase2Instance);
 
-        // 3. 銷毀第一階段 (自己)
+        // 4. 銷毀第一階段 (自己)
         Destroy(gameObject);
     }
 }
