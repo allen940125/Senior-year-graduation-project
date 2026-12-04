@@ -58,7 +58,85 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: fb20fecd225359546952b8f809a8cb08, type: 3}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 67fcc02614539f640ad9a423d3b43a21, type: 3}
+  baseSpeed: 1
+  patternDamageMultiplier: 1
+  burstCount: 2
+  burstInterval: 0.25
+  spreadMode: 1
+  bulletCount: 2
+  angleBetweenBullets: 5
+  randomSpreadAngle: 10
+  trackDuration: 1.2
+  turnSpeed: 45
+  angryTurnSpeedMultiplier: 1.25
+  lockDuration: 0.3
+  visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+  onlyShowCenterAimLine: 1
+  aimLineLength: 25
+  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
+  lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
+  bossAnimEveryBurst: 1
+--- !u!1 &1404857796210256195
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8599330497664849958}
+  - component: {fileID: 2890963786230949518}
+  m_Layer: 0
+  m_Name: GameObject (4)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8599330497664849958
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404857796210256195}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 4, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3882232641607372702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2890963786230949518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404857796210256195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fbf242f036a671469f3beb66e30cc84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
+  destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 30c724fea4da04043957725faa89abcd, type: 3}
+  sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
+  snapToWorldOrigin: 0
+  useWarning: 0
+  warningTime: 1
+  warningPrefab: {fileID: 0}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 67fcc02614539f640ad9a423d3b43a21, type: 3}
   baseSpeed: 1
   patternDamageMultiplier: 1
   burstCount: 2
@@ -136,7 +214,7 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: fb20fecd225359546952b8f809a8cb08, type: 3}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 67fcc02614539f640ad9a423d3b43a21, type: 3}
   baseSpeed: 1
   patternDamageMultiplier: 1
   burstCount: 2
@@ -214,7 +292,7 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: fb20fecd225359546952b8f809a8cb08, type: 3}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 67fcc02614539f640ad9a423d3b43a21, type: 3}
   baseSpeed: 1
   patternDamageMultiplier: 1
   burstCount: 2
@@ -268,6 +346,8 @@ Transform:
   - {fileID: 8062238203265924916}
   - {fileID: 8827216987325156619}
   - {fileID: 3025965565740693600}
+  - {fileID: 8599330497664849958}
+  - {fileID: 400485748732149123}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &64665784086816871
@@ -326,6 +406,98 @@ MonoBehaviour:
     animLeadTime: 0.5
     animHoldDuration: 0
     animAlignMode: 0
+  - pattern: {fileID: 2890963786230949518}
+    delayBefore: 5
+    triggerBossAnim: 0
+    animCueKey: 
+    animLeadTime: 0
+    animHoldDuration: 0
+    animAlignMode: 0
+  - pattern: {fileID: 1476978817293347924}
+    delayBefore: 6
+    triggerBossAnim: 0
+    animCueKey: 
+    animLeadTime: 0
+    animHoldDuration: 0
+    animAlignMode: 0
+--- !u!1 &6947468554714204116
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 400485748732149123}
+  - component: {fileID: 1476978817293347924}
+  m_Layer: 0
+  m_Name: GameObject (5)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &400485748732149123
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6947468554714204116}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 4, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3882232641607372702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1476978817293347924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6947468554714204116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fbf242f036a671469f3beb66e30cc84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveAimingFanPattern
+  destroyOnFinish: 1
+  playsfx: 1
+  sfx:
+    audioClip: {fileID: 8300000, guid: 30c724fea4da04043957725faa89abcd, type: 3}
+  sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
+  snapToWorldOrigin: 0
+  useWarning: 0
+  warningTime: 1
+  warningPrefab: {fileID: 0}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 67fcc02614539f640ad9a423d3b43a21, type: 3}
+  baseSpeed: 1
+  patternDamageMultiplier: 1
+  burstCount: 2
+  burstInterval: 0.25
+  spreadMode: 1
+  bulletCount: 2
+  angleBetweenBullets: 5
+  randomSpreadAngle: 10
+  trackDuration: 1.2
+  turnSpeed: 45
+  angryTurnSpeedMultiplier: 1.25
+  lockDuration: 0.3
+  visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+  onlyShowCenterAimLine: 1
+  aimLineLength: 25
+  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
+  lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
+  sfxEveryBurst: 1
+  bossAnimEveryBurst: 1
 --- !u!1 &7980416910954155970
 GameObject:
   m_ObjectHideFlags: 0
@@ -384,7 +556,7 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: fb20fecd225359546952b8f809a8cb08, type: 3}
+  bulletPrefab: {fileID: 8034763294956535289, guid: 67fcc02614539f640ad9a423d3b43a21, type: 3}
   baseSpeed: 1
   patternDamageMultiplier: 1
   burstCount: 2
