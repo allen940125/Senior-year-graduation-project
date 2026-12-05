@@ -14,7 +14,7 @@
 # speaker: ？？？
 「我賭你沒辦法用我想不到的方法通關。」
 # bg: black
-# speaker: 大中天
+# speaker: 「」
 訊息只有這一行，並附上了一個遊戲執行檔。
 寄件人是坐在隔壁的同事，他經常送我糖吃，說幹這行要隨時補充葡萄糖。
 偶爾也會請我吃飯，有時候下班會一起出去玩。
@@ -56,23 +56,23 @@
 # synopsis: 躲避攻擊後輪到玩家行動，準備點擊攻擊按鈕。
 # speaker: Myosotis
 # portrait: center protagonist
-當你成功躲避攻擊後，邊框會變色，藍色是你的回合，粉色是敵人的回合。敵人回合你不能進行操作。
-他就是你的敵人，請按下攻擊。
+當你成功躲避攻擊後，邊框會變色，藍色是你的回合，粉色是敵人的回合。
+接著試著攻擊吧，請按下攻擊。
 -> END
 
 === step5_after_first_attack ===
 # synopsis: 完成基本操作教學後，玩家打開管理員提示修改遊戲準備速通。
 # speaker: Myosotis
 # portrait: center protagonist
-每次你行動，回合轉換提示會變色，接著會輪到敵人行動。
+每次你行動後，會輪到敵人行動。
 以上就是全部的操作了，接下來，請您使用作者沒想到的方式通關吧。
-# speaker: 大中天
+# speaker: 「」
 # portrait: dim
 # relic: task_manager
 回合制遊戲嗎……既然如此。
 改好了，我真是天才，而且最重要的是——
 外觀根本沒變。
-接下來就是要速通這款遊戲了。
+那麼，輪到我的回合了！
 -> END
 
 // ==========================================
@@ -83,14 +83,14 @@
 # speaker: AEGIS
 # portrait: center aegis
 警告！偵測到未知更動，啟動debug模式。
-# speaker: 大中天
+# speaker: 「」
 # portrait: dim
 果然那白癡會防阿。
 -> END
 
 === step7_ui_transformed ===
 # synopsis: UI 第一次轉變成 3D 物件，玩家準備使用拖曳與旋轉功能。
-# speaker: 大中天
+# speaker: 「」
 哈哈，總算能用我天才的改動了。
 不過也不確定好不好用，總之是先寫了拖曳和旋轉的功能。不好用再改好了。
 -> END
@@ -105,7 +105,7 @@
 # portrait: center aegis
 錯誤，系統無法順利執行。
 啟動封鎖程序。
-# speaker: 大中天
+# speaker: 「」
 # portrait: dim
 封鎖？第一次聽到這種debug法。
 # speaker: AEGIS
@@ -115,7 +115,7 @@
 
 === step8b_after_aegis_death ===
 # synopsis: AEGIS 死亡後，玩家發現自身狀態數據的修改權限被鎖住。
-# speaker: 大中天
+# speaker: 「」
 ……
 靠，他鎖我權限？我改不了自身狀態數據了。
 ……而且要解開權限比改他遊戲本身code還難是三小？
@@ -128,37 +128,37 @@
 // ==========================================
 === step9_explore_shop_intro ===
 # synopsis: 進入探索場景發現商店。
-# speaker: 大中天
+# speaker: 「」
 有商店欸。
 -> END
 
 === step10_explore_shop_open ===
 # synopsis: 打開商店後決定把恢復 UI 的程式碼寫在商店裡。
-# speaker: 大中天
+# speaker: 「」	
 對了，把恢復UI的code寫在這邊就好了。
 -> END
 
 === step11_explore_shop_price ===
 # synopsis: 商店選項增加恢復 UI 後設定價格。
-# speaker: 大中天
+# speaker: 「」
 價格就先隨便填一個數好了。大不了之後再改掉。
 -> END
 
 === step12a_explore_after_shop ===
 # synopsis: 關掉商店後尋找前往下一關的方法。
-# speaker: 大中天
+# speaker: 「」
 要怎麼去下一關呢？
 -> END
 
 === step12b_explore_spot_charger ===
 # synopsis: 注意到探索場景裡的充電樁。
-# speaker: 大中天
+# speaker: 「」
 看起來應該是那個了，畢竟這地方也只有兩個東西。
 -> END
 
 === step13_explore1_charger ===
 # synopsis: 坐上充電樁準備前往下一關，想起寫遊戲的同事。
-# speaker: 大中天
+# speaker: 「」
 我都不知道她還會寫遊戲。
 下次見面再找他聊遊戲吧。
 -> END
@@ -172,7 +172,7 @@
 # portrait: center dextra
 既然你來到這裡，想必你已經突破AEGIS了吧！
 我可是比AEGIS強很多，你要小心點喔！
-# speaker: 大中天
+# speaker: 「」
 # portrait: dim
 竟然有這種角色嗎？沒想到她會把這種形象做進遊戲裡呢。
 -> END
@@ -189,7 +189,7 @@
 
 === step15b_after_dextra_death ===
 # synopsis: Dextra 死亡後，玩家思考自己是否還算用她想不到的方式通關。
-# speaker: 大中天
+# speaker: 「」
 ……讓她失望？她覺得我一定能用她想不到的方式通關？
 ……我現在還算是在用她想不到的方式通關嗎？
 -> END
@@ -199,7 +199,7 @@
 // ==========================================
 === step16_explore2_charger ===
 # synopsis: 坐上充電樁時回想起 Dextra 丟出的糖果正是同事平時送的糖。
-# speaker: 大中天
+# speaker: 「」
 我現在才想起來。
 剛剛那個BOSS丟出來的糖，好像是平常她會送我的糖。
 甜甜的，吃完後味道會留在嘴裡好長一段時間。

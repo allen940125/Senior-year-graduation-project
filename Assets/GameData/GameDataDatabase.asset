@@ -104,7 +104,7 @@ MonoBehaviour:
     <Name>k__BackingField: ManaPotion
     <PrefabPath>k__BackingField: Items/ManaPotion
     <ItemIconPath>k__BackingField: Icons/ManaPotionIcon
-    <ItemDescription>k__BackingField: "\u85CD\u85E5\u6C34\u7528\u65BC\u56DE\u5FA9\u9B54\u529B"
+    <ItemDescription>k__BackingField: "\u6BD2\u85E5\u6C34"
     <ItemControllerType>k__BackingField: 20
     <ItemRarityType>k__BackingField: 10
     <ItemUseTimes>k__BackingField: 1

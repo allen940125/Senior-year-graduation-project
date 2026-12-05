@@ -453,6 +453,17 @@ public partial class @MyGameInput: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
+                    ""id"": ""f2a93099-97c7-4c9d-9e1a-00df01b9b47e"",
+                    ""path"": ""<Keyboard>/space"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Dash"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""f7ee820f-50a1-4160-89b6-882cd8cb5a67"",
                     ""path"": ""<Keyboard>/shift"",
                     ""interactions"": """",
