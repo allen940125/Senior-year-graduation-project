@@ -453,11 +453,11 @@ public class TutorialManager : MonoBehaviour
 
                 if (_spawned3DObjects.Count > 0)
                 {
-                    ShowHighlight3DMulti(_spawned3DObjects, "拖曳與旋轉物件來抵擋彈幕（按空白鍵或點擊繼續）");
+                    ShowHighlight3DMulti(_spawned3DObjects, "拖曳與旋轉物件來抵擋彈幕");
                 }
                 else if (attackButton3D != null)
                 {
-                    ShowHighlight3D(attackButton3D.gameObject, "拖曳與旋轉物件來抵擋彈幕（按空白鍵或點擊繼續）");
+                    ShowHighlight3D(attackButton3D.gameObject, "拖曳與旋轉物件來抵擋彈幕");
                 }
 
                 yield return null;
