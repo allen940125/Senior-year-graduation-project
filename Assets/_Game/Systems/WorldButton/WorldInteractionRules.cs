@@ -7,7 +7,7 @@ using UnityEngine;
 /// </summary>
 public static class WorldInteractionRules
 {
-    private static bool _allowDragRotateDuringBossAttack;
+    private static bool _allowDragRotateDuringBossAttack = true;
 
     /// <summary>規則變更時通知（讓已經處於 BOSS 攻擊階段的物件立即套用新規則）。</summary>
     public static event Action OnRulesChanged;
@@ -28,11 +28,11 @@ public static class WorldInteractionRules
         }
     }
 
-    // 關閉 Domain Reload 時，靜態欄位不會自動重置，進入 Play Mode 前手動歸零
+    // 關閉 Domain Reload 時，靜態欄位不會自動重置，進入 Play Mode 前手動重設預設值
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
-        _allowDragRotateDuringBossAttack = false;
+        _allowDragRotateDuringBossAttack = true;
         OnRulesChanged = null;
     }
 }

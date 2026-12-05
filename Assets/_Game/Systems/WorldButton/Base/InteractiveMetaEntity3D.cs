@@ -100,8 +100,8 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
         if (_rotatable == null) _rotatable = GetComponent<RotatableBehavior3D>();
         if (_glow == null) _glow = GetComponent<GlowBehavior3D>();
 
-        //if (_draggable != null) _draggable.enabled = canBeDragged;
-        //if (_rotatable != null) _rotatable.enabled = canBeRotated;
+        if (_draggable != null) _draggable.enabled = canBeDragged;
+        if (_rotatable != null) _rotatable.enabled = canBeRotated;
         if (_glow != null) _glow.enabled = (canBeDragged || canBeRotated);
     }
 

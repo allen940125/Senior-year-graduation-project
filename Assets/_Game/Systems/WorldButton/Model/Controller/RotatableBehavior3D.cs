@@ -97,6 +97,9 @@ public class RotatableBehavior3D : MonoBehaviour, IRotateHandler3D
             // 重新組合成四元數並套用
             transform.rotation = Quaternion.Euler(finalX, finalY, finalZ);
         }
+
+        // 專案關閉了 Physics.autoSyncTransforms，旋轉後立即同步碰撞體給 PhysX，讓子彈 BoxCast 馬上用新角度判定
+        Physics.SyncTransforms();
     }
 
     /// <summary>

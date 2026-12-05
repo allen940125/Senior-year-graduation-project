@@ -10,8 +10,8 @@ public class InteractionController3D : MonoBehaviour
     [SerializeField] private float rotationSpeed = 0.5f;
 
     [Header("戰鬥互動規則")]
-    [Tooltip("勾選後，BOSS 攻擊階段玩家仍可拖曳 / 旋轉世界物件（點擊執行指令仍會被階段鎖擋住）。\n對話期間不論是否勾選都一律鎖定。")]
-    [SerializeField] private bool allowDragRotateDuringBossAttack = false;
+    [Tooltip("勾選後，BOSS 攻擊階段玩家仍可拖曳 / 旋轉世界物件（點擊執行指令仍會被階段鎖擋住）。\n取消勾選則恢復 BOSS 攻擊時鎖死拖曳與旋轉。\n對話期間不論是否勾選都一律鎖定。")]
+    [SerializeField] private bool allowDragRotateDuringBossAttack = true;
 
     [Header("視覺化偵錯工具 (Gizmos)")]
     [SerializeField] private bool showDebugRay = true;

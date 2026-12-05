@@ -199,11 +199,16 @@ public class DraggableBehavior3D : MonoBehaviour, IDragHandler3D
         {
             // ★ 物理模式：絕對不能改 transform.position，而是更新目標座標給 FixedUpdate 處理
             _targetDragPosition = targetWorldPosition + _offset;
+            if ((_originalConstraints & RigidbodyConstraints.FreezePositionZ) != 0)
+            {
+                _targetDragPosition.z = _rb.position.z;
+            }
         }
         else
         {
-            // 傳統模式：瞬間移動
+            // 傳統模式：瞬間移動（專案關閉了 autoSyncTransforms，需手動同步給 PhysX 讓子彈掃描立即生效）
             transform.position = targetWorldPosition + _offset;
+            Physics.SyncTransforms();
         }
     }
 
@@ -213,6 +218,10 @@ public class DraggableBehavior3D : MonoBehaviour, IDragHandler3D
         {
             // 1. 計算目標方向與距離
             Vector3 direction = _targetDragPosition - _rb.position;
+            if ((_originalConstraints & RigidbodyConstraints.FreezePositionZ) != 0)
+            {
+                direction.z = 0f;
+            }
             float distance = direction.magnitude;
 
             // 2. 死區放大到 0.05f (過濾掉人手顫抖與浮點數誤差)
@@ -230,8 +239,13 @@ public class DraggableBehavior3D : MonoBehaviour, IDragHandler3D
                 // 3. 進入死區，絕對煞車
                 _rb.linearVelocity = Vector3.zero;
                 
-                // (可選) 強制精準貼齊目標點，徹底消滅微動
-                _rb.MovePosition(_targetDragPosition); 
+                // 強制精準貼齊目標點（MovePosition 會無視 FreezePositionZ，需先鎖回原 Z 值避免偏移出子彈平面）
+                Vector3 snapPos = _targetDragPosition;
+                if ((_originalConstraints & RigidbodyConstraints.FreezePositionZ) != 0)
+                {
+                    snapPos.z = _rb.position.z;
+                }
+                _rb.MovePosition(snapPos); 
             }
         }
     }

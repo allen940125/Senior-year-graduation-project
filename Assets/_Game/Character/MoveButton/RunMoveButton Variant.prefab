@@ -144,6 +144,10 @@ PrefabInstance:
       value: -0.19186878
       objectReference: {fileID: 0}
     - target: {fileID: 1137605864647446437, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: ignorePhaseLock
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1137605864647446437, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: commandToExecute
       value: 
       objectReference: {fileID: 11400000, guid: c4c9c805b7bb17f4780aa195c663bd8e, type: 2}

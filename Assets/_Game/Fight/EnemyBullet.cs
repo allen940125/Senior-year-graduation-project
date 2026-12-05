@@ -44,6 +44,7 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
 
     private int _bounceCount = 0;
     private float[] _bounceJitterOffsets;
+    private Collider _lastBouncedCollider;
     
     private TrajectoryVisualizer _visualizer;
     
@@ -70,8 +71,10 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
     // ==================================================
     public override void Initialize(BossStateMachine boss, float damageMultiplier = 1f, bool ignoreInvincibility = false)
     {
-        // 1. 記憶體分配
+        // 1. 記憶體分配與狀態重置
         _lastDamageTimes = new Dictionary<GameObject, float>();
+        _bounceCount = 0;
+        _lastBouncedCollider = null;
 
         // 2. 結合 BulletDataSO 的專屬倍率
         float actualMultiplier = (bulletData != null) ? bulletData.damageMultiplier * damageMultiplier : damageMultiplier;
@@ -166,6 +169,7 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
             
             RaycastHit nearestWallHit = default;
             bool hasWallHit = false;
+            bool stillTouchingLastBounce = false;
 
             if (bounceHitCount > 0)
             {
@@ -173,11 +177,28 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
                 for (int i = 0; i < bounceHitCount; i++)
                 {
                     RaycastHit hit = _hitBuffer[i];
-                    if (hit.collider == null || hit.distance < 0.0001f) continue;
+                    if (hit.collider == null) continue;
+
+                    // ★ 關鍵修復：
+                    // 當玩家拖曳 / 旋轉 UI 按鈕主動迎向或掃過子彈時，PhysX 會先移動按鈕，
+                    // 導致子彈這一幀 BoxCast 在起點就已經與按鈕重疊，Unity 會回傳 hit.distance == 0。
+                    // 舊寫法一律跳過 distance < 0.0001f，會害子彈每幀都忽略重疊中的按鈕而直接穿過去！
+                    // 現在只略過「剛剛才反彈過、尚未脫離表皮的同一個碰撞體」，其餘初始重疊一律視為真實命中。
+                    if (hit.distance < 0.0001f && hit.collider == _lastBouncedCollider)
+                    {
+                        stillTouchingLastBounce = true;
+                        continue;
+                    }
+
                     nearestWallHit = hit;
                     hasWallHit = true;
                     break;
                 }
+            }
+
+            if (!stillTouchingLastBounce)
+            {
+                _lastBouncedCollider = null;
             }
 
             // ★ 決定本次真正能走的距離 (優先停在牆壁前)
@@ -231,6 +252,8 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
                     GameManager.Instance.MainGameEvent.Send(new CameraShakeEvent { Intensity = bulletData.shakeIntensity, Duration = bulletData.shakeDuration });
                 }
 
+                ResolveWallHitGeometry(nearestWallHit, currentPos, out Vector3 hitPoint, out Vector3 flatNormal);
+
                 // ★ 檢查反彈次數上限：
                 // maxBounces < 0 (-1)：無限反彈
                 // maxBounces == 0：不能反彈，撞牆直接播特效並銷毀
@@ -238,14 +261,13 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
                 int allowedBounces = bulletData != null ? bulletData.maxBounces : 0;
                 if (allowedBounces >= 0 && _bounceCount >= allowedBounces)
                 {
-                    Vector3 flatNormal = new Vector3(nearestWallHit.normal.x, nearestWallHit.normal.y, 0f).normalized;
                     Vector3 pureReflection = Vector3.Reflect(currentDirection, flatNormal).normalized;
-                    SpawnHitEffect(nearestWallHit.point, flatNormal, pureReflection);
+                    SpawnHitEffect(hitPoint, flatNormal, pureReflection);
                     Destroy(gameObject);
                     return;
                 }
 
-                ProcessBounceTarget(nearestWallHit);
+                ProcessBounceTarget(nearestWallHit.collider, hitPoint, flatNormal);
                 transform.position += currentDirection * COLLISION_SKIN;
                 remainingDistance = Mathf.Max(0f, remainingDistance - COLLISION_SKIN);
             }
@@ -261,17 +283,64 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
         }
     }
 
-    private void ProcessBounceTarget(RaycastHit hit)
+    /// <summary>
+    /// Unity 的 BoxCast / CapsuleCast 若在起點就已重疊（distance == 0），
+    /// hit.point 會回傳 (0,0,0)、hit.normal 會回傳 -direction。這裡補算出正確的表面交點與外推法線。
+    /// </summary>
+    private void ResolveWallHitGeometry(RaycastHit hit, Vector3 bulletPos, out Vector3 hitPoint, out Vector3 flatNormal)
     {
-        Vector3 flatNormal = new Vector3(hit.normal.x, hit.normal.y, 0f).normalized;
+        if (hit.distance >= 0.0001f)
+        {
+            hitPoint = hit.point;
+            flatNormal = new Vector3(hit.normal.x, hit.normal.y, 0f).normalized;
+            if (flatNormal.sqrMagnitude < 0.0001f) flatNormal = -currentDirection;
+            return;
+        }
+
+        hitPoint = bulletPos;
+        flatNormal = -currentDirection;
+
+        if (hit.collider == null) return;
+
+        // 對 Box / Sphere / Capsule / Convex MeshCollider 求最近點，取得精準表面位置與朝外法線
+        if (hit.collider is BoxCollider || hit.collider is SphereCollider || hit.collider is CapsuleCollider ||
+            (hit.collider is MeshCollider mc && mc.convex))
+        {
+            Vector3 closest = hit.collider.ClosestPoint(bulletPos);
+            Vector3 pushOut = new Vector3(bulletPos.x - closest.x, bulletPos.y - closest.y, 0f);
+            if (pushOut.sqrMagnitude > 0.0001f)
+            {
+                hitPoint = closest;
+                flatNormal = pushOut.normalized;
+                return;
+            }
+        }
+
+        // 若子彈中心已深入碰撞體內部（closest == bulletPos），改用碰撞體幾何中心往外推
+        Vector3 centerPush = new Vector3(
+            bulletPos.x - hit.collider.bounds.center.x,
+            bulletPos.y - hit.collider.bounds.center.y,
+            0f);
+        if (centerPush.sqrMagnitude > 0.0001f)
+        {
+            flatNormal = centerPush.normalized;
+        }
+    }
+
+    private void ProcessBounceTarget(Collider hitCollider, Vector3 hitPoint, Vector3 flatNormal)
+    {
+        _lastBouncedCollider = hitCollider;
         float jitter = (_bounceCount < _bounceJitterOffsets.Length) ? _bounceJitterOffsets[_bounceCount] : 0f;
 
-        Vector3 pureReflection = Vector3.Reflect(currentDirection, flatNormal).normalized;
-        Vector3 newDir = Quaternion.Euler(0f, 0f, jitter) * pureReflection;
+        // 若是按鈕從背後追撞子彈（子彈原本就已經朝法線外側飛），直接順著外推法線彈開，避免反而往按鈕內部反射
+        Vector3 pureReflection = Vector3.Dot(currentDirection, flatNormal) < 0f
+            ? Vector3.Reflect(currentDirection, flatNormal).normalized
+            : flatNormal;
+        Vector3 newDir = (Quaternion.Euler(0f, 0f, jitter) * pureReflection).normalized;
 
         if (Vector3.Dot(newDir, flatNormal) <= 0.087f) newDir = pureReflection;
 
-        SpawnHitEffect(hit.point, flatNormal, newDir);
+        SpawnHitEffect(hitPoint, flatNormal, newDir);
         currentDirection = newDir.normalized;
         _bounceCount++;
         UpdateVelocityAndRotation();

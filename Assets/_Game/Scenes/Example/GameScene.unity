@@ -661,6 +661,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6181155029606017621, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
+      propertyPath: ignorePhaseLock
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9196410745941619383, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
       propertyPath: m_Name
       value: 2DBagMoveButton Variant
@@ -916,7 +920,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.297117, y: -0.74437994, z: 0}
-  m_LocalScale: {x: 1.9153552, y: 1.9156706, z: 1}
+  m_LocalScale: {x: 1.9156705, y: 1.9156706, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1493065282}
@@ -1858,37 +1862,16 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 2951963389242120157, guid: 5edfd2937baf56145af55541fff13e7d, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1913403208673973236, guid: 5edfd2937baf56145af55541fff13e7d, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 455744738}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5edfd2937baf56145af55541fff13e7d, type: 3}
 --- !u!4 &455744736 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3208192742516770528, guid: 5edfd2937baf56145af55541fff13e7d, type: 3}
   m_PrefabInstance: {fileID: 455744735}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &455744737 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1913403208673973236, guid: 5edfd2937baf56145af55541fff13e7d, type: 3}
-  m_PrefabInstance: {fileID: 455744735}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &455744738
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 455744737}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de31ad036704da34ebe2f079a5b56268, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DamageDealer
 --- !u!1001 &458833755
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1945,37 +1928,16 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 4598040702934003230, guid: ff0c6f25f89b9b748be00cd9769336ac, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 474254236526940092, guid: ff0c6f25f89b9b748be00cd9769336ac, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 458833758}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ff0c6f25f89b9b748be00cd9769336ac, type: 3}
 --- !u!4 &458833756 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3502938418701245096, guid: ff0c6f25f89b9b748be00cd9769336ac, type: 3}
   m_PrefabInstance: {fileID: 458833755}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &458833757 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 474254236526940092, guid: ff0c6f25f89b9b748be00cd9769336ac, type: 3}
-  m_PrefabInstance: {fileID: 458833755}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &458833758
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 458833757}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de31ad036704da34ebe2f079a5b56268, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DamageDealer
 --- !u!1 &462709514
 GameObject:
   m_ObjectHideFlags: 0
@@ -2188,6 +2150,10 @@ PrefabInstance:
     - target: {fileID: 5307556485940078499, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6181155029606017621, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
+      propertyPath: ignorePhaseLock
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9196410745941619383, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
       propertyPath: m_Name
@@ -3865,7 +3831,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.297117, y: -0.74437994, z: 100}
-  m_LocalScale: {x: 1.9153552, y: 1.9156706, z: 1}
+  m_LocalScale: {x: 1.9156705, y: 1.9156706, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1493065282}
@@ -6280,6 +6246,10 @@ PrefabInstance:
     - target: {fileID: 5307556485940078499, guid: e392e76313bf2674e915171514361565, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6181155029606017621, guid: e392e76313bf2674e915171514361565, type: 3}
+      propertyPath: ignorePhaseLock
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9196410745941619383, guid: e392e76313bf2674e915171514361565, type: 3}
       propertyPath: m_Name

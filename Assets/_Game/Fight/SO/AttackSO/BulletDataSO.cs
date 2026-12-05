@@ -84,7 +84,7 @@ public class BulletDataSO : AttackDataSO
                 System.Array.Sort(tempBuffer, 0, hitCount, Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance)));
                 for (int j = 0; j < hitCount; j++)
                 {
-                    if (tempBuffer[j].collider != null && tempBuffer[j].distance > 0.0001f)
+                    if (tempBuffer[j].collider != null && (i == 0 || tempBuffer[j].distance > 0.0001f))
                     {
                         nearestHit = tempBuffer[j];
                         foundWall = true;
@@ -106,7 +106,10 @@ public class BulletDataSO : AttackDataSO
             points.Add(hitPoint);
             remainingDistance -= nearestHit.distance;
 
-            Vector3 flatNormal = new Vector3(nearestHit.normal.x, nearestHit.normal.y, 0f).normalized;
+            Vector3 flatNormal = nearestHit.distance >= 0.0001f
+                ? new Vector3(nearestHit.normal.x, nearestHit.normal.y, 0f).normalized
+                : -currentDir;
+            if (flatNormal.sqrMagnitude < 0.0001f) flatNormal = -currentDir;
             currentDir = Vector3.Reflect(currentDir, flatNormal).normalized;
             currentPos = hitPoint + flatNormal * 0.01f;
         }
