@@ -916,7 +916,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.297117, y: -0.74437994, z: 0}
-  m_LocalScale: {x: 1.9156705, y: 1.9156706, z: 1}
+  m_LocalScale: {x: 1.9166226, y: 1.9156706, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1493065282}
@@ -3865,7 +3865,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.297117, y: -0.74437994, z: 100}
-  m_LocalScale: {x: 1.9156705, y: 1.9156706, z: 1}
+  m_LocalScale: {x: 1.9166226, y: 1.9156706, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1493065282}
@@ -4987,6 +4987,7 @@ MonoBehaviour:
   dummyBlueprint: {fileID: 11400000, guid: 8d80d7c1ff436b941b9f21bbd423223e, type: 2}
   antivirusBlueprint: {fileID: 11400000, guid: ad5df6f30ba7de9429bc91204a92fcee, type: 2}
   skipDummyTutorialToFirstBoss: 0
+  restorePlayerFullHealthOnEnter: 1
   enableDextraStoryFlow: 1
   dextraBlueprint: {fileID: 0}
   onDextraBuffPlayer:

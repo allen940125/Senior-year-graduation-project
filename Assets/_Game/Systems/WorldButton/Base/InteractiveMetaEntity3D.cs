@@ -101,8 +101,8 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
     // 提供通用介面供外部或子類別動態修改狀態
     public void SetInteractable(bool draggable, bool rotatable)
     {
-        canBeDragged = draggable;
-        canBeRotated = rotatable;
+        //canBeDragged = draggable;
+        //canBeRotated = rotatable;
         ApplyToggles();
     }
 

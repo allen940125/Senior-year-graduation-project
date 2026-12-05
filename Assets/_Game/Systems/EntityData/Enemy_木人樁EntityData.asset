@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bcb33e006f8ddb4c8c99aa52db831a7, type: 3}
   m_Name: "Enemy_\u6728\u4EBA\u6A01EntityData"
   m_EditorClassIdentifier: Assembly-CSharp::EntityBlueprintSO
+  _blueprintId: 
   battlePrefab: {fileID: 1992103494201206248, guid: 5ab97544bbe0bbc44b16d0a8f48e2e44, type: 3}
   maxHealth: 15
   attackPower: 20
@@ -19,7 +20,7 @@ MonoBehaviour:
   critRate: 0
   critMultiplier: 1.5
   baseMoveSpeed: 5
-  damageInvincibilityDuration: 0.5
+  damageInvincibilityDuration: 3
   traits:
   - rid: 5289023426527469
   - rid: 5289023426527471
