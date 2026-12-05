@@ -41,6 +41,7 @@ public class RammingWeaponBehavior3D : MonoBehaviour
 
         if (GameManager.Instance?.MainGameEvent != null)
         {
+            GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnBossEnterTransitionPhaseEvent, OnBossTransition);
             GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnBossEnterAttackingPhaseEvent, OnBossAttacking);
             GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnBossEnterIdlePhaseEvent, OnBossIdle);
             GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnGameOverEvent, OnGameOver);
@@ -51,6 +52,7 @@ public class RammingWeaponBehavior3D : MonoBehaviour
     {
         if (GameManager.Instance?.MainGameEvent != null)
         {
+            GameManager.Instance.MainGameEvent.Unsubscribe<BossEnterTransitionPhaseEvent>(OnBossTransition);
             GameManager.Instance.MainGameEvent.Unsubscribe<BossEnterAttackingPhaseEvent>(OnBossAttacking);
             GameManager.Instance.MainGameEvent.Unsubscribe<BossEnterIdlePhaseEvent>(OnBossIdle);
             GameManager.Instance.MainGameEvent.Unsubscribe<GameOverEvent>(OnGameOver);
@@ -124,6 +126,8 @@ public class RammingWeaponBehavior3D : MonoBehaviour
         _isGameOver = true;
         SetArmedState(false);
     }
+
+    private void OnBossTransition(BossEnterTransitionPhaseEvent evt) => SetArmedState(false);
 
     private void OnBossAttacking(BossEnterAttackingPhaseEvent evt) => SetArmedState(false);
 

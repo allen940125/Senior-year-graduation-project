@@ -5,7 +5,7 @@ using Gamemanager;
 using UnityEngine;
 
 // ★ 職責精簡：本類別絕對不處理扣血，只負責「狀態切換」、「彈幕發射」與「階段計時」
-public abstract class BossStateMachine : MonoBehaviour
+public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
 {
     public enum BossPhase { Idle, Transition, Attacking, WaitingForBullets, Dead }
 
@@ -119,10 +119,74 @@ public abstract class BossStateMachine : MonoBehaviour
     private EntityRuntime _bossData;
     private EntityHealthComponent _healthComp;
 
+    // ★ 紀錄目前狀態機是否持有「非 Idle 階段無敵」的一層計數，避免被受擊暫時無敵 (AddTemporaryState) 到期時誤拔
+    private bool _isHoldingPhaseInvincibility = false;
+
     public EntityRuntime BossRuntimeData => _bossData;
 
     // ★ 開放給子類別 (如 BossCleaner) 讀取的通道
     protected EntityRuntime BossData => _bossData;
+
+    public void OnRuntimeDataChanged(EntityRuntime newData)
+    {
+        if (_bossData == newData) return;
+
+        // 若舊資料身上還掛著我們持有的階段無敵計數，先歸還
+        if (_isHoldingPhaseInvincibility && _bossData != null)
+        {
+            _bossData.RemoveStateWithCount(EntityStateFlags.Invincible);
+            _isHoldingPhaseInvincibility = false;
+        }
+
+        _bossData = newData;
+
+        if (_bossData != null && GameManager.Instance?.MainGameMediator != null)
+        {
+            GameManager.Instance.MainGameMediator.RegisterCurrentBoss(_bossData);
+        }
+
+        // 若注入資料當下已經不在 Idle（例如同幀緊接著呼叫 StartBattle），立即補掛階段無敵
+        bool shouldHoldInvincible = _currentPhase == BossPhase.Transition
+                                 || _currentPhase == BossPhase.Attacking
+                                 || _currentPhase == BossPhase.WaitingForBullets;
+        SetPhaseInvincibility(shouldHoldInvincible);
+    }
+
+    private void EnsureBossData()
+    {
+        if (_bossData != null) return;
+        if (TryGetComponent(out EntityCore core) && core.RuntimeData != null)
+        {
+            OnRuntimeDataChanged(core.RuntimeData);
+        }
+    }
+
+    /// <summary>
+    /// 統一透過 AddStateWithCount / RemoveStateWithCount 管理「非 Idle 回合無敵」，
+    /// 與 EntityHealthComponent 的受擊暫時無敵（AddTemporaryState）共用計數器，互不覆蓋。
+    /// </summary>
+    private void SetPhaseInvincibility(bool shouldBeInvincible)
+    {
+        EnsureBossData();
+        if (_bossData == null) return;
+
+        if (shouldBeInvincible)
+        {
+            if (!_isHoldingPhaseInvincibility)
+            {
+                _bossData.AddStateWithCount(EntityStateFlags.Invincible);
+                _isHoldingPhaseInvincibility = true;
+            }
+        }
+        else
+        {
+            if (_isHoldingPhaseInvincibility)
+            {
+                _bossData.RemoveStateWithCount(EntityStateFlags.Invincible);
+                _isHoldingPhaseInvincibility = false;
+            }
+        }
+    }
 
     protected virtual void Awake()
     {
@@ -134,8 +198,7 @@ public abstract class BossStateMachine : MonoBehaviour
 
     protected virtual void Start()
     {
-        var core = GetComponent<EntityCore>();
-        if (core != null) _bossData = core.RuntimeData;
+        EnsureBossData();
 
         _healthComp = GetComponent<EntityHealthComponent>();
         if (_healthComp != null)
@@ -144,7 +207,7 @@ public abstract class BossStateMachine : MonoBehaviour
             _healthComp.OnDamageTaken += HandleBossDamaged;
         }
 
-        if (_bossData != null)
+        if (_bossData != null && GameManager.Instance?.MainGameMediator != null)
         {
             GameManager.Instance.MainGameMediator.RegisterCurrentBoss(_bossData);
         }
@@ -159,6 +222,8 @@ public abstract class BossStateMachine : MonoBehaviour
 
     protected virtual void OnDestroy()
     {
+        SetPhaseInvincibility(false);
+
         if (_healthComp != null)
         {
             _healthComp.OnDamageTaken -= HandleBossDamaged;
@@ -175,9 +240,10 @@ public abstract class BossStateMachine : MonoBehaviour
     {
         if (_currentPhase == BossPhase.Dead) return;
 
+        EnsureBossData();
         _isBattleActive = true;
         _isProvoked = true;
-        if (_bossData != null)
+        if (_bossData != null && GameManager.Instance?.MainGameMediator != null)
         {
             GameManager.Instance.MainGameMediator.RegisterCurrentBoss(_bossData);
         }
@@ -192,6 +258,7 @@ public abstract class BossStateMachine : MonoBehaviour
     // 管道 A：受傷觸發
     private void HandleBossDamaged(float finalDamage)
     {
+        EnsureBossData();
         if (_bossData != null && _bossData.CurrentHealth <= 0)
         {
             Die();
@@ -214,6 +281,7 @@ public abstract class BossStateMachine : MonoBehaviour
         if (_currentPhase != BossPhase.Idle)
             return;
 
+        EnsureBossData();
         if (_bossData != null && _bossData.CurrentHealth <= 0)
             return;
 
@@ -418,7 +486,7 @@ public abstract class BossStateMachine : MonoBehaviour
         {
             case BossPhase.Idle:
                 _isProvoked = false;
-                _bossData?.RemoveState(EntityStateFlags.Invincible);
+                SetPhaseInvincibility(false);
                 ClearAllActiveProjectiles();
                 GameManager.Instance.MainGameEvent.Send(new BossEnterIdlePhaseEvent());
                 if (animator && !SuppressBuiltInAnimatorCalls) animator.Play("Idle");
@@ -428,16 +496,16 @@ public abstract class BossStateMachine : MonoBehaviour
                 break;
 
             case BossPhase.Transition:
+                SetPhaseInvincibility(true);
                 GameManager.Instance.MainGameEvent.Send(new BossEnterTransitionPhaseEvent());
-                _bossData?.AddState(EntityStateFlags.Invincible);
                 phaseTimer = transitionDuration;
                 _phaseTimerDisplay = transitionDuration;
                 // if (animator) animator.Play("Roar");
                 break;
 
             case BossPhase.Attacking:
+                SetPhaseInvincibility(true);
                 GameManager.Instance.MainGameEvent.Send(new BossEnterAttackingPhaseEvent());
-                _bossData?.AddState(EntityStateFlags.Invincible);
                 if (animator && !SuppressBuiltInAnimatorCalls) animator.Play("Attack");
                 if (_bossData != null && _bossData.TryGetTrait(out TimerTrait attackTimer))
                 {
@@ -454,12 +522,14 @@ public abstract class BossStateMachine : MonoBehaviour
                 break;
 
             case BossPhase.WaitingForBullets:
+                SetPhaseInvincibility(true);
                 if (animator && !SuppressBuiltInAnimatorCalls) animator.Play("Attack");
                 break;
 
             case BossPhase.Dead:
                 _isBattleActive = false;
                 _isProvoked = false;
+                SetPhaseInvincibility(false);
                 ClearAllActiveProjectiles();
                 ClearAllMapMechanisms();
                 if (_bossData != null && _bossData.TryGetTrait(out TimerTrait deadTimer)) deadTimer.StartTimer(0f);
