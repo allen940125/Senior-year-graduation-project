@@ -394,8 +394,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60f1e5a86fc9db845aba2dc3a2142e1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KinematicTracker3D
-  trackLinearX: 1
-  trackLinearY: 1
+  trackLinearX: 0
+  trackLinearY: 0
   trackLinearZ: 0
   trackAngularX: 1
   trackAngularY: 1

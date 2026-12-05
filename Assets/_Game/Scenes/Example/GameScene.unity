@@ -4987,6 +4987,7 @@ MonoBehaviour:
   dummyBlueprint: {fileID: 11400000, guid: 8d80d7c1ff436b941b9f21bbd423223e, type: 2}
   antivirusBlueprint: {fileID: 11400000, guid: ad5df6f30ba7de9429bc91204a92fcee, type: 2}
   skipDummyTutorialToFirstBoss: 0
+  restorePlayerFullHealthOnEnter: 1
   enableDextraStoryFlow: 1
   dextraBlueprint: {fileID: 0}
   onDextraBuffPlayer:

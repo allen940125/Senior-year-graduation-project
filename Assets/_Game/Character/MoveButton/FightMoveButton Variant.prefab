@@ -317,7 +317,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RammingWeaponBehavior3D
   damageLayer:
     serializedVersion: 2
-    m_Bits: 8384
+    m_Bits: 8320
   interactionLayer:
     serializedVersion: 2
     m_Bits: 0
@@ -387,9 +387,8 @@ MonoBehaviour:
   visualMode: 1
   smoothSpeed: 10
   _fillPivot: {fileID: 0}
-  _fillSprite: {fileID: 0}
-  fullColor: {r: 0, g: 1, b: 0, a: 1}
-  emptyColor: {r: 1, g: 0, b: 0, a: 1}
+  scale2DAxis: 0
+  pivotAnchor: 1
   targetRenderer: {fileID: 4526708797023337240}
   invertFill: 1
 --- !u!114 &63669400946471152

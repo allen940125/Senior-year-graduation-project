@@ -9,6 +9,10 @@ public class InteractionController3D : MonoBehaviour
     [SerializeField] private LayerMask interactableLayer;
     [SerializeField] private float rotationSpeed = 0.5f;
 
+    [Header("戰鬥互動規則")]
+    [Tooltip("勾選後，BOSS 攻擊階段玩家仍可拖曳 / 旋轉世界物件（點擊執行指令仍會被階段鎖擋住）。\n對話期間不論是否勾選都一律鎖定。")]
+    [SerializeField] private bool allowDragRotateDuringBossAttack = false;
+
     [Header("視覺化偵錯工具 (Gizmos)")]
     [SerializeField] private bool showDebugRay = true;
     [SerializeField] private bool showDragPlane = true;
@@ -46,8 +50,20 @@ public class InteractionController3D : MonoBehaviour
     private void Awake()
     {
         _mainCam = Camera.main;
+        WorldInteractionRules.AllowDragRotateDuringBossAttack = allowDragRotateDuringBossAttack;
         TrySubscribeEvents();
     }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        // Play 中在 Inspector 切換開關時，立即套用到所有世界物件
+        if (Application.isPlaying)
+        {
+            WorldInteractionRules.AllowDragRotateDuringBossAttack = allowDragRotateDuringBossAttack;
+        }
+    }
+#endif
 
     private void Start()
     {

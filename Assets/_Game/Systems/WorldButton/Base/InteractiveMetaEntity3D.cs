@@ -25,6 +25,9 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
     protected GlowBehavior3D _glow;
     protected bool _isGameOver = false;
 
+    // ★ 目前是否處於 BOSS 攻擊階段的「拖曳 / 旋轉」鎖定中（實際能不能動還要看 WorldInteractionRules）
+    protected bool _isInBossAttackLock = false;
+
     // --- 編輯器生命週期 ---
     protected virtual void Reset() => SetupComponentsAutomagically();
     protected virtual void OnValidate() => ApplyToggles();
@@ -33,6 +36,8 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
     {
         SetupComponentsAutomagically();
         ApplyToggles();
+
+        WorldInteractionRules.OnRulesChanged += HandleWorldInteractionRulesChanged;
 
         if (GameManager.Instance?.MainGameEvent != null)
         {
@@ -46,6 +51,8 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
 
     protected virtual void OnDestroy()
     {
+        WorldInteractionRules.OnRulesChanged -= HandleWorldInteractionRulesChanged;
+
         if (GameManager.Instance?.MainGameEvent != null)
         {
             GameManager.Instance.MainGameEvent.Unsubscribe<BossEnterTransitionPhaseEvent>(OnBossTransition);
@@ -126,13 +133,23 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
 
         if (!ignorePhaseLock)
         {
+            _isInBossAttackLock = source._isInBossAttackLock;
             SetInteractable(source.canBeDragged, source.canBeRotated);
         }
+    }
+
+    private void HandleWorldInteractionRulesChanged()
+    {
+        if (_isGameOver || ignorePhaseLock || !_isInBossAttackLock) return;
+
+        bool allow = WorldInteractionRules.AllowDragRotateDuringBossAttack;
+        SetInteractable(allow, allow);
     }
 
     protected virtual void OnGameOver(GameOverEvent evt)
     {
         _isGameOver = true;
+        _isInBossAttackLock = false;
 
         if (_draggable != null)
         {
@@ -160,6 +177,7 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
 
         if (!ignorePhaseLock)
         {
+            _isInBossAttackLock = false;
             Debug.Log($"<color=orange>[權限沒收] {gameObject.name} 進入轉場，提前鎖死玩家操作，但允許被擊飛！</color>");
             
             // ★ 1. 關閉「禁用時鎖死物理」的保護機制
@@ -179,16 +197,17 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
 
         if (!ignorePhaseLock)
         {
-            Debug.Log($"<color=orange>[掩體鎖定] {gameObject.name} 進入防禦態，徹底鎖死！</color>");
-            
+            _isInBossAttackLock = true;
+            bool allow = WorldInteractionRules.AllowDragRotateDuringBossAttack;
+
             // ★ 1. 開啟保護機制
             if (_draggable != null)
             {
                 _draggable.LockPhysicsWhenDisabled = true; 
             }
             
-            // ★ 2. 雙重確認沒收權限，此時剛體會立刻變成 isKinematic = true
-            SetInteractable(false, false);
+            // ★ 2. 依戰鬥互動規則決定 BOSS 攻擊時是否允許拖曳 / 旋轉（點擊執行指令仍由子類別 _isPhaseLocked 鎖住）
+            SetInteractable(allow, allow);
         }
     }
 
@@ -198,6 +217,7 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
 
         if (!ignorePhaseLock)
         {
+            _isInBossAttackLock = false;
             Debug.Log($"<color=cyan>[武器解鎖] {gameObject.name} 進入休眠態，開啟權限！</color>");
             
             // 恢復玩家權限，拖曳腳本會自動接管物理狀態
