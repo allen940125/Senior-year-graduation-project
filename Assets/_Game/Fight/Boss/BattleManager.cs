@@ -32,6 +32,8 @@ public class BattleManager : MonoBehaviour
 
     private BossStateMachine currentBoss;
     public BossStateMachine CurrentBoss => currentBoss;
+    public BattleTurnCoordinator TurnCoordinator { get; private set; }
+    public BattlefieldRegistry Registry { get; private set; }
 
     private void Awake()
     {
@@ -41,6 +43,8 @@ public class BattleManager : MonoBehaviour
             return;
         }
         Instance = this;
+        TurnCoordinator = BattleTurnCoordinator.EnsureInstance(gameObject);
+        Registry = BattlefieldRegistry.EnsureInstance(gameObject);
     }
 
     private void Start()
@@ -153,6 +157,10 @@ public class BattleManager : MonoBehaviour
         if (currentBoss != null)
         {
             currentBoss.OnPhaseEntered += HandleBossPhaseEntered;
+            if (TurnCoordinator != null)
+            {
+                TurnCoordinator.BindBoss(currentBoss);
+            }
         }
 
         if (bossObj.TryGetComponent(out EntityCore bossCore))
@@ -195,11 +203,13 @@ public class BattleManager : MonoBehaviour
 
             case BattleState.Win:
                 Debug.Log("玩家獲勝！");
+                TurnCoordinator?.NotifyBattleEnded(true);
                 GameManager.Instance.SceneTransitionManager.LoadScene(SceneType.MainMenuScene);
                 break;
 
             case BattleState.Lose:
                 Debug.Log("戰鬥失敗！");
+                TurnCoordinator?.NotifyBattleEnded(false);
                 break;
         }
     }

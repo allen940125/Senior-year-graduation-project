@@ -862,7 +862,10 @@ public class TutorialManager : MonoBehaviour
         {
             if (btn == null) continue;
             bool isTarget = (btn == allowedButton);
-            btn.IsExternallyLocked = !isTarget;
+            btn.SetInteractionLock(
+                this,
+                !isTarget ? MetaInteractionLockFlags.Click : MetaInteractionLockFlags.None,
+                "TutorialLock");
             btn.SetInteractable(isTarget && allowDragAndRotate, isTarget && allowDragAndRotate);
         }
     }
@@ -873,7 +876,7 @@ public class TutorialManager : MonoBehaviour
         foreach (var btn in allButtons)
         {
             if (btn == null) continue;
-            btn.IsExternallyLocked = false;
+            btn.RemoveInteractionLock(this);
             btn.SetInteractable(true, true);
         }
     }

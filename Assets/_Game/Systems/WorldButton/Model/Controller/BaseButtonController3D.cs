@@ -15,17 +15,48 @@ public class BaseButtonController3D : InteractiveMetaEntity3D, IPointerClickHand
     public UnityEvent OnReset;     // 新增：階段重置時觸發
     public UnityEvent OnCommandExecuted; // ★ 新增：廣播按鈕成功執行
     
+    [Header("★ 回合封印視覺事件")]
+    public UnityEvent<bool> OnTurnPinStateChanged;
+
+    private static readonly object LegacyExternalLockSource = new object();
+    private readonly object _debugPinToken = new object();
+    private bool _wasTurnPinned = false;
+
     // ==========================================
-    // ★ 新增：開放給外部 (如中介層 Adapter) 控制的純粹開關
-    // 按鈕本身不知道為什麼被鎖，也不知道為什麼效能被打折，它只看這兩個值辦事。
+    // ★ 相容介面：改由多來源互動鎖統一管理，避免外部呼叫彼此覆蓋
     // ==========================================
-    public bool IsExternallyLocked { get; set; } = false;
+    public bool IsExternallyLocked
+    {
+        get => HasInteractionLock(MetaInteractionLockFlags.Click);
+        set => SetInteractionLock(
+            LegacyExternalLockSource,
+            value ? MetaInteractionLockFlags.Click : MetaInteractionLockFlags.None,
+            "LegacyExternalLock");
+    }
     public float EfficiencyMultiplier { get; set; } = 1.0f;
     
     private bool _isPhaseLocked = false;
     private int _currentUses = 0; 
 
-    // ★ 注意：Awake 和 OnDestroy 都刪掉了！交給父類別統一處理事件的生命週期！
+    protected virtual void OnEnable()
+    {
+        BattlefieldRegistry.RegisterButton(this);
+    }
+
+    protected virtual void OnDisable()
+    {
+        BattlefieldRegistry.UnregisterButton(this);
+    }
+
+    protected override void OnLocksUpdated()
+    {
+        bool isTurnPinned = HasTurnInteractionLock();
+        if (isTurnPinned != _wasTurnPinned)
+        {
+            _wasTurnPinned = isTurnPinned;
+            OnTurnPinStateChanged?.Invoke(isTurnPinned);
+        }
+    }
 
     public void OnClick()
     {
@@ -41,10 +72,10 @@ public class BaseButtonController3D : InteractiveMetaEntity3D, IPointerClickHand
             return;
         }
 
-        // ★ 2. 新增：檢查是否被外部 (如損壞中介層) 強制鎖定
-        if (IsExternallyLocked)
+        // ★ 2. 檢查是否被外部互動鎖（損壞、教學、回合封印等）鎖定點擊
+        if (HasInteractionLock(MetaInteractionLockFlags.Click))
         {
-            Debug.LogWarning($"[按鈕鎖定] {gameObject.name} 目前處於外部鎖定狀態 (可能已損壞)！");
+            Debug.LogWarning($"[按鈕鎖定] {gameObject.name} 目前處於點擊鎖定狀態 ({GetLockSummary()})！");
             return;
         }
         
@@ -85,9 +116,26 @@ public class BaseButtonController3D : InteractiveMetaEntity3D, IPointerClickHand
                 _isPhaseLocked = sourceButton._isPhaseLocked;
             }
 
-            IsExternallyLocked = sourceButton.IsExternallyLocked;
+            EfficiencyMultiplier = sourceButton.EfficiencyMultiplier;
             _currentUses = sourceButton._currentUses;
         }
+    }
+
+    [ContextMenu("偵錯：測試釘住此按鈕 1 回合 (Test 1-Turn Pin)")]
+    public void DebugTestPinOneTurn()
+    {
+        SetTurnInteractionLock(
+            _debugPinToken,
+            MetaInteractionLockFlags.All,
+            1,
+            "DebugTestPin",
+            () => Debug.Log($"<color=cyan>[測試釘住到期]</color> {name} 已自動解鎖！"));
+    }
+
+    [ContextMenu("偵錯：解除測試釘住 (Clear Test Pin)")]
+    public void DebugClearTestPin()
+    {
+        RemoveInteractionLock(_debugPinToken);
     }
 
     protected override void OnGameOver(GameOverEvent evt)

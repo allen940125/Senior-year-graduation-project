@@ -73,6 +73,16 @@ namespace Gamemanager
         public IObservable<ItemButtonClickEvent> OnItemButtonClickEvent => getSubject<ItemButtonClickEvent>();
         
         public IObservable<PlayerActionCompletedEvent> OnPlayerActionCompletedEvent => getSubject<PlayerActionCompletedEvent>();
+
+        public IObservable<RoundStartedEvent> OnRoundStartedEvent => getSubject<RoundStartedEvent>();
+
+        public IObservable<BossTurnStartedEvent> OnBossTurnStartedEvent => getSubject<BossTurnStartedEvent>();
+
+        public IObservable<PlayerTurnStartedEvent> OnPlayerTurnStartedEvent => getSubject<PlayerTurnStartedEvent>();
+
+        public IObservable<PlayerTurnEndedEvent> OnPlayerTurnEndedEvent => getSubject<PlayerTurnEndedEvent>();
+
+        public IObservable<BattleEndedEvent> OnBattleEndedEvent => getSubject<BattleEndedEvent>();
         
         public IObservable<BossEnterIdlePhaseEvent> OnBossEnterIdlePhaseEvent => getSubject<BossEnterIdlePhaseEvent>();
 

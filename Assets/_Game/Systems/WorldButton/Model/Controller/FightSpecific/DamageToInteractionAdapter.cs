@@ -62,10 +62,13 @@ public class DamageToInteractionAdapter : MonoBehaviour, IEntityRuntimeDependent
             //_metaEntity.SetInteractable(!isBroken, !isBroken);
         }
 
-        // 修改按鈕效能與開關
+        // 修改按鈕效能與開關（使用自身當鎖來源，避免覆蓋其他封印鎖）
         if (_button != null)
         {
-            _button.IsExternallyLocked = isBroken && lockClickWhenBroken;
+            _button.SetInteractionLock(
+                this,
+                (isBroken && lockClickWhenBroken) ? MetaInteractionLockFlags.Click : MetaInteractionLockFlags.None,
+                "BrokenHealth");
             _button.EfficiencyMultiplier = isBroken ? brokenEfficiency : 1.0f;
         }
     }

@@ -12,6 +12,7 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
     // ★ 定義狀態切換的事件廣播
     public event Action<BossPhase> OnPhaseEntered;
     public event Action<BossPhase> OnPhaseExited;
+    public event Action<BossPhase, BossPhase> OnPhaseChanging;
 
     // ★ 波次 / Pattern 出招時的攻擊動畫通知事件（只負責轉發訊號，不耦合具體動畫系統）
     public event Action<BossAttackAnimCue> OnAttackAnimCue;
@@ -76,6 +77,7 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
     private bool _pendingCounterAttackWhilePaused = false;
 
     public bool IsPaused => _isPaused;
+    public bool IsBattleActive => _isBattleActive;
 
     /// <summary>
     /// 暫停或恢復 BOSS 的狀態機計時與出手（供教學或戰鬥中對話使用）。
@@ -212,12 +214,8 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
             GameManager.Instance.MainGameMediator.RegisterCurrentBoss(_bossData);
         }
 
-        // ★ 訂閱玩家動作完成事件
-        if (GameManager.Instance?.MainGameEvent != null)
-        {
-            GameManager.Instance.MainGameEvent.SetSubscribe(
-                GameManager.Instance.MainGameEvent.OnPlayerActionCompletedEvent, OnPlayerActionCompleted);
-        }
+        // 由集中式回合總管統一監聽玩家回合結束並管理本 Boss 回合切換
+        BattleTurnCoordinator.EnsureInstance().BindBossIfUnbound(this);
     }
 
     protected virtual void OnDestroy()
@@ -227,11 +225,6 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
         if (_healthComp != null)
         {
             _healthComp.OnDamageTaken -= HandleBossDamaged;
-        }
-
-        if (GameManager.Instance?.MainGameEvent != null)
-        {
-            GameManager.Instance.MainGameEvent.Unsubscribe<PlayerActionCompletedEvent>(OnPlayerActionCompleted);
         }
     }
 
@@ -252,7 +245,7 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
     }
 
     // ==========================================
-    // ★ 提供給外部呼叫的兩個溝通介面
+    // ★ 提供給外部呼叫的溝通介面
     // ==========================================
 
     // 管道 A：受傷觸發
@@ -265,14 +258,15 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
         }
         else
         {
-            ProvokeToCounterAttack();
+            if (BattleTurnCoordinator.Instance != null)
+            {
+                BattleTurnCoordinator.Instance.NotifyBossDamaged(this);
+            }
+            else
+            {
+                ProvokeToCounterAttack();
+            }
         }
-    }
-
-    // 管道 B：事件觸發（處理玩家喝水、使用道具等沒有造成傷害的動作）
-    private void OnPlayerActionCompleted(PlayerActionCompletedEvent evt)
-    {
-        ProvokeToCounterAttack();
     }
 
     // ★ 統一的入口與防呆鎖定
@@ -475,8 +469,11 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
         if (_currentPhase == newPhase && newPhase != BossPhase.Attacking)
             return;
 
+        BossPhase previousPhase = _currentPhase;
+
         // 1. 退出舊狀態前廣播
-        OnPhaseExited?.Invoke(_currentPhase);
+        OnPhaseExited?.Invoke(previousPhase);
+        OnPhaseChanging?.Invoke(previousPhase, newPhase);
 
         _currentPhase = newPhase;
         Debug.Log($"<color=yellow>{bossName} 進入階段: {newPhase}</color>");

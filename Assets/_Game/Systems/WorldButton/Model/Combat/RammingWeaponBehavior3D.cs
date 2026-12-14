@@ -31,13 +31,19 @@ public class RammingWeaponBehavior3D : MonoBehaviour
     private KinematicTracker3D _tracker; // ★ 速度資料來源
     private bool _isOnCooldown = false;
     private bool _isGameOver = false;
+    private bool _wantsArmedInIdle = false;
     private GlowBehavior3D _glow;
+    private InteractiveMetaEntity3D _metaEntity;
 
     private void Awake()
     {
         _tracker = GetComponent<KinematicTracker3D>(); // 抓取追蹤器
         if (damageDealer == null) damageDealer = GetComponent<DamageDealer>();
         _glow = GetComponent<GlowBehavior3D>();
+        if (TryGetComponent(out _metaEntity))
+        {
+            _metaEntity.OnInteractionLocksChanged += HandleMetaLocksChanged;
+        }
 
         if (GameManager.Instance?.MainGameEvent != null)
         {
@@ -50,6 +56,11 @@ public class RammingWeaponBehavior3D : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (_metaEntity != null)
+        {
+            _metaEntity.OnInteractionLocksChanged -= HandleMetaLocksChanged;
+        }
+
         if (GameManager.Instance?.MainGameEvent != null)
         {
             GameManager.Instance.MainGameEvent.Unsubscribe<BossEnterTransitionPhaseEvent>(OnBossTransition);
@@ -124,22 +135,44 @@ public class RammingWeaponBehavior3D : MonoBehaviour
     private void OnGameOver(GameOverEvent evt)
     {
         _isGameOver = true;
+        _wantsArmedInIdle = false;
         SetArmedState(false);
     }
 
-    private void OnBossTransition(BossEnterTransitionPhaseEvent evt) => SetArmedState(false);
+    private void OnBossTransition(BossEnterTransitionPhaseEvent evt)
+    {
+        _wantsArmedInIdle = false;
+        SetArmedState(false);
+    }
 
-    private void OnBossAttacking(BossEnterAttackingPhaseEvent evt) => SetArmedState(false);
+    private void OnBossAttacking(BossEnterAttackingPhaseEvent evt)
+    {
+        _wantsArmedInIdle = false;
+        SetArmedState(false);
+    }
 
     private void OnBossIdle(BossEnterIdlePhaseEvent evt)
     {
         if (_isGameOver) return;
-        SetArmedState(true);
+        _wantsArmedInIdle = true;
+        RefreshArmedState();
+    }
+
+    private void HandleMetaLocksChanged()
+    {
+        RefreshArmedState();
+    }
+
+    private void RefreshArmedState()
+    {
+        bool isDragLocked = _metaEntity != null && _metaEntity.HasInteractionLock(MetaInteractionLockFlags.Drag);
+        SetArmedState(_wantsArmedInIdle && !isDragLocked);
     }
 
     public void SetArmedState(bool armed)
     {
-        isArmed = armed && !_isGameOver;
+        bool isDragLocked = _metaEntity != null && _metaEntity.HasInteractionLock(MetaInteractionLockFlags.Drag);
+        isArmed = armed && !_isGameOver && !isDragLocked;
         if (_glow != null) _glow.enabled = isArmed;
     }
 }

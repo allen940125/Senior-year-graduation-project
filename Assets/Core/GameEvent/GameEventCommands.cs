@@ -192,6 +192,33 @@ namespace Gamemanager
     {
 
     }
+
+    public class RoundStartedEvent : GameEventMessageBase
+    {
+        public int RoundNumber;
+    }
+
+    public class BossTurnStartedEvent : GameEventMessageBase
+    {
+        public int RoundNumber;
+    }
+
+    public class PlayerTurnStartedEvent : GameEventMessageBase
+    {
+        public int RoundNumber;
+    }
+
+    public class PlayerTurnEndedEvent : GameEventMessageBase
+    {
+        public int RoundNumber;
+        public string Reason;
+    }
+
+    public class BattleEndedEvent : GameEventMessageBase
+    {
+        public bool IsVictory;
+        public int TotalRounds;
+    }
     
     public class BossEnterIdlePhaseEvent : GameEventMessageBase
     {
