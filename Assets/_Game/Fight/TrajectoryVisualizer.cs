@@ -3,19 +3,23 @@ using UnityEngine;
 [RequireComponent(typeof(LineRenderer))]
 public class TrajectoryVisualizer : MonoBehaviour
 {
-    // ★ 刪除這行！它不再依賴具體的 SO 了！
-    // public BulletDataSO bulletData; 
-
     [Header("★ 視覺設定")]
     public float lineWidth = 0.05f;
     public Material lineMaterial;
     public Color lineColor = Color.red;
+
+    [Header("★ 貼圖防拉伸與流動")]
+    [Tooltip("每幾公尺重複一次貼圖（數值越小，紋理越密集）")]
+    public float worldUnitsPerTile = 1.0f;
+    [Tooltip("貼圖流動速度（0 = 不動）")]
+    public float scrollSpeed = 0f;
 
     [Header("★ 顯示反彈上限覆寫 (可選)")]
     [Tooltip("-1 = 不額外限制（完全依照 BulletDataSO 的 trajectoryMaxBounces 設定）；0 = 只畫第一段不顯示反彈；>0 = 此畫線器最多只顯示幾次反彈")]
     public int maxDisplayBouncesOverride = -1;
 
     private LineRenderer _lineRenderer;
+    private float _scrollOffset;
 
     private void Awake()
     {
@@ -30,23 +34,42 @@ public class TrajectoryVisualizer : MonoBehaviour
         _lineRenderer.alignment = LineAlignment.View;
         _lineRenderer.startWidth = lineWidth;
         _lineRenderer.endWidth = lineWidth;
-        if (lineMaterial != null) _lineRenderer.sharedMaterial = lineMaterial;
+
+        // 若多條線共用同一份 Material 資產，改用 .material 避免互相影響；
+        // 若想省 Draw Call 並用 MaterialPropertyBlock，則改在 Shader 裡吃自訂屬性。
+        if (lineMaterial != null) _lineRenderer.material = lineMaterial;
+
+        _lineRenderer.textureMode = LineTextureMode.Tile;
         _lineRenderer.startColor = lineColor;
         _lineRenderer.endColor = lineColor;
         _lineRenderer.sortingOrder = 10;
     }
 
-    // ★ 笨蛋畫筆：只負責畫點
+    private void Update()
+    {
+        if (_lineRenderer == null || !_lineRenderer.enabled || Mathf.Approximately(scrollSpeed, 0f))
+            return;
+
+        _scrollOffset += scrollSpeed * Time.deltaTime;
+        // 讓 offset 維持在合理範圍內，避免長時間運行浮點數過大
+        _scrollOffset = Mathf.Repeat(_scrollOffset, 100f);
+
+        // 依賴材質支援 _BaseMap（URP）或 _MainTex（Built-in），若自訂 Shader 屬性不同可再調整
+        var mat = _lineRenderer.material;
+        if (mat.HasProperty("_BaseMap"))
+            mat.SetTextureOffset("_BaseMap", new Vector2(_scrollOffset, 0f));
+        else if (mat.HasProperty("_MainTex"))
+            mat.SetTextureOffset("_MainTex", new Vector2(_scrollOffset, 0f));
+    }
+
     public void DrawTrajectory(Vector3[] points)
     {
-        // ★ 收到空陣列，或是根本沒點，就關閉畫線器！
-        if (_lineRenderer == null || points == null || points.Length == 0) 
+        if (_lineRenderer == null || points == null || points.Length == 0)
         {
             if (_lineRenderer != null) _lineRenderer.enabled = false;
             return;
         }
 
-        // 若此 TrajectoryVisualizer 有額外指定顯示反彈上限 (N 次反彈 = N+1 段線 = N+2 個點)
         int pointCount = points.Length;
         if (maxDisplayBouncesOverride >= 0)
         {
@@ -59,31 +82,38 @@ public class TrajectoryVisualizer : MonoBehaviour
             return;
         }
 
-        // 有點，就正常畫
         _lineRenderer.enabled = true;
         _lineRenderer.positionCount = pointCount;
-        if (pointCount == points.Length)
+
+        float totalLength = 0f;
+        for (int i = 0; i < pointCount; i++)
         {
-            _lineRenderer.SetPositions(points);
-        }
-        else
-        {
-            for (int i = 0; i < pointCount; i++)
+            _lineRenderer.SetPosition(i, points[i]);
+            if (i > 0)
             {
-                _lineRenderer.SetPosition(i, points[i]);
+                totalLength += Vector3.Distance(points[i - 1], points[i]);
             }
         }
+
+        UpdateTextureScale(totalLength);
     }
 
-    // 可以加一個清除的方法
+    private void UpdateTextureScale(float totalLength)
+    {
+        float safeUnit = Mathf.Max(0.001f, worldUnitsPerTile);
+        float tileCount = Mathf.Max(0.01f, totalLength / safeUnit);
+        _lineRenderer.textureScale = new Vector2(tileCount, 1f);
+    }
+
     public void ClearTrajectory()
     {
         if (_lineRenderer != null) _lineRenderer.enabled = false;
     }
-    
+
     public void SetColor(Color color)
     {
         if (_lineRenderer == null) return;
+        lineColor = color;
         _lineRenderer.startColor = color;
         _lineRenderer.endColor = color;
     }

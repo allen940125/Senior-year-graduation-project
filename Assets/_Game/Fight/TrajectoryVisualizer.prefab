@@ -59,7 +59,7 @@ LineRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: d646ce0349ec59646b6b17f390ccc41b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -155,14 +155,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1613fff66daea3542ae72a0a6af7ad55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrajectoryVisualizer
-  bulletData: {fileID: 11400000, guid: ff5b1d361c4d88b4c9bd3b704e79d3c0, type: 2}
-  lineWidth: 0.05
-  lineMaterial: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
-  lineColor: {r: 1, g: 0, b: 0, a: 1}
-  autoUpdate: 0
-  standaloneAxis: 0
-  standaloneAngleOffset: {x: 0, y: 0, z: 0}
-  ignoreLayers:
-    serializedVersion: 2
-    m_Bits: 768
-  startOffset: 0.01
+  lineWidth: 0.4
+  lineMaterial: {fileID: 2100000, guid: d646ce0349ec59646b6b17f390ccc41b, type: 2}
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  worldUnitsPerTile: 1
+  scrollSpeed: 0
+  maxDisplayBouncesOverride: -1

@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2855248625071407955}
   - component: {fileID: 4716597781443970024}
+  - component: {fileID: 7518467115348166800}
   m_Layer: 9
   m_Name: 2D
   m_TagString: Untagged
@@ -81,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2136599736653708429, guid: 50b76eea9d208b748a3f190d9eef6665, type: 3}
+  m_Sprite: {fileID: 3229967263265751559, guid: b970859c84c10654a9c8bf4d52e0f7f7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -91,6 +92,28 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!95 &7518467115348166800
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8895194303198956771}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: ad900eb60419e984e9572128e32b9b76, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &6489204659327034864
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -104,20 +127,24 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1137605864647446437, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: ignorePhaseLock
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1137605864647446437, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: commandToExecute
       value: 
       objectReference: {fileID: 11400000, guid: d24619a5c262fd14497a38d3a3a59671, type: 2}
     - target: {fileID: 1415946407637418579, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -8.56
+      value: -3.8
       objectReference: {fileID: 0}
     - target: {fileID: 1415946407637418579, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -4.61
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: 1415946407637418579, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 1415946407637418579, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -167,9 +194,21 @@ PrefabInstance:
       propertyPath: m_Name
       value: 2DFightMoveButton Variant
       objectReference: {fileID: 0}
+    - target: {fileID: 3331784610072748252, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: m_Mass
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 3331784610072748252, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: m_Constraints
+      value: 56
+      objectReference: {fileID: 0}
+    - target: {fileID: 3331784610072748252, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: m_CollisionDetection
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 5263374867555492878, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9974719
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5263374867555492878, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_LocalRotation.x
@@ -181,11 +220,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5263374867555492878, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.07106231
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5263374867555492878, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: -8.15
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6421792317839229550, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: _blueprint
@@ -202,6 +241,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2715247920081278791, guid: f297860abed8db24d868ce783605d27d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3134732160541542822}
+    - targetCorrespondingSourceObject: {fileID: 2715247920081278791, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2681132114687929254}
     - targetCorrespondingSourceObject: {fileID: 8807953298321465338, guid: f297860abed8db24d868ce783605d27d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1662258608886389135}
@@ -230,8 +272,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.3550034, y: 2.2743802, z: 5}
-  m_Center: {x: 0.05375004, y: 0.04031253, z: 0}
+  m_Size: {x: 4.5, y: 1.9, z: 5}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &6209932501086708356 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 873792838055380852, guid: f297860abed8db24d868ce783605d27d, type: 3}
@@ -257,3 +299,28 @@ MonoBehaviour:
   phase2Prefab: {fileID: 1913403208673973236, guid: 5edfd2937baf56145af55541fff13e7d, type: 3}
   healthComp: {fileID: 0}
   rb: {fileID: 0}
+--- !u!114 &2681132114687929254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9196410745941619383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2740cdf44014ccd4ab6ac17546297e86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossAnimationPresenter
+  animator: {fileID: 0}
+  healthComponent: {fileID: 0}
+  entityCore: {fileID: 0}
+  transitionDuration: 0.05
+  idleState: Idle
+  hitState: Hit
+  dieState: Die
+  useLowHealthVariants: 1
+  lowHealthRatioThreshold: 0.35
+  lowHealthIdleState: LowHealth_Idle
+  lowHealthHitState: LowHealth_Hit
+  ignoreHitDuringOverride: 1
+  ignoreHitDuringAction: 1
