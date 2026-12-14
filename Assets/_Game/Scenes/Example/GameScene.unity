@@ -1604,6 +1604,8 @@ GameObject:
   - component: {fileID: 405863121}
   - component: {fileID: 405863120}
   - component: {fileID: 405863124}
+  - component: {fileID: 405863126}
+  - component: {fileID: 405863125}
   m_Layer: 0
   m_Name: Camera
   m_TagString: MainCamera
@@ -1745,6 +1747,52 @@ MonoBehaviour:
   defaultHitDuration: 0.2
   lowHealthIntensity: 0.05
   lowHealthSpeed: 10
+--- !u!114 &405863125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 405863119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b779f50294038f45969e6cbf69898b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LibreVoxel.Runtime::LibreVoxel.VoxelDigTester
+  digRadius: 1.1
+  digStrength: 1
+  continuousBrush: 0
+  continuousInterval: 0.08
+  maxDistance: 120
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 32759
+  buildColor: {r: 0.75, g: 0.52, b: 0.32, a: 1}
+  showControlsHint: 1
+--- !u!114 &405863126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 405863119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25003bb03b8b73048a3a17108dd7bee4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.MouseBladeSlicer
+  mouseButton: 0
+  requireModifierKey: 0
+  minSwipePixels: 22
+  maxSliceDistance: 80
+  bladeSweepRadius: 0.04
+  bladePushImpulse: 1
+  sliceLayerMask:
+    serializedVersion: 2
+    m_Bits: 32759
+  bladeLineColor: {r: 0.2, g: 0.92, b: 1, a: 0.95}
+  bladeLineThickness: 3
+  showControlsHint: 1
 --- !u!1001 &453162390
 PrefabInstance:
   m_ObjectHideFlags: 0
