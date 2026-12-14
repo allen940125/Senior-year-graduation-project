@@ -49,6 +49,16 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
     private TrajectoryVisualizer _visualizer;
     
     private Dictionary<GameObject, float> _lastDamageTimes;
+    private float _patternDamageMultiplier = 1f;
+    private bool _runtimeIgnoreInvincibility = false;
+    private bool _hasTerminated = false;
+    private IBulletImpactModule[] _impactModules;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        _impactModules = GetComponents<IBulletImpactModule>();
+    }
     
     [Header("Debug")] 
     [SerializeField] private float debug_bulletData_damageMultiplier;
@@ -75,10 +85,17 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
         _lastDamageTimes = new Dictionary<GameObject, float>();
         _bounceCount = 0;
         _lastBouncedCollider = null;
+        _hasTerminated = false;
+        _patternDamageMultiplier = damageMultiplier;
+        if (_impactModules == null)
+        {
+            _impactModules = GetComponents<IBulletImpactModule>();
+        }
 
         // 2. 結合 BulletDataSO 的專屬倍率
         float actualMultiplier = (bulletData != null) ? bulletData.damageMultiplier * damageMultiplier : damageMultiplier;
         bool finalIgnoreInvincibility = (bulletData != null && bulletData.ignoreInvincibility) || ignoreInvincibility;
+        _runtimeIgnoreInvincibility = finalIgnoreInvincibility;
 
         // 3. 呼叫父類別，完成 Snapshot 注入 (無物理參數)
         base.Initialize(boss, actualMultiplier, finalIgnoreInvincibility);
@@ -124,7 +141,7 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
 
     private void FixedUpdate()
     {
-        if (!_isInitialized) return;
+        if (!_isInitialized || _hasTerminated) return;
         MoveAndCollide();
 
         // ==========================================
@@ -261,8 +278,17 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
                 int allowedBounces = bulletData != null ? bulletData.maxBounces : 0;
                 if (allowedBounces >= 0 && _bounceCount >= allowedBounces)
                 {
+                    _hasTerminated = true;
                     Vector3 pureReflection = Vector3.Reflect(currentDirection, flatNormal).normalized;
                     SpawnHitEffect(hitPoint, flatNormal, pureReflection);
+                    NotifyWallImpactModules(
+                        nearestWallHit.collider,
+                        hitPoint,
+                        flatNormal,
+                        currentDirection,
+                        pureReflection,
+                        _bounceCount,
+                        true);
                     Destroy(gameObject);
                     return;
                 }
@@ -330,6 +356,8 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
     private void ProcessBounceTarget(Collider hitCollider, Vector3 hitPoint, Vector3 flatNormal)
     {
         _lastBouncedCollider = hitCollider;
+        Vector3 incomingDir = currentDirection;
+        int bounceIdx = _bounceCount;
         float jitter = (_bounceCount < _bounceJitterOffsets.Length) ? _bounceJitterOffsets[_bounceCount] : 0f;
 
         // 若是按鈕從背後追撞子彈（子彈原本就已經朝法線外側飛），直接順著外推法線彈開，避免反而往按鈕內部反射
@@ -344,6 +372,43 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
         currentDirection = newDir.normalized;
         _bounceCount++;
         UpdateVelocityAndRotation();
+        NotifyWallImpactModules(hitCollider, hitPoint, flatNormal, incomingDir, currentDirection, bounceIdx, false);
+    }
+
+    private void NotifyWallImpactModules(
+        Collider hitCollider,
+        Vector3 hitPoint,
+        Vector3 flatNormal,
+        Vector3 incomingDir,
+        Vector3 reflectedDir,
+        int bounceIndex,
+        bool isTerminal)
+    {
+        if (_impactModules == null || _impactModules.Length == 0)
+        {
+            return;
+        }
+
+        BulletWallImpactContext context = new BulletWallImpactContext
+        {
+            SourceBullet = this,
+            OwnerBoss = ownerBoss,
+            HitCollider = hitCollider,
+            HitPoint = new Vector3(hitPoint.x, hitPoint.y, 0f),
+            WallNormal = flatNormal,
+            IncomingDirection = incomingDir,
+            ReflectedDirection = reflectedDir,
+            CurrentSpeed = currentSpeed,
+            PatternDamageMultiplier = _patternDamageMultiplier,
+            IgnoreInvincibility = _runtimeIgnoreInvincibility,
+            BounceIndex = bounceIndex,
+            IsTerminalHit = isTerminal
+        };
+
+        for (int i = 0; i < _impactModules.Length; i++)
+        {
+            _impactModules[i]?.OnBulletWallImpact(context);
+        }
     }
 
     private void UpdateVelocityAndRotation()

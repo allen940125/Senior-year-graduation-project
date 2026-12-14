@@ -21,6 +21,7 @@ public abstract class EnemyAttackBase : MonoBehaviour
     
     protected DamageDealer damageDealer;
     protected BossStateMachine ownerBoss;
+    public BossStateMachine OwnerBoss => ownerBoss;
     private bool _isRegisteredProjectile = false;
 
     protected void RegisterActiveProjectile()
