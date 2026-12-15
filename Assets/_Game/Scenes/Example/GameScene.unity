@@ -278,287 +278,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ffc319f6f927fe4f8467b61c225ceb7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkGraphManager
-  totalMass: 10
-  jointBreakForce: 35
-  minImpactVelocity: 2
-  stressFalloffRadius: 0
-  areaWeightedStrength: 1
-  accumulateDamage: 1
-  detachScatterImpulse: 0.15
-  triggerMode: 0
-  anchored: 0
-  anchorCheckMargin: 0.02
-  startAsleep: 1
-  rigidbodyConstraints: 0
-  combineClusterMeshes: 1
-  disableSmallDebrisShadows: 1
-  smallDebrisVolumeRatio: 0.08
-  settledDebrisMode: 2
-  settleDelaySeconds: 3
-  shrinkDuration: 0.6
-  keepStaticDebrisColliders: 0
-  maxActiveSoloDebris: 250
-  alwaysDrawGizmos: 0
-  bakedNodes:
-  - {fileID: 106922802}
-  - {fileID: 2096743849}
-  - {fileID: 1726136803}
-  - {fileID: 1431164876}
-  - {fileID: 1482092399}
-  - {fileID: 1303410336}
-  - {fileID: 1256068780}
-  - {fileID: 505612420}
-  - {fileID: 721145971}
-  - {fileID: 1102656031}
-  - {fileID: 189430889}
-  - {fileID: 1934507852}
-  - {fileID: 637186360}
-  - {fileID: 2142198909}
-  - {fileID: 2103997385}
-  - {fileID: 1486135222}
-  - {fileID: 342065719}
-  - {fileID: 342581686}
-  - {fileID: 2087056672}
-  - {fileID: 657470330}
-  - {fileID: 1554769154}
-  - {fileID: 1888353678}
-  - {fileID: 272519546}
-  - {fileID: 663576288}
-  - {fileID: 1625938679}
-  bakedBonds:
-  - chunkA: 0
-    chunkB: 5
-    contactArea: 0.031540774
-    strengthScale: 0.8964581
-  - chunkA: 0
-    chunkB: 6
-    contactArea: 0.05489837
-    strengthScale: 1.5603323
-  - chunkA: 0
-    chunkB: 7
-    contactArea: 0.00866385
-    strengthScale: 0.35
-  - chunkA: 1
-    chunkB: 4
-    contactArea: 0.018324353
-    strengthScale: 0.52081835
-  - chunkA: 1
-    chunkB: 7
-    contactArea: 0.0387461
-    strengthScale: 1.1012493
-  - chunkA: 1
-    chunkB: 21
-    contactArea: 0.06397555
-    strengthScale: 1.8183256
-  - chunkA: 2
-    chunkB: 10
-    contactArea: 0.05859292
-    strengthScale: 1.6653395
-  - chunkA: 2
-    chunkB: 11
-    contactArea: 0.03121012
-    strengthScale: 0.8870602
-  - chunkA: 3
-    chunkB: 8
-    contactArea: 0.041132692
-    strengthScale: 1.1690814
-  - chunkA: 3
-    chunkB: 10
-    contactArea: 0.025568947
-    strengthScale: 0.72672564
-  - chunkA: 3
-    chunkB: 13
-    contactArea: 0.04604656
-    strengthScale: 1.3087443
-  - chunkA: 3
-    chunkB: 15
-    contactArea: 0.018838808
-    strengthScale: 0.5354403
-  - chunkA: 3
-    chunkB: 20
-    contactArea: 0.048946075
-    strengthScale: 1.391155
-  - chunkA: 4
-    chunkB: 7
-    contactArea: 0.039437737
-    strengthScale: 1.1209072
-  - chunkA: 4
-    chunkB: 8
-    contactArea: 0.0032959273
-    strengthScale: 0.35
-  - chunkA: 4
-    chunkB: 9
-    contactArea: 0.06391258
-    strengthScale: 1.8165358
-  - chunkA: 4
-    chunkB: 11
-    contactArea: 0.016281877
-    strengthScale: 0.4627667
-  - chunkA: 4
-    chunkB: 14
-    contactArea: 0.037985835
-    strengthScale: 1.0796409
-  - chunkA: 4
-    chunkB: 21
-    contactArea: 0.023256931
-    strengthScale: 0.66101307
-  - chunkA: 4
-    chunkB: 24
-    contactArea: 0.02702607
-    strengthScale: 0.7681403
-  - chunkA: 5
-    chunkB: 6
-    contactArea: 0.028993018
-    strengthScale: 0.82404524
-  - chunkA: 5
-    chunkB: 9
-    contactArea: 0.015026986
-    strengthScale: 0.42709994
-  - chunkA: 5
-    chunkB: 11
-    contactArea: 0.04333219
-    strengthScale: 1.231596
-  - chunkA: 6
-    chunkB: 7
-    contactArea: 0.021922046
-    strengthScale: 0.62307274
-  - chunkA: 6
-    chunkB: 9
-    contactArea: 0.059218902
-    strengthScale: 1.6831313
-  - chunkA: 6
-    chunkB: 11
-    contactArea: 0.017459402
-    strengthScale: 0.49623457
-  - chunkA: 7
-    chunkB: 9
-    contactArea: 0.015652042
-    strengthScale: 0.4448654
-  - chunkA: 8
-    chunkB: 10
-    contactArea: 0.04198816
-    strengthScale: 1.1933957
-  - chunkA: 8
-    chunkB: 11
-    contactArea: 0.030520868
-    strengthScale: 0.8674701
-  - chunkA: 8
-    chunkB: 13
-    contactArea: 0.026030563
-    strengthScale: 0.73984575
-  - chunkA: 8
-    chunkB: 14
-    contactArea: 0.03181308
-    strengthScale: 0.90419763
-  - chunkA: 9
-    chunkB: 11
-    contactArea: 0.020185914
-    strengthScale: 0.573728
-  - chunkA: 10
-    chunkB: 11
-    contactArea: 0.031228038
-    strengthScale: 0.8875694
-  - chunkA: 10
-    chunkB: 12
-    contactArea: 0.021327931
-    strengthScale: 0.6061867
-  - chunkA: 10
-    chunkB: 20
-    contactArea: 0.04881804
-    strengthScale: 1.3875159
-  - chunkA: 11
-    chunkB: 14
-    contactArea: 0.012602251
-    strengthScale: 0.35818365
-  - chunkA: 12
-    chunkB: 15
-    contactArea: 0.02158867
-    strengthScale: 0.61359745
-  - chunkA: 12
-    chunkB: 16
-    contactArea: 0.055403527
-    strengthScale: 1.57469
-  - chunkA: 12
-    chunkB: 17
-    contactArea: 0.028604832
-    strengthScale: 0.8130121
-  - chunkA: 12
-    chunkB: 20
-    contactArea: 0.05925991
-    strengthScale: 1.6842968
-  - chunkA: 13
-    chunkB: 14
-    contactArea: 0.02960034
-    strengthScale: 0.8413067
-  - chunkA: 13
-    chunkB: 15
-    contactArea: 0.03593501
-    strengthScale: 1.0213519
-  - chunkA: 13
-    chunkB: 18
-    contactArea: 0.016986713
-    strengthScale: 0.4827997
-  - chunkA: 13
-    chunkB: 19
-    contactArea: 0.046021804
-    strengthScale: 1.3080407
-  - chunkA: 14
-    chunkB: 18
-    contactArea: 0.04378376
-    strengthScale: 1.2444307
-  - chunkA: 14
-    chunkB: 24
-    contactArea: 0.054450206
-    strengthScale: 1.5475944
-  - chunkA: 15
-    chunkB: 16
-    contactArea: 0.012792749
-    strengthScale: 0.36359805
-  - chunkA: 15
-    chunkB: 20
-    contactArea: 0.048906326
-    strengthScale: 1.3900253
-  - chunkA: 15
-    chunkB: 23
-    contactArea: 0.059241265
-    strengthScale: 1.6837668
-  - chunkA: 16
-    chunkB: 17
-    contactArea: 0.065414846
-    strengthScale: 1.8592336
-  - chunkA: 16
-    chunkB: 23
-    contactArea: 0.03685553
-    strengthScale: 1.0475152
-  - chunkA: 17
-    chunkB: 22
-    contactArea: 0.075266376
-    strengthScale: 2.1392357
-  - chunkA: 17
-    chunkB: 23
-    contactArea: 0.006044307
-    strengthScale: 0.35
-  - chunkA: 18
-    chunkB: 19
-    contactArea: 0.026866175
-    strengthScale: 0.7635957
-  - chunkA: 18
-    chunkB: 24
-    contactArea: 0.013633341
-    strengthScale: 0.3874895
-  - chunkA: 21
-    chunkB: 24
-    contactArea: 0.051067725
-    strengthScale: 1.4514569
-  - chunkA: 22
-    chunkB: 23
-    contactArea: 0.053949885
-    strengthScale: 1.5333743
-  ownedMaterials:
-  - {fileID: 1965921004}
-  - {fileID: 1680219785}
-  ownedColliderMeshes:
-  - {fileID: 1118448505}
 --- !u!114 &5998106
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -571,47 +290,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac0806c46a062dd42b5a245b5fc2b0d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.FracturableObject
-  pattern: 0
-  totalChunks: 25
-  clusters: 2
-  sitesPerCluster: 20
-  clusterRadius: 0.25
-  slices: {x: 3, y: 3, z: 3}
-  offsetVariations: 0.2
-  angleVariations: 0.2
-  noiseAmplitude: 0
-  noiseFrequency: 1
-  noiseOctaves: 1
-  noiseResolution: 2
-  insideMaterial: {fileID: 0}
-  enableIslands: 0
-  useVHACDColliders: 0
-  spriteThickness: 0.1
-  spriteUseLitShader: 0
-  spriteAlphaClip: 1
-  spriteAlphaCutoff: 0.2
-  spriteEdgeColor: {r: 1, g: 1, b: 1, a: 1}
-  spriteSurfaceMaterialOverride: {fileID: 0}
-  triggerMode: 0
-  totalMass: 10
-  breakStrength: 35
-  minImpactVelocity: 2
-  stressFalloffRadius: 0
-  areaWeightedStrength: 1
-  accumulateDamage: 1
-  detachScatterImpulse: 0.15
-  anchored: 0
-  addRigidbodyWhenIntact: 1
-  rigidbodyConstraints: 56
-  combineClusterMeshes: 1
-  disableSmallDebrisShadows: 1
-  smallDebrisVolumeRatio: 0.08
-  settledDebrisMode: 2
-  settleDelaySeconds: 3
-  shrinkDuration: 0.6
-  keepStaticDebrisColliders: 0
-  maxActiveSoloDebris: 250
-  isPreBaked: 1
 --- !u!1 &8033267
 GameObject:
   m_ObjectHideFlags: 0
@@ -1191,31 +869,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5dc0a260e7e38a84d8519dca5a1b37b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.SliceableObject
-  cutMaterial: {fileID: 0}
-  maxSliceDepth: 4
-  minSliceVolume: 0.0005
-  sliceCooldown: 0.08
-  splitDisconnectedIslands: 1
-  cutUvScale: 1
-  spriteThickness: 0.1
-  spriteUseLitShader: 0
-  spriteAlphaClip: 1
-  spriteAlphaCutoff: 0.2
-  spriteEdgeColor: {r: 1, g: 1, b: 1, a: 1}
-  spriteSurfaceMaterialOverride: {fileID: 0}
-  totalMass: 10
-  separationImpulse: 1.5
-  anchored: 0
-  anchorCheckMargin: 0.02
-  addRigidbodyWhenIntact: 1
-  rigidbodyConstraints: 56
-  disableSmallPieceShadows: 1
-  smallPieceVolumeRatio: 0.1
-  settledMode: 0
-  settleDelaySeconds: 4
-  shrinkDuration: 0.5
-  maxActiveSlicedPieces: 150
-  currentSliceDepth: 0
 --- !u!43 &62526089
 Mesh:
   m_ObjectHideFlags: 0
@@ -1574,10 +1227,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 0
-  localVolume: 0.004997246
-  localCentroid: {x: -0.71240693, y: 0.52473575, z: -0.0000000019564912}
-  interiorTriangleOffset: -1
 --- !u!64 &106922803
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2148,10 +1797,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 10
-  localVolume: 0.019146446
-  localCentroid: {x: 0.079114504, y: 0.36495364, z: -1.9000805e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &189430890
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2402,10 +2047,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 22
-  localVolume: 0.026664674
-  localCentroid: {x: 1.2812724, y: 0.13263437, z: -0.0000000010914752}
-  interiorTriangleOffset: -1
 --- !u!64 &272519547
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2538,6 +2179,67 @@ Transform:
   - {fileID: 1777736331}
   m_Father: {fileID: 1290941685}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &317815961
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4379214604229113282, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8406468819089139672, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_Name
+      value: "\u7126\u7CD6\u9023\u9396\u7206"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8406468819089139672, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
 --- !u!1001 &330698370
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2640,10 +2342,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 16
-  localVolume: 0.009384786
-  localCentroid: {x: 0.7910808, y: 0.06939745, z: 1.9382322e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &342065720
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2771,10 +2469,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 17
-  localVolume: 0.021788782
-  localCentroid: {x: 0.95423466, y: 0.35319072, z: -0.0000000017113982}
-  interiorTriangleOffset: -1
 --- !u!64 &342581687
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -3726,16 +3420,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b779f50294038f45969e6cbf69898b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LibreVoxel.Runtime::LibreVoxel.VoxelDigTester
-  digRadius: 1.1
-  digStrength: 1
-  continuousBrush: 0
-  continuousInterval: 0.08
-  maxDistance: 120
-  hitMask:
-    serializedVersion: 2
-    m_Bits: 32759
-  buildColor: {r: 0.75, g: 0.52, b: 0.32, a: 1}
-  showControlsHint: 1
 --- !u!114 &405863126
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3748,18 +3432,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25003bb03b8b73048a3a17108dd7bee4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.MouseBladeSlicer
-  mouseButton: 0
-  requireModifierKey: 0
-  minSwipePixels: 22
-  maxSliceDistance: 80
-  bladeSweepRadius: 0.04
-  bladePushImpulse: 1
-  sliceLayerMask:
-    serializedVersion: 2
-    m_Bits: 32759
-  bladeLineColor: {r: 0.2, g: 0.92, b: 1, a: 0.95}
-  bladeLineThickness: 3
-  showControlsHint: 1
 --- !u!1001 &453162390
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4593,10 +4265,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 7
-  localVolume: 0.0242568
-  localCentroid: {x: -1.1952239, y: 0.34571895, z: -0.0000000012748104}
-  interiorTriangleOffset: -1
 --- !u!64 &505612421
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -4993,10 +4661,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 12
-  localVolume: 0.015262089
-  localCentroid: {x: 0.5630946, y: 0.32098478, z: 4.7673404e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &637186361
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -5129,10 +4793,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 19
-  localVolume: 0.0042006704
-  localCentroid: {x: -0.16187614, y: -0.54095227, z: -3.7889564e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &657470331
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -5260,10 +4920,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 23
-  localVolume: 0.038117956
-  localCentroid: {x: 0.9410746, y: -0.38915843, z: -9.379966e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &663576289
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -5644,10 +5300,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 8
-  localVolume: 0.010071981
-  localCentroid: {x: -0.19078957, y: 0.033625316, z: -9.029949e-11}
-  interiorTriangleOffset: -1
 --- !u!64 &721145972
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -8782,10 +8434,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 9
-  localVolume: 0.004984283
-  localCentroid: {x: -0.73242766, y: 0.27963048, z: -0.0000000016422528}
-  interiorTriangleOffset: -1
 --- !u!64 &1102656032
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -10472,10 +10120,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 6
-  localVolume: 0.004245079
-  localCentroid: {x: -0.77455956, y: 0.4153761, z: -0.0000000010176724}
-  interiorTriangleOffset: -1
 --- !u!64 &1256068781
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -11244,10 +10888,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 5
-  localVolume: 0.0030331805
-  localCentroid: {x: -0.5364937, y: 0.45430553, z: 0.0000000011993941}
-  interiorTriangleOffset: -1
 --- !u!64 &1303410337
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -11710,10 +11350,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 3
-  localVolume: 0.011240076
-  localCentroid: {x: 0.08513135, y: -0.07138335, z: 4.854921e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &1431164877
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -11907,10 +11543,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 4
-  localVolume: 0.017631633
-  localCentroid: {x: -0.80294865, y: 0.06508182, z: -3.288424e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &1482092400
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -12038,10 +11670,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 15
-  localVolume: 0.017209662
-  localCentroid: {x: 0.4318348, y: -0.27731922, z: 4.2278328e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &1486135223
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -12204,10 +11832,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 20
-  localVolume: 0.012064791
-  localCentroid: {x: 0.3365012, y: 0.11461585, z: -3.0153682e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &1554769155
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -12745,10 +12369,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 24
-  localVolume: 0.012160603
-  localCentroid: {x: -0.71641195, y: -0.38905188, z: -2.9916106e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &1625938680
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -13359,10 +12979,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 2
-  localVolume: 0.006805625
-  localCentroid: {x: -0.11627947, y: 0.52976006, z: 4.760878e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &1726136804
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -14127,10 +13743,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 21
-  localVolume: 0.015617395
-  localCentroid: {x: -1.0213157, y: -0.4017329, z: -0.0000000011647201}
-  interiorTriangleOffset: -1
 --- !u!64 &1888353679
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -14226,6 +13838,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5998103}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1895357656
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3882232641607372702, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3882232641607372702, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3882232641607372702, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3882232641607372702, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3882232641607372702, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3882232641607372702, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3882232641607372702, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3882232641607372702, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3882232641607372702, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3882232641607372702, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4989275966189868475, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      propertyPath: m_Name
+      value: "\u6CE2\u6B210-\u4E0B\u99AC\u5A01 1 (1)"
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
 --- !u!1 &1896496460
 GameObject:
   m_ObjectHideFlags: 0
@@ -14674,10 +14343,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 11
-  localVolume: 0.011154501
-  localCentroid: {x: -0.39163354, y: 0.33118656, z: -0.0000000011389577}
-  interiorTriangleOffset: -1
 --- !u!64 &1934507853
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -16473,10 +16138,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 18
-  localVolume: 0.0044541694
-  localCentroid: {x: -0.38139042, y: -0.49123186, z: 0.0000000024247504}
-  interiorTriangleOffset: -1
 --- !u!64 &2087056673
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -16604,10 +16265,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 1
-  localVolume: 0.019391395
-  localCentroid: {x: -1.2695105, y: -0.21152748, z: -7.5043155e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &2096743850
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -16904,10 +16561,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 14
-  localVolume: 0.014058533
-  localCentroid: {x: -0.47151732, y: -0.21459343, z: 7.763211e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &2103997386
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -17857,10 +17510,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
-  chunkIndex: 13
-  localVolume: 0.01688279
-  localCentroid: {x: -0.011852892, y: -0.3837981, z: 4.309689e-10}
-  interiorTriangleOffset: -1
 --- !u!64 &2142198910
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -19055,6 +18704,8 @@ SceneRoots:
   - {fileID: 1367681318}
   - {fileID: 744190751}
   - {fileID: 633501822}
+  - {fileID: 1895357656}
   - {fileID: 559869648}
   - {fileID: 30767774}
   - {fileID: 5998103}
+  - {fileID: 317815961}

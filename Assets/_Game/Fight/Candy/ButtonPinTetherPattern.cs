@@ -96,6 +96,7 @@ public class ButtonPinTetherPattern : AttackPatternBase
         }
 
         _telegraphBarriers.Clear();
+        OnTelegraphEnded();
     }
 
     private IEnumerator RunPinRoutine(BossStateMachine boss)
@@ -158,10 +159,12 @@ public class ButtonPinTetherPattern : AttackPatternBase
                 barrier.TickTelegraph(progress01, isLockWarningPhase);
             }
 
+            OnTelegraphUpdated(_telegraphBarriers, progress01, isLockWarningPhase);
             elapsed += Time.deltaTime;
             yield return null;
         }
 
+        OnTelegraphEnded();
         PlayAttackSfx();
 
         List<PinnedButtonBarrier> latchedBarriers = new List<PinnedButtonBarrier>(_telegraphBarriers.Count);
@@ -206,6 +209,17 @@ public class ButtonPinTetherPattern : AttackPatternBase
         IReadOnlyList<PinnedButtonBarrier> latchedBarriers)
     {
         yield break;
+    }
+    
+    protected virtual void OnTelegraphUpdated(
+        IReadOnlyList<PinnedButtonBarrier> telegraphBarriers,
+        float progress01,
+        bool isLockWarningPhase)
+    {
+    }
+
+    protected virtual void OnTelegraphEnded()
+    {
     }
 
     private PinnedButtonBarrier CreateBarrierInstance(string targetName)

@@ -135,8 +135,15 @@ MonoBehaviour:
   warningPrefab: {fileID: 0}
   useAbsoluteTimeline: 1
   steps:
-  - pattern: {fileID: 6537201134372797810}
+  - pattern: {fileID: 4314334859295389659}
     delayBefore: 0
+    triggerBossAnim: 0
+    animCueKey: 
+    animLeadTime: 0
+    animHoldDuration: 0
+    animAlignMode: 0
+  - pattern: {fileID: 1343030695336749374}
+    delayBefore: 5
     triggerBossAnim: 0
     animCueKey: 
     animLeadTime: 0
@@ -151,7 +158,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1361499519476185860}
-  - component: {fileID: 6537201134372797810}
+  - component: {fileID: 1343030695336749374}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -174,7 +181,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3882232641607372702}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6537201134372797810
+--- !u!114 &1343030695336749374
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -183,9 +190,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 5668924279817634874}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 161e39670ae967c468cfb9dfdf900fea, type: 3}
+  m_Script: {fileID: 11500000, guid: 2b44fb56c15989645829c3a05b32d485, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ButtonPinTetherPattern
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonPinCaramelChainPattern
   destroyOnFinish: 1
   playsfx: 0
   sfx:
@@ -201,7 +208,7 @@ MonoBehaviour:
   warningTime: 1
   warningPrefab: {fileID: 0}
   originMode: 0
-  selectionMode: 1
+  selectionMode: 0
   caramelLinkRadius: 3.8
   targetButtonCount: 1
   aimTrackDuration: 0.9
@@ -234,3 +241,34 @@ MonoBehaviour:
     whipAmplitude: 0.42
     whipWaveCount: 2.5
     whipOscillationSpeed: 38
+  showLiveTelegraphLinks: 1
+  telegraphLinkColor: {r: 1, g: 0.55, b: 0.1, a: 0.35}
+  telegraphLockWarningColor: {r: 1, g: 0.85, b: 0.2, a: 0.7}
+  telegraphLinkWidth: 0.05
+  chainLinkRadius: 3.2
+  maxChainDepth: 4
+  maxTotalCaramels: 24
+  detonationLeadTime: 0.4
+  waveInterval: 0.16
+  chainLineMaterial: {fileID: 0}
+  activeChainColor: {r: 1, g: 0.82, b: 0.18, a: 0.95}
+  detonatingChainColor: {r: 1, g: 0.35, b: 0.08, a: 1}
+  activeChainWidth: 0.12
+  chainVisualZ: -1.1
+  chainSortingOrder: 11
+  caramelExplosionAoEPrefab: {fileID: 4631411528473053403, guid: 39edd835c31b522458d96b85f635ccba, type: 3}
+  aoeDamageMultiplier: 1
+  aoeIgnoreInvincibility: 0
+  fallbackExplosionVfxPrefab: {fileID: 0}
+  fallbackDamageLayer:
+    serializedVersion: 2
+    m_Bits: 65527
+  fallbackDamage: 15
+  fallbackExplosionShape:
+    shapeType: 0
+    radius: 1.35
+    boxSize: {x: 0, y: 0}
+    capsuleLength: 0
+    zThickness: 2
+    shapeRotationOffset: {x: 0, y: 0, z: 0}
+  enableChainDebug: 1
