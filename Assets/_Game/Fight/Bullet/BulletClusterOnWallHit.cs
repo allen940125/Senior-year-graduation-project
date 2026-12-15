@@ -107,6 +107,11 @@ public class BulletClusterOnWallHit : MonoBehaviour, IBulletImpactModule
                 attackBase.Initialize(context.OwnerBoss, finalDamageMult, context.IgnoreInvincibility);
             }
 
+            if (context.HitCollider != null && childObj.TryGetComponent(out EnemyBullet childBullet))
+            {
+                childBullet.IgnoreColliderUntilSeparated(context.HitCollider);
+            }
+
             if (childObj.TryGetComponent(out IProjectile projectile))
             {
                 projectile.SetTrajectory(fireDir, finalSpeed, true);

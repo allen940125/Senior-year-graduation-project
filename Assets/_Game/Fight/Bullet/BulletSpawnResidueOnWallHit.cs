@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// 小糖果撞牆生成模組：在子彈撞牆終點（銷毀前）於場內邊緣彈出一顆無傷害的 CandyResidue（小方糖）。
+/// 小糖果撞牆生成模組：在子彈撞牆終點（銷毀前）於場內邊緣扇形炸出一片無傷害的 CandyResidue（小方糖）。
 /// </summary>
 public class BulletSpawnResidueOnWallHit : MonoBehaviour, IBulletImpactModule
 {
@@ -9,25 +9,20 @@ public class BulletSpawnResidueOnWallHit : MonoBehaviour, IBulletImpactModule
     [Tooltip("勾選：只在反彈次數耗盡、即將銷毀的那次撞牆才生成；取消：每次彈牆都會生成")]
     public bool triggerOnTerminalHitOnly = true;
 
-    [Header("★ 生成小方糖設定")]
+    [Header("★ 炸開生成小方糖設定")]
     public CandyResidue residuePrefab;
 
+    [Tooltip("每次撞牆炸出的小方糖數量區間（x~y 隨機）")]
+    public Vector2Int spawnCountRange = new Vector2Int(4, 7);
+
     [Tooltip("生成起點離牆面的微小安全距離")]
-    [Min(0.01f)] public float wallSkinOffset = 0.15f;
+    [Min(0.01f)] public float wallSkinOffset = 0.18f;
 
-    [Tooltip("小方糖撞牆後往場內微幅彈出停下的距離區間（避免死貼牆邊玩家吃不到）")]
-    public Vector2 popOutDistanceRange = new Vector2(0.45f, 0.85f);
+    [Tooltip("炸開初速度區間（配合 Rigidbody 的 linearDamping 控制散開距離）")]
+    public Vector2 burstSpeedRange = new Vector2(3.5f, 7.5f);
 
-    [Tooltip("彈出方向相對於牆面法線的隨機偏角（度）")]
-    [Range(0f, 60f)] public float popOutAngleJitter = 22f;
-
-    [Tooltip("彈出滑行停下的時間（秒）")]
-    [Min(0f)] public float popOutDuration = 0.22f;
-
-    [Tooltip("彈出時檢查前方障礙物，避免彈進對面牆壁或世界按鈕內部")]
-    public bool clampPopAgainstObstacles = true;
-
-    [Min(0.05f)] public float obstacleCheckRadius = 0.25f;
+    [Tooltip("相對於牆面法線的扇形擴散半角（度，例如 65 代表左右各 65 度共 130 度扇形）")]
+    [Range(0f, 85f)] public float spreadHalfAngle = 65f;
 
     public void OnBulletWallImpact(BulletWallImpactContext context)
     {
@@ -47,48 +42,39 @@ public class BulletSpawnResidueOnWallHit : MonoBehaviour, IBulletImpactModule
             ? new Vector3(context.WallNormal.x, context.WallNormal.y, 0f).normalized
             : Vector3.up;
 
-        Vector3 startPos = hitPos + normal * Mathf.Max(0.01f, wallSkinOffset);
-        startPos.z = 0f;
+        int minCount = Mathf.Max(1, Mathf.Min(spawnCountRange.x, spawnCountRange.y));
+        int maxCount = Mathf.Max(minCount, Mathf.Max(spawnCountRange.x, spawnCountRange.y));
+        int count = Random.Range(minCount, maxCount + 1);
 
-        float minPop = Mathf.Min(popOutDistanceRange.x, popOutDistanceRange.y);
-        float maxPop = Mathf.Max(popOutDistanceRange.x, popOutDistanceRange.y);
-        float rawPopDist = Mathf.Max(0f, Random.Range(minPop, maxPop));
+        float minSpeed = Mathf.Min(burstSpeedRange.x, burstSpeedRange.y);
+        float maxSpeed = Mathf.Max(burstSpeedRange.x, burstSpeedRange.y);
 
-        float jitter = popOutAngleJitter > 0f ? Random.Range(-popOutAngleJitter, popOutAngleJitter) : 0f;
-        Vector3 popDir = Quaternion.Euler(0f, 0f, jitter) * normal;
-        popDir.z = 0f;
-
-        if (popDir.sqrMagnitude < 0.0001f || Vector3.Dot(popDir.normalized, normal) < 0.2f)
+        for (int i = 0; i < count; i++)
         {
-            popDir = normal;
-        }
-        else
-        {
-            popDir.Normalize();
-        }
+            // 均勻分布 + 微隨機抖動，確保炸開時不會全部擠在同一條線上
+            float t = count == 1 ? 0.5f : (float)i / (count - 1);
+            float baseAngle = Mathf.Lerp(-spreadHalfAngle, spreadHalfAngle, t);
+            float jitter = count == 1
+                ? Random.Range(-spreadHalfAngle, spreadHalfAngle)
+                : Random.Range(-10f, 10f);
 
-        if (clampPopAgainstObstacles && rawPopDist > 0.01f &&
-            context.SourceBullet != null && context.SourceBullet.bulletData != null)
-        {
-            LayerMask obstacleMask = context.SourceBullet.bulletData.bounceLayer;
-            if (obstacleMask.value != 0 &&
-                Physics.SphereCast(
-                    startPos,
-                    obstacleCheckRadius,
-                    popDir,
-                    out RaycastHit obstacleHit,
-                    rawPopDist,
-                    obstacleMask,
-                    QueryTriggerInteraction.Ignore))
-            {
-                rawPopDist = Mathf.Max(0f, obstacleHit.distance - 0.05f);
-            }
+            Vector3 dir = Quaternion.Euler(0f, 0f, baseAngle + jitter) * normal;
+            dir.z = 0f;
+            if (dir.sqrMagnitude < 0.0001f)
+                dir = normal;
+            else
+                dir.Normalize();
+
+            // 起點微幅錯開，避免同幀生成在完全相同座標導致物理瞬間彈飛過猛
+            Vector3 tangent = new Vector3(-normal.y, normal.x, 0f);
+            float lateralOffset = Random.Range(-0.12f, 0.12f);
+            Vector3 startPos = hitPos + normal * Mathf.Max(0.01f, wallSkinOffset) + tangent * lateralOffset;
+            startPos.z = 0f;
+
+            float speed = Random.Range(minSpeed, maxSpeed);
+
+            CandyResidue instance = Instantiate(residuePrefab, startPos, Quaternion.identity);
+            instance.Initialize(context.OwnerBoss, dir * speed);
         }
-
-        Vector3 targetPos = startPos + popDir * rawPopDist;
-        targetPos.z = 0f;
-
-        CandyResidue instance = Instantiate(residuePrefab, startPos, Quaternion.identity);
-        instance.Initialize(context.OwnerBoss, startPos, targetPos, popOutDuration);
     }
 }

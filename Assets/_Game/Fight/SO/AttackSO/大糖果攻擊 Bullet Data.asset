@@ -41,7 +41,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   baseSpeed: 10
-  maxBounces: 0
+  maxBounces: 1
   showTrajectory: 1
   trajectoryMaxBounces: 3
   clampTrajectoryToRemainingBounces: 1

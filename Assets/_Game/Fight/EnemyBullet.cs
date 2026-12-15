@@ -139,6 +139,14 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
         _isInitialized = true; 
     }
 
+    /// <summary>
+    /// 供分裂生成的子彈呼叫：在完全脫離母彈撞擊的那面牆之前，忽略與該碰撞體距離 0 的初始重疊，避免 wallPushOutOffset 過小時出生即自爆。
+    /// </summary>
+    public void IgnoreColliderUntilSeparated(Collider col)
+    {
+        _lastBouncedCollider = col;
+    }
+
     private void FixedUpdate()
     {
         if (!_isInitialized || _hasTerminated) return;

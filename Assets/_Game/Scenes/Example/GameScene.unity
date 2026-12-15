@@ -559,9 +559,6 @@ MonoBehaviour:
   - {fileID: 1680219785}
   ownedColliderMeshes:
   - {fileID: 1118448505}
-  bakedIntactRenderers: []
-  bakedIntactColliders: []
-  bakedSpriteColliderGo: {fileID: 0}
 --- !u!114 &5998106
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -574,7 +571,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac0806c46a062dd42b5a245b5fc2b0d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.FracturableObject
-  targetVisual: {fileID: 0}
   pattern: 0
   totalChunks: 25
   clusters: 2
@@ -810,6 +806,7 @@ MonoBehaviour:
   canBlockBullets: 1
   autoFixThinCollider: 1
   ignorePhaseLock: 0
+  activeLocksMonitor: None
   commandToExecute: {fileID: 11400000, guid: c4cfa6bbc73ae5743b0252f09aa60bae, type: 2}
   maxUsesPerPhase: 1
   OnExhausted:
@@ -831,6 +828,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   OnCommandExecuted:
+    m_PersistentCalls:
+      m_Calls: []
+  OnTurnPinStateChanged:
     m_PersistentCalls:
       m_Calls: []
 --- !u!54 &8033277
@@ -1190,7 +1190,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5dc0a260e7e38a84d8519dca5a1b37b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.SliceableObject
-  targetVisual: {fileID: 0}
   cutMaterial: {fileID: 0}
   maxSliceDepth: 4
   minSliceVolume: 0.0005
@@ -6836,6 +6835,7 @@ MonoBehaviour:
   canBlockBullets: 1
   autoFixThinCollider: 1
   ignorePhaseLock: 0
+  activeLocksMonitor: None
   commandToExecute: {fileID: 11400000, guid: c4c9c805b7bb17f4780aa195c663bd8e, type: 2}
   maxUsesPerPhase: 0
   OnExhausted:
@@ -6845,6 +6845,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   OnCommandExecuted:
+    m_PersistentCalls:
+      m_Calls: []
+  OnTurnPinStateChanged:
     m_PersistentCalls:
       m_Calls: []
 --- !u!54 &865035401
@@ -10006,7 +10009,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a83d2f7ae04ab6f4f99b0d85377be998, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  serializedBakingSet: {fileID: 11400000, guid: a20efb99b019be24097b68a77b8c8ab2, type: 2}
+  serializedBakingSet: {fileID: 0}
   sceneGUID: fe75f4cdb9c089a4c9090421ba5e4ce3
   obsoleteAsset: {fileID: 0}
   obsoleteCellSharedDataAsset: {fileID: 0}
@@ -10286,6 +10289,7 @@ MonoBehaviour:
   canBlockBullets: 1
   autoFixThinCollider: 1
   ignorePhaseLock: 0
+  activeLocksMonitor: None
   commandToExecute: {fileID: 11400000, guid: 94a302902e9f27c45bdd7c4e550706e1, type: 2}
   maxUsesPerPhase: 0
   OnExhausted:
@@ -10295,6 +10299,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   OnCommandExecuted:
+    m_PersistentCalls:
+      m_Calls: []
+  OnTurnPinStateChanged:
     m_PersistentCalls:
       m_Calls: []
 --- !u!54 &1224916889
@@ -18784,6 +18791,7 @@ MonoBehaviour:
   canBlockBullets: 1
   autoFixThinCollider: 1
   ignorePhaseLock: 0
+  activeLocksMonitor: None
   commandToExecute: {fileID: 0}
   maxUsesPerPhase: 0
   OnExhausted:
@@ -18793,6 +18801,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   OnCommandExecuted:
+    m_PersistentCalls:
+      m_Calls: []
+  OnTurnPinStateChanged:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1001 &8383757056226210755
