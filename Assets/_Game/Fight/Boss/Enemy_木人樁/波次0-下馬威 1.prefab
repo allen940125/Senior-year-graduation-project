@@ -104,6 +104,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8720329575467970321}
+  - {fileID: 1361499519476185860}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &64665784086816871
@@ -134,10 +135,102 @@ MonoBehaviour:
   warningPrefab: {fileID: 0}
   useAbsoluteTimeline: 1
   steps:
-  - pattern: {fileID: 4314334859295389659}
+  - pattern: {fileID: 6537201134372797810}
     delayBefore: 0
     triggerBossAnim: 0
     animCueKey: 
     animLeadTime: 0
     animHoldDuration: 0
     animAlignMode: 0
+--- !u!1 &5668924279817634874
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1361499519476185860}
+  - component: {fileID: 6537201134372797810}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1361499519476185860
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5668924279817634874}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3882232641607372702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6537201134372797810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5668924279817634874}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 161e39670ae967c468cfb9dfdf900fea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonPinTetherPattern
+  destroyOnFinish: 1
+  playsfx: 0
+  sfx:
+    audioClip: {fileID: 0}
+  sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
+  snapToWorldOrigin: 0
+  useWarning: 0
+  warningTime: 1
+  warningPrefab: {fileID: 0}
+  originMode: 0
+  selectionMode: 1
+  caramelLinkRadius: 3.8
+  targetButtonCount: 1
+  aimTrackDuration: 0.9
+  lockWarningDuration: 0.25
+  pinDurationPlayerTurns: 1
+  preventLastButtonDeadlock: 1
+  postLatchHoldDuration: 0.3
+  customBarrierPrefab: {fileID: 0}
+  defaultBarrierPhysics:
+    enableSolidBarrier: 1
+    barrierLayerName: Wall
+    barrierThickness: 0.28
+    barrierZDepth: 5
+    originEndPadding: 0.55
+    buttonExtraPadding: 0.15
+    pushPlayerOutOnLatch: 1
+    playerSafeClearance: 0.65
+  defaultVisualSettings:
+    lineMaterial: {fileID: 0}
+    tileTextureForChain: 1
+    textureTileScale: 1
+    telegraphWidth: 0.07
+    pinnedWidth: 0.28
+    trackingColor: {r: 1, g: 0.25, b: 0.2, a: 0.65}
+    lockWarningColorA: {r: 1, g: 0.92, b: 0.2, a: 0.95}
+    lockWarningColorB: {r: 1, g: 0.15, b: 0.15, a: 0.35}
+    pinnedColor: {r: 0.95, g: 0.65, b: 0.22, a: 1}
+    whipSegmentCount: 22
+    whipSnapDuration: 0.28
+    whipAmplitude: 0.42
+    whipWaveCount: 2.5
+    whipOscillationSpeed: 38

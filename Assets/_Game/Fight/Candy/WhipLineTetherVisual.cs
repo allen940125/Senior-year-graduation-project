@@ -57,6 +57,8 @@ public class WhipLineTetherVisual : PinTetherVisualBase
 {
     [SerializeField] private WhipVisualSettings settings = WhipVisualSettings.CreateDefault();
     [SerializeField] private int sortingOrder = 10;
+    [Tooltip("鎖鏈/預警線的世界 Z 座標（預設 -1.1，確保渲染於背景 Z=0 與按鈕 Z=-1 前方）")]
+    [SerializeField] private float visualZPosition = -1.1f;
 
     private LineRenderer _lineRenderer;
     private Material _runtimeFallbackMaterial;
@@ -136,8 +138,8 @@ public class WhipLineTetherVisual : PinTetherVisualBase
     {
         EnsureLineRenderer();
 
-        origin.z = 0f;
-        target.z = 0f;
+        origin.z = visualZPosition;
+        target.z = visualZPosition;
 
         _lineRenderer.startWidth = settings.pinnedWidth;
         _lineRenderer.endWidth = settings.pinnedWidth;
@@ -166,7 +168,7 @@ public class WhipLineTetherVisual : PinTetherVisualBase
                 float wave = Mathf.Sin(u * Mathf.PI * settings.whipWaveCount - pinnedElapsedTime * settings.whipOscillationSpeed)
                     * settings.whipAmplitude * envelope;
                 pt += perp * wave;
-                pt.z = 0f;
+                pt.z = visualZPosition;
                 _lineRenderer.SetPosition(i, pt);
             }
         }
@@ -255,8 +257,8 @@ public class WhipLineTetherVisual : PinTetherVisualBase
             return;
         }
 
-        origin.z = 0f;
-        target.z = 0f;
+        origin.z = visualZPosition;
+        target.z = visualZPosition;
 
         if (_lineRenderer.positionCount != 2)
         {

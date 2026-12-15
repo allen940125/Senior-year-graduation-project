@@ -833,6 +833,7 @@ MonoBehaviour:
   OnTurnPinStateChanged:
     m_PersistentCalls:
       m_Calls: []
+  canBeTargetedByBoss: 1
 --- !u!54 &8033277
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2971,6 +2972,10 @@ PrefabInstance:
     - target: {fileID: 247701790246473684, guid: 2b70d2b895355fc4a90ceff7f5b5ff57, type: 3}
       propertyPath: m_Name
       value: PlayerBaseHUDMoveButton Variant
+      objectReference: {fileID: 0}
+    - target: {fileID: 2961093038605653814, guid: 2b70d2b895355fc4a90ceff7f5b5ff57, type: 3}
+      propertyPath: canBeTargetedByBoss
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3852846174955805376, guid: 2b70d2b895355fc4a90ceff7f5b5ff57, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6850,6 +6855,7 @@ MonoBehaviour:
   OnTurnPinStateChanged:
     m_PersistentCalls:
       m_Calls: []
+  canBeTargetedByBoss: 1
 --- !u!54 &865035401
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -8690,6 +8696,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BossBaseHUDMoveButton Variant
       objectReference: {fileID: 0}
+    - target: {fileID: 2961093038605653814, guid: 424cd06ab5fa32649af7a55a8ca6cc39, type: 3}
+      propertyPath: canBeTargetedByBoss
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3852846174955805376, guid: 424cd06ab5fa32649af7a55a8ca6cc39, type: 3}
       propertyPath: m_LocalPosition.x
       value: 4.2
@@ -10304,6 +10314,7 @@ MonoBehaviour:
   OnTurnPinStateChanged:
     m_PersistentCalls:
       m_Calls: []
+  canBeTargetedByBoss: 1
 --- !u!54 &1224916889
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -18806,6 +18817,7 @@ MonoBehaviour:
   OnTurnPinStateChanged:
     m_PersistentCalls:
       m_Calls: []
+  canBeTargetedByBoss: 1
 --- !u!1001 &8383757056226210755
 PrefabInstance:
   m_ObjectHideFlags: 0

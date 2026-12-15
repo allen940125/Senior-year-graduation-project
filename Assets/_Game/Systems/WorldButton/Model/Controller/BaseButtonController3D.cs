@@ -18,9 +18,33 @@ public class BaseButtonController3D : InteractiveMetaEntity3D, IPointerClickHand
     [Header("★ 回合封印視覺事件")]
     public UnityEvent<bool> OnTurnPinStateChanged;
 
+    [Header("★ Boss 技能索敵設定")]
+    [Tooltip("是否允許被 Boss 鎖鏈/封印等技能鎖定（系統/暫停按鈕可取消勾選；同物件若掛有 MetaInteractiveHUD3D 或 MetaInteractiveShaderHUD3D 血條元件也會自動排除）")]
+    [SerializeField] private bool canBeTargetedByBoss = true;
+
     private static readonly object LegacyExternalLockSource = new object();
     private readonly object _debugPinToken = new object();
     private bool _wasTurnPinned = false;
+    private bool _hudChecked = false;
+    private bool _isHudEntity = false;
+
+    public bool CanBeTargetedByBoss => canBeTargetedByBoss;
+
+    public bool IsHudEntity
+    {
+        get
+        {
+            if (!_hudChecked)
+            {
+                _isHudEntity = TryGetComponent<MetaInteractiveHUD3D>(out _) ||
+                               TryGetComponent<MetaInteractiveShaderHUD3D>(out _);
+                _hudChecked = true;
+            }
+            return _isHudEntity;
+        }
+    }
+
+    public bool IsCombatTargetableButton => isActiveAndEnabled && canBeTargetedByBoss && !IsHudEntity;
 
     // ==========================================
     // ★ 相容介面：改由多來源互動鎖統一管理，避免外部呼叫彼此覆蓋

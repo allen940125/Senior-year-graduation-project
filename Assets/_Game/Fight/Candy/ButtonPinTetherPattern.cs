@@ -109,10 +109,13 @@ public class ButtonPinTetherPattern : AttackPatternBase
         List<BaseButtonController3D> targets = SelectTargetButtons(fallbackOrigin);
         if (targets.Count == 0)
         {
-            Debug.LogWarning($"[{name}] 場上找不到可鎖定的戰鬥按鈕，略過本次釘按鈕攻擊。", this);
+            Debug.Log($"<color=yellow>[{name}]</color> 場上找不到可鎖定的戰鬥按鈕 (ActiveButtons={BattlefieldRegistry.ActiveButtons.Count})，略過本次釘按鈕攻擊。", this);
             FinishPattern();
             yield break;
         }
+
+        string targetNames = JoinButtonNames(targets);
+        Debug.Log($"<color=#FFB347>[ButtonPinTetherPattern]</color> 開始瞄準按鈕 ({targets.Count} 顆): {targetNames}，預警 {aimTrackDuration + lockWarningDuration:F2}s", this);
 
         for (int i = 0; i < targets.Count; i++)
         {
@@ -173,6 +176,11 @@ public class ButtonPinTetherPattern : AttackPatternBase
             barrier.LatchAndPinTarget(pinDurationPlayerTurns, preventLastButtonDeadlock);
             latchedBarriers.Add(barrier);
             OnTargetButtonPinned?.Invoke(barrier, barrier.TargetButton);
+
+            if (barrier.TargetButton != null)
+            {
+                Debug.Log($"<color=#FF8C42>[ButtonPinTetherPattern]</color> 已將按鈕 [{barrier.TargetButton.name}] 釘死 {pinDurationPlayerTurns} 回合！", this);
+            }
         }
 
         _telegraphBarriers.Clear();
@@ -299,6 +307,23 @@ public class ButtonPinTetherPattern : AttackPatternBase
             candy => candy.IsCaramel);
     }
 
+    private static string JoinButtonNames(List<BaseButtonController3D> buttons)
+    {
+        if (buttons == null || buttons.Count == 0)
+        {
+            return "None";
+        }
+
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            if (buttons[i] == null) continue;
+            if (sb.Length > 0) sb.Append(", ");
+            sb.Append(buttons[i].name);
+        }
+        return sb.Length > 0 ? sb.ToString() : "None";
+    }
+
     private static void ShuffleList<T>(List<T> list)
     {
         for (int i = list.Count - 1; i > 0; i--)
@@ -344,7 +369,7 @@ public class ButtonPinTetherPattern : AttackPatternBase
             for (int i = 0; i < buttons.Count; i++)
             {
                 BaseButtonController3D btn = buttons[i];
-                if (btn == null || btn.IgnorePhaseLock) continue;
+                if (btn == null || !btn.IsCombatTargetableButton) continue;
                 Gizmos.DrawWireSphere(btn.transform.position, caramelLinkRadius);
             }
         }

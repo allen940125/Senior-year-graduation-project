@@ -189,7 +189,7 @@ public class BattlefieldRegistry : MonoBehaviour
         for (int i = 0; i < _buttons.Count; i++)
         {
             BaseButtonController3D btn = _buttons[i];
-            if (!btn.isActiveAndEnabled || btn.IgnorePhaseLock)
+            if (!btn.IsCombatTargetableButton)
             {
                 continue;
             }
@@ -218,7 +218,7 @@ public class BattlefieldRegistry : MonoBehaviour
         for (int i = 0; i < _buttons.Count; i++)
         {
             BaseButtonController3D btn = _buttons[i];
-            if (!btn.isActiveAndEnabled || btn.IgnorePhaseLock || btn == hypotheticalExcluded)
+            if (!btn.IsCombatTargetableButton || btn == hypotheticalExcluded)
             {
                 continue;
             }
@@ -234,7 +234,7 @@ public class BattlefieldRegistry : MonoBehaviour
 
     public static bool CanSafelyLockButtonClick(BaseButtonController3D target, int minRemainingUsable = 1)
     {
-        if (target == null || !target.isActiveAndEnabled || target.IgnorePhaseLock)
+        if (target == null || !target.IsCombatTargetableButton)
         {
             return false;
         }
@@ -501,7 +501,9 @@ public class BattlefieldRegistry : MonoBehaviour
 
             if (sb.Length > 0) sb.AppendLine();
             sb.Append(btn.name);
-            sb.Append(btn.IgnorePhaseLock ? " [System]" : " [Combat]");
+            sb.Append(btn.IsHudEntity
+                ? " [HUD-Excluded]"
+                : (btn.CanBeTargetedByBoss ? " [CombatTarget]" : " [NonTarget]"));
             sb.Append(" | Locks: ");
             sb.Append(btn.GetLockSummary());
         }
