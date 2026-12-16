@@ -105,6 +105,7 @@ Transform:
   m_Children:
   - {fileID: 8720329575467970321}
   - {fileID: 1361499519476185860}
+  - {fileID: 2010423441089783480}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &64665784086816871
@@ -143,6 +144,13 @@ MonoBehaviour:
     animHoldDuration: 0
     animAlignMode: 0
   - pattern: {fileID: 1343030695336749374}
+    delayBefore: 3
+    triggerBossAnim: 0
+    animCueKey: 
+    animLeadTime: 0
+    animHoldDuration: 0
+    animAlignMode: 0
+  - pattern: {fileID: 1078592869755671073}
     delayBefore: 5
     triggerBossAnim: 0
     animCueKey: 
@@ -219,7 +227,7 @@ MonoBehaviour:
   customBarrierPrefab: {fileID: 0}
   defaultBarrierPhysics:
     enableSolidBarrier: 1
-    barrierLayerName: Wall
+    barrierLayerName: PlayerButton
     barrierThickness: 0.28
     barrierZDepth: 5
     originEndPadding: 0.55
@@ -272,3 +280,85 @@ MonoBehaviour:
     zThickness: 2
     shapeRotationOffset: {x: 0, y: 0, z: 0}
   enableChainDebug: 1
+--- !u!1 &8275508085946709943
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2010423441089783480}
+  - component: {fileID: 1078592869755671073}
+  m_Layer: 0
+  m_Name: GameObject (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2010423441089783480
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8275508085946709943}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3882232641607372702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1078592869755671073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8275508085946709943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64f71eb624e39d44eafecbf40eddc09e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CaramelJarHarvestPattern
+  destroyOnFinish: 1
+  playsfx: 0
+  sfx:
+    audioClip: {fileID: 0}
+  sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
+  snapToWorldOrigin: 0
+  useWarning: 0
+  warningTime: 1
+  warningPrefab: {fileID: 0}
+  jarPrefab: {fileID: 3879891499712247490, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+  originMode: 0
+  customLandingPoint: {fileID: 0}
+  throwDuration: 0.45
+  throwArcHeight: 1.8
+  absorbDuration: 1.2
+  singleCaramelFlyDuration: 0.45
+  postAbsorbWindup: 0.4
+  postTriggerHoldDuration: 0.2
+  barrageTiers:
+  - tierName: "0 \u9846\u4FDD\u5E95"
+    minCaramels: 0
+    barragePatternPrefab: {fileID: 64665784086816871, guid: cad07013461e5e34b935223bd1cd866d, type: 3}
+  - tierName: "\u8F15\u5EA6\u5F37\u5316 (1~3\u9846)"
+    minCaramels: 1
+    barragePatternPrefab: {fileID: 64665784086816871, guid: 618f5b62972df5043bb0ae405f21836b, type: 3}
+  - tierName: "\u4E2D\u5EA6\u5F37\u5316 (4~7\u9846)"
+    minCaramels: 4
+    barragePatternPrefab: {fileID: 64665784086816871, guid: 970026223b4418544a34b2f3c432e0d4, type: 3}
+  - tierName: "\u6EFF\u8F09\u72C2\u66B4 (8\u9846\u4EE5\u4E0A)"
+    minCaramels: 8
+    barragePatternPrefab: {fileID: 64665784086816871, guid: c6200e0e31ea02144bdc99a889bccdfe, type: 3}
+  waitForBarrageToFinish: 1
+  enableHarvestDebug: 1

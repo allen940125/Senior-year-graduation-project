@@ -3700,7 +3700,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1913403208673973236, guid: 5edfd2937baf56145af55541fff13e7d, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3208192742516770528, guid: 5edfd2937baf56145af55541fff13e7d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6717,6 +6717,67 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6006eebd93aecaa40b242ec0a53b44bd, type: 3}
+--- !u!1001 &893641176
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4379214604229113282, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379214604229113282, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8406468819089139672, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_Name
+      value: CaramelHarvestJar
+      objectReference: {fileID: 0}
+    - target: {fileID: 8406468819089139672, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8ba0f361ef52f2f448b6f6d29e1d3ade, type: 3}
 --- !u!4 &896334569 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3882232641607372702, guid: 7eeca4fe6f1be0140a7556e199a465da, type: 3}
@@ -18709,3 +18770,4 @@ SceneRoots:
   - {fileID: 30767774}
   - {fileID: 5998103}
   - {fileID: 317815961}
+  - {fileID: 893641176}
