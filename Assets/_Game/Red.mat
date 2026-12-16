@@ -103,10 +103,10 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _MaxBound: 0.009744434
+    - _MaxBound: 0.0015588176
     - _MaxX: -0.5
     - _Metallic: 0
-    - _MinBound: -0.009744434
+    - _MinBound: -0.0015588176
     - _MinX: 0.51
     - _OcclusionStrength: 1
     - _Parallax: 0.005
