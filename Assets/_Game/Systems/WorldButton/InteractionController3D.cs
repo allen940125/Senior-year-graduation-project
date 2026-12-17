@@ -72,7 +72,7 @@ public class InteractionController3D : MonoBehaviour
 
     private void OnDisable()
     {
-        // 若被關閉當下玩家正抓著物件拖曳，強制安全放手（不觸發點擊與砸擊）
+        PointerService.Release(this); // 若被關閉當下玩家正抓著物件拖曳，強制安全放手（不觸發點擊與砸擊）
         CancelCurrentInteraction();
         _debugHitSuccess = false;
         currentTargetName = "None";
@@ -172,13 +172,45 @@ public class InteractionController3D : MonoBehaviour
         _currentClickable = null;
     }
 
+    // --- 互動式世界 UI 的優先級 ---
+    private RaycastHit _currentHit;
+    private readonly RaycastHit[] _hitBuf = new RaycastHit[16];
+
+    /// <summary>射線穿透所有可互動物件，先比層級權重（PointerPriorityTag，沒掛預設 WorldUI），權重相同才比距離。</summary>
+    private bool RaycastPrioritized(out RaycastHit best)
+    {
+        best = default;
+        int n = Physics.RaycastNonAlloc(_debugRay, _hitBuf, 100f, interactableLayer);
+        bool found = false;
+        int bestWeight = int.MinValue;
+        for (int i = 0; i < n; i++)
+        {
+            RaycastHit h = _hitBuf[i];
+            var tag = h.collider.GetComponentInParent<PointerPriorityTag>();
+            int w = PointerService.GetWeight(tag != null ? tag.layer : PointerLayers.WorldUI);
+            if (!found || w > bestWeight || (w == bestWeight && h.distance < best.distance))
+            {
+                best = h;
+                bestWeight = w;
+                found = true;
+            }
+        }
+        return found;
+    }
+
+    private void SyncPointerClaim()
+    {
+        if (_isDragging || _isRotating) PointerService.Claim(this, PointerLayers.WorldUI);
+        else PointerService.Release(this);
+    }
+
     private void Update()
     {
         if (Mouse.current == null) return;
 
         // 隨時更新偵錯射線
-        _debugRay = _mainCam.ScreenPointToRay(Mouse.current.position.ReadValue());
-        _debugHitSuccess = Physics.Raycast(_debugRay, out RaycastHit hit, 100f, interactableLayer);
+        PointerService.TryGetRay(out _debugRay, _mainCam);
+        _debugHitSuccess = RaycastPrioritized(out RaycastHit hit); _currentHit = hit;
         
         if (_debugHitSuccess)
         {
@@ -190,11 +222,16 @@ public class InteractionController3D : MonoBehaviour
             currentTargetName = "None";
         }
 
-        isDraggingMonitor = _isDragging;
+        isDraggingMonitor = _isDragging; SyncPointerClaim();
 
         // ★ 世界互動鎖：鎖定中、或剛解鎖的那一幀，都不處理任何拖曳 / 旋轉 / 點擊
         if (_lockSources.Count > 0) PruneDestroyedLockSources();
         if (_lockSources.Count > 0 || Time.frameCount == _unlockedFrame) return;
+
+        // ★ 優先級仲裁：UI / 拖曳物品等更高權重持有滑鼠時，不「開始」新的世界互動。
+        // 已經在拖 / 轉中的繼續處理，才能正常放開。
+        bool worldMayStart = PointerService.CanAct(PointerLayers.WorldUI, this);
+        if (!worldMayStart && !_isDragging && !_isRotating) return;
 
         HandleLeftClickAndDrag();
         HandleRightClickRotate();
@@ -204,11 +241,11 @@ public class InteractionController3D : MonoBehaviour
     {
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
-            _mouseDownPos = Mouse.current.position.ReadValue();
+            _mouseDownPos = PointerService.ScreenPosition;
             if (_debugHitSuccess)
             {
                 // 重新發射射線取得 Collider
-                Physics.Raycast(_debugRay, out RaycastHit hit, 100f, interactableLayer);
+                RaycastHit hit = _currentHit;
                 _currentDraggable = hit.collider.GetComponentInParent<IDragHandler3D>();
                 _currentClickable = hit.collider.GetComponentInParent<IPointerClickHandler>();
 
@@ -249,7 +286,7 @@ public class InteractionController3D : MonoBehaviour
             if (_isDragging && _currentDraggable != null)
             {
                 _currentDraggable.OnDragEnd();
-                if (Vector2.Distance(_mouseDownPos, Mouse.current.position.ReadValue()) < 5f)
+                if (Vector2.Distance(_mouseDownPos, PointerService.ScreenPosition) < 5f)
                 {
                     _currentClickable?.OnClick();
                 }
@@ -267,7 +304,7 @@ public class InteractionController3D : MonoBehaviour
         {
             if (_debugHitSuccess)
             {
-                Physics.Raycast(_debugRay, out RaycastHit hit, 100f, interactableLayer);
+                RaycastHit hit = _currentHit;
                 _currentRotatable = hit.collider.GetComponentInParent<IRotateHandler3D>();
                 if (_currentRotatable != null)
                 {

@@ -73,6 +73,8 @@ public class SlotItem : Slot, IPointerEnterHandler, IPointerExitHandler,IBeginDr
         _ghostRect = _dragGhost.GetComponent<RectTransform>();
         _ghostRect.sizeDelta = GetComponent<RectTransform>().sizeDelta;
         
+        PointerService.Claim(this, PointerLayers.DragItem);
+
         // 拖曳開始時，視為滑鼠移出，關閉浮動資訊
         OnPointerExit(eventData);
     }
@@ -82,12 +84,18 @@ public class SlotItem : Slot, IPointerEnterHandler, IPointerExitHandler,IBeginDr
         if (_dragGhost != null)
         {
             // 殘影無條件跟隨滑鼠
-            _ghostRect.position = Mouse.current.position.ReadValue();
+            _ghostRect.position = PointerService.ScreenPosition;
         }
+    }
+
+    private void OnDisable()
+    {
+        PointerService.Release(this);
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
+        PointerService.Release(this);
         if (_dragGhost != null)
         {
             Destroy(_dragGhost); // 銷毀殘影
@@ -107,7 +115,7 @@ public class SlotItem : Slot, IPointerEnterHandler, IPointerExitHandler,IBeginDr
     private void ExecuteDropToWorld()
     {
         // 1. 取得滑鼠的螢幕 2D 座標
-        Vector2 mousePos = Mouse.current.position.ReadValue();
+        Vector2 mousePos = PointerService.ScreenPosition;
 
         // 2. 座標轉換的數學關鍵：ScreenToWorldPoint 的 Z 值代表「目標平面距離攝影機有多遠」
         // 假設你的攝影機在 Z = -10，而你要把物品丟在 Z = 0 的平面，這個距離就是 10。

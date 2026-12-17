@@ -10147,7 +10147,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6609801465727653305, guid: 89cef4625244a8840acf009336947188, type: 3}
       insertIndex: -1
       addedObject: {fileID: 669643781}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1376877183433635412, guid: 89cef4625244a8840acf009336947188, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1476600597}
   m_SourcePrefab: {fileID: 100100000, guid: 89cef4625244a8840acf009336947188, type: 3}
 --- !u!1 &1256068779
 GameObject:
@@ -11572,6 +11575,24 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 69f4afacead9dcc448ed03ae2bcc0c28, type: 3}
+--- !u!1 &1476600591 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1376877183433635412, guid: 89cef4625244a8840acf009336947188, type: 3}
+  m_PrefabInstance: {fileID: 1227425553}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1476600597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476600591}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acb9e1da7d7c2734a8e870054210aa70, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PointerManager
+  config: {fileID: 11400000, guid: 73add2210914be147bd815f2d9011ce6, type: 2}
 --- !u!1 &1482092398
 GameObject:
   m_ObjectHideFlags: 0

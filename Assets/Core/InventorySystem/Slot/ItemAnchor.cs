@@ -84,16 +84,23 @@ namespace Game.UI
             _ghostRect = _dragGhost.GetComponent<RectTransform>();
             _ghostRect.sizeDelta = GetComponent<RectTransform>().sizeDelta;
             
+            PointerService.Claim(this, PointerLayers.DragItem);
             OnPointerExit(eventData); 
         }
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (_dragGhost != null) _ghostRect.position = Mouse.current.position.ReadValue();
+            if (_dragGhost != null) _ghostRect.position = PointerService.ScreenPosition;
+        }
+
+        private void OnDisable()
+        {
+            PointerService.Release(this);
         }
 
         public void OnEndDrag(PointerEventData eventData)
         {
+            PointerService.Release(this);
             if (_dragGhost != null) Destroy(_dragGhost);
             if (_storedData == null) return;
 
@@ -105,7 +112,7 @@ namespace Game.UI
 
         private void ExecuteDropToWorld()
         {
-            Vector2 mousePos = Mouse.current.position.ReadValue();
+            Vector2 mousePos = PointerService.ScreenPosition;
             float distanceToZZero = Mathf.Abs(Camera.main.transform.position.z);
             Vector3 worldPosition = Camera.main.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, distanceToZZero));
             worldPosition.z = 0f;

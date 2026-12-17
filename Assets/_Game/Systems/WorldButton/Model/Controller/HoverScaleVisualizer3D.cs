@@ -28,6 +28,7 @@ public class HoverScaleVisualizer3D : MonoBehaviour, IPointerEnterHandler, IPoin
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (!PointerService.CanAct(PointerLayers.WorldUI, this)) return;
         if (targetTransform != null)
         {
             targetTransform.localScale = hoverScale;
