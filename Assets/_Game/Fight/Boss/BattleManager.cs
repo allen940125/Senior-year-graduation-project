@@ -204,7 +204,7 @@ public class BattleManager : MonoBehaviour
             case BattleState.Win:
                 Debug.Log("玩家獲勝！");
                 TurnCoordinator?.NotifyBattleEnded(true);
-                GameManager.Instance.SceneTransitionManager.LoadScene(SceneType.MainMenuScene);
+                GameManager.Instance.SceneTransitionManager.LoadScene(SceneType.AdventureScene);
                 break;
 
             case BattleState.Lose:
