@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &100000000003100100
+--- !u!1 &200000000003100104
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,8 +8,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 100000000003200103}
-  - component: {fileID: 100000000003300106}
+  - component: {fileID: 200000000003200107}
+  - component: {fileID: 200000000003300110}
   m_Layer: 0
   m_Name: "\u6ce2\u6b212-\u7cd6\u8863\u96e8\u5e55"
   m_TagString: Untagged
@@ -17,31 +17,31 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &100000000003200103
+--- !u!4 &200000000003200107
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100000000003100100}
+  m_GameObject: {fileID: 200000000003100104}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 100000000003500112}
-  - {fileID: 100000000003800121}
-  - {fileID: 100000000004100130}
+  - {fileID: 200000000003500116}
+  - {fileID: 200000000003800125}
+  - {fileID: 200000000004100134}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &100000000003300106
+--- !u!114 &200000000003300110
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100000000003100100}
+  m_GameObject: {fileID: 200000000003100104}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa573eb8602e1cc49a338a1c5d6af074, type: 3}
@@ -63,28 +63,28 @@ MonoBehaviour:
   warningPrefab: {fileID: 0}
   useAbsoluteTimeline: 1
   steps:
-  - pattern: {fileID: 100000000003600115}
-    delayBefore: 0.3
+  - pattern: {fileID: 200000000003600119}
+    delayBefore: 0.4
     triggerBossAnim: 0
     animCueKey: 
     animLeadTime: 0
     animHoldDuration: 0
     animAlignMode: 0
-  - pattern: {fileID: 100000000003900124}
-    delayBefore: 3.8
+  - pattern: {fileID: 200000000003900128}
+    delayBefore: 3.6
     triggerBossAnim: 0
     animCueKey: 
     animLeadTime: 0
     animHoldDuration: 0
     animAlignMode: 0
-  - pattern: {fileID: 100000000004200133}
-    delayBefore: 7.2
+  - pattern: {fileID: 200000000004200137}
+    delayBefore: 6.8
     triggerBossAnim: 0
     animCueKey: 
     animLeadTime: 0
     animHoldDuration: 0
     animAlignMode: 0
---- !u!1 &100000000003400109
+--- !u!1 &200000000003400113
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -92,37 +92,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 100000000003500112}
-  - component: {fileID: 100000000003600115}
+  - component: {fileID: 200000000003500116}
+  - component: {fileID: 200000000003600119}
   m_Layer: 0
-  m_Name: "01_RandomRain"
+  m_Name: "01_SmallCandy_Rain_x8"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &100000000003500112
+--- !u!4 &200000000003500116
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100000000003400109}
+  m_GameObject: {fileID: 200000000003400113}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 100000000003200103}
+  m_Father: {fileID: 200000000003200107}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &100000000003600115
+--- !u!114 &200000000003600119
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100000000003400109}
+  m_GameObject: {fileID: 200000000003400113}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cdd2733aff9500f448224acc6c695b58, type: 3}
@@ -142,12 +142,12 @@ MonoBehaviour:
   useWarning: 0
   warningTime: 1
   warningPrefab: {fileID: 0}
-  bulletPrefab: {fileID: 8034763294956535289, guid: 67498a45952b4ba46a27c2153f590f74, type: 3}
-  baseSpeed: 4.0
-  spawnInterval: 0.14
+  bulletPrefab: {fileID: 8034763294956535289, guid: 12c9570cb9637a94eb47402108f54145, type: 3}
+  baseSpeed: 3.9
+  spawnInterval: 0.16
   patternDamageMultiplier: 1
   patternType: 4
-  bulletCount: 10
+  bulletCount: 8
   spawnAreaSize: {x: 10, y: 4}
   circleRadius: 0
   circleStartAngle: 0
@@ -157,7 +157,7 @@ MonoBehaviour:
   aimAtPlayer: 0
   fixedAngle: 270
   fireInwardToCenter: 0
---- !u!1 &100000000003700118
+--- !u!1 &200000000003700122
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -165,37 +165,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 100000000003800121}
-  - component: {fileID: 100000000003900124}
+  - component: {fileID: 200000000003800125}
+  - component: {fileID: 200000000003900128}
   m_Layer: 0
-  m_Name: "02_Shotgun_Follow"
+  m_Name: "02_BigCandy_Simple_x1"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &100000000003800121
+--- !u!4 &200000000003800125
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100000000003700118}
+  m_GameObject: {fileID: 200000000003700122}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 100000000003200103}
+  m_Father: {fileID: 200000000003200107}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &100000000003900124
+--- !u!114 &200000000003900128
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100000000003700118}
+  m_GameObject: {fileID: 200000000003700122}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cdd2733aff9500f448224acc6c695b58, type: 3}
@@ -216,21 +216,21 @@ MonoBehaviour:
   warningTime: 1
   warningPrefab: {fileID: 0}
   bulletPrefab: {fileID: 8034763294956535289, guid: 67498a45952b4ba46a27c2153f590f74, type: 3}
-  baseSpeed: 4.6
-  spawnInterval: 0.05
+  baseSpeed: 4.2
+  spawnInterval: 0.1
   patternDamageMultiplier: 1
-  patternType: 1
-  bulletCount: 5
+  patternType: 6
+  bulletCount: 1
   spawnAreaSize: {x: 5, y: 5}
   circleRadius: 0
   circleStartAngle: 0
-  spreadAngle: 60
+  spreadAngle: 90
   sniperSpreadAngle: 5
   useRandomDirection: 0
-  aimAtPlayer: 1
-  fixedAngle: 270
+  aimAtPlayer: 0
+  fixedAngle: 240
   fireInwardToCenter: 0
---- !u!1 &100000000004000127
+--- !u!1 &200000000004000131
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -238,8 +238,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 100000000004100130}
-  - component: {fileID: 100000000004200133}
+  - component: {fileID: 200000000004100134}
+  - component: {fileID: 200000000004200137}
   m_Layer: 0
   m_Name: "03_Jar_Harvest_Intro"
   m_TagString: Untagged
@@ -247,28 +247,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &100000000004100130
+--- !u!4 &200000000004100134
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100000000004000127}
+  m_GameObject: {fileID: 200000000004000131}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 100000000003200103}
+  m_Father: {fileID: 200000000003200107}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &100000000004200133
+--- !u!114 &200000000004200137
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100000000004000127}
+  m_GameObject: {fileID: 200000000004000131}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 64f71eb624e39d44eafecbf40eddc09e, type: 3}
