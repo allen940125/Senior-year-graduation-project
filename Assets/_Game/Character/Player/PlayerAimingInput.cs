@@ -26,8 +26,8 @@ namespace GameFramework.Actors
         {
             if (Mouse.current == null || _mainCamera == null) return;
 
-            Vector2 mouseScreenPosition = Mouse.current.position.ReadValue();
-            Ray ray = _mainCamera.ScreenPointToRay(mouseScreenPosition);
+            
+            if (!PointerService.TryGetRay(out Ray ray, _mainCamera)) return;
             
             bool hasHit = false;
             Vector3 targetPosition = Vector3.zero;

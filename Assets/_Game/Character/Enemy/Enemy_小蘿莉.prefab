@@ -1623,7 +1623,49 @@ MonoBehaviour:
     healthThreshold: 0
     waveList:
     - note: 
-      patternPrefab: {fileID: 4989275966189868475, guid: 94259785f9b5c9a44a76d1ae69342884, type: 3}
+      patternPrefab: {fileID: 100000000000100010, guid: 93f6454f081cd4c45a9d3ad66af76e39, type: 3}
+      delayBeforeNext: 0
+  - label: 
+    healthThreshold: 0
+    waveList:
+    - note: 
+      patternPrefab: {fileID: 100000000001900064, guid: 4642cf8cee2e24f428a724f5302801fc, type: 3}
+      delayBeforeNext: 0
+  - label: 
+    healthThreshold: 0
+    waveList:
+    - note: 
+      patternPrefab: {fileID: 100000000003100100, guid: 49ae881e10f8d0842aa161847ba1bc56, type: 3}
+      delayBeforeNext: 0
+  - label: 
+    healthThreshold: 0
+    waveList:
+    - note: 
+      patternPrefab: {fileID: 100000000004300136, guid: 4e66a2e8e317b694184e4c2bfb31617c, type: 3}
+      delayBeforeNext: 0
+  - label: 
+    healthThreshold: 0
+    waveList:
+    - note: 
+      patternPrefab: {fileID: 100000000005800181, guid: 2e61fe31a745f9341aad8c13528077e5, type: 3}
+      delayBeforeNext: 0
+  - label: 
+    healthThreshold: 0
+    waveList:
+    - note: 
+      patternPrefab: {fileID: 100000000007300226, guid: 5bb3c77140a1d0649b83f52335f55a22, type: 3}
+      delayBeforeNext: 0
+  - label: 
+    healthThreshold: 0
+    waveList:
+    - note: 
+      patternPrefab: {fileID: 100000000009100280, guid: b5919df9b2585f94ab86d0220aa1a06c, type: 3}
+      delayBeforeNext: 0
+  - label: 
+    healthThreshold: 0
+    waveList:
+    - note: 
+      patternPrefab: {fileID: 100000000010900334, guid: fed56fb75187c37449c597fe62671723, type: 3}
       delayBeforeNext: 0
   _currentPhase: 1
   _phaseTimerDisplay: 0

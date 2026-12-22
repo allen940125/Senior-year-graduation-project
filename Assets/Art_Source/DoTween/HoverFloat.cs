@@ -65,6 +65,7 @@ public class HoverFloat : MonoBehaviour
     private void OnMouseEnter()
     {
         if (IsButtonLocked()) return;
+        if (!PointerService.CanAct(PointerLayers.WorldUI, this)) return;
         TweenOffset(floatHeight, enterDuration, enterEase);
     }
 
@@ -77,6 +78,7 @@ public class HoverFloat : MonoBehaviour
     private void OnMouseDown()
     {
         if (IsButtonLocked()) return;
+        if (!PointerService.CanAct(PointerLayers.WorldUI, this)) return;
         // ★ 安全檢查：只有在 clickParticle 有被賦值的情況下才執行特效
         if (clickParticle != null) 
         {
