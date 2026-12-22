@@ -373,15 +373,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
       propertyPath: lineColor.b
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
       propertyPath: lineColor.g
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
       propertyPath: lineColor.r
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929464704113139831, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929464704113139831, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929464704113139831, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929464704113139831, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.g
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -75,6 +75,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bac93eebb11a69b4d8d9e2b2be0f9381, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HomingMissile
+  useTransformScale: 0
   missileData: {fileID: 11400000, guid: 0f7a9e9d7d15b2d44b5c125510405a0f, type: 2}
   rotationSmoothSpeed: 15
 --- !u!114 &7731652204730760309

@@ -74,7 +74,7 @@ MonoBehaviour:
   visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   onlyShowCenterAimLine: 1
   aimLineLength: 25
-  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
+  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 1}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
   sfxEveryBurst: 1
   bossAnimEveryBurst: 1
@@ -152,7 +152,7 @@ MonoBehaviour:
   visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   onlyShowCenterAimLine: 1
   aimLineLength: 25
-  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
+  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 1}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
   sfxEveryBurst: 1
   bossAnimEveryBurst: 1
@@ -322,7 +322,7 @@ MonoBehaviour:
   visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   onlyShowCenterAimLine: 1
   aimLineLength: 25
-  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
+  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 1}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
   sfxEveryBurst: 1
   bossAnimEveryBurst: 1
@@ -400,7 +400,7 @@ MonoBehaviour:
   visualizerPrefab: {fileID: 8094486726611283388, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   onlyShowCenterAimLine: 1
   aimLineLength: 25
-  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
+  trackingColor: {r: 1, g: 0.2, b: 0.2, a: 1}
   lockedColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
   sfxEveryBurst: 1
   bossAnimEveryBurst: 1

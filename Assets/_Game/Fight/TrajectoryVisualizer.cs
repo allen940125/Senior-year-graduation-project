@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[ExecuteAlways]
 [RequireComponent(typeof(LineRenderer))]
 public class TrajectoryVisualizer : MonoBehaviour
 {
@@ -27,6 +28,22 @@ public class TrajectoryVisualizer : MonoBehaviour
         SetupLineRenderer();
     }
 
+    private void OnValidate()
+    {
+        if (_lineRenderer == null)
+            _lineRenderer = GetComponent<LineRenderer>();
+
+        if (_lineRenderer == null) return;
+
+        _lineRenderer.startWidth = lineWidth;
+        _lineRenderer.endWidth = lineWidth;
+        _lineRenderer.startColor = lineColor;
+        _lineRenderer.endColor = lineColor;
+
+        if (lineMaterial != null && _lineRenderer.sharedMaterial != lineMaterial)
+            _lineRenderer.sharedMaterial = lineMaterial;
+    }
+
     private void SetupLineRenderer()
     {
         if (_lineRenderer == null) return;
@@ -35,9 +52,9 @@ public class TrajectoryVisualizer : MonoBehaviour
         _lineRenderer.startWidth = lineWidth;
         _lineRenderer.endWidth = lineWidth;
 
-        // 若多條線共用同一份 Material 資產，改用 .material 避免互相影響；
-        // 若想省 Draw Call 並用 MaterialPropertyBlock，則改在 Shader 裡吃自訂屬性。
-        if (lineMaterial != null) _lineRenderer.material = lineMaterial;
+        // Edit Mode 下用 sharedMaterial 避免每次改動都在場景生成多餘材質實例
+        if (lineMaterial != null)
+            _lineRenderer.sharedMaterial = lineMaterial;
 
         _lineRenderer.textureMode = LineTextureMode.Tile;
         _lineRenderer.startColor = lineColor;
@@ -50,11 +67,12 @@ public class TrajectoryVisualizer : MonoBehaviour
         if (_lineRenderer == null || !_lineRenderer.enabled || Mathf.Approximately(scrollSpeed, 0f))
             return;
 
+        // 只有在 Play Mode 才自動捲動貼圖，避免 Edit Mode 一直改動材質狀態
+        if (!Application.isPlaying) return;
+
         _scrollOffset += scrollSpeed * Time.deltaTime;
-        // 讓 offset 維持在合理範圍內，避免長時間運行浮點數過大
         _scrollOffset = Mathf.Repeat(_scrollOffset, 100f);
 
-        // 依賴材質支援 _BaseMap（URP）或 _MainTex（Built-in），若自訂 Shader 屬性不同可再調整
         var mat = _lineRenderer.material;
         if (mat.HasProperty("_BaseMap"))
             mat.SetTextureOffset("_BaseMap", new Vector2(_scrollOffset, 0f));

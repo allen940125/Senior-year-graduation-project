@@ -326,12 +326,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BulletSpawnResidueOnWallHit
   triggerOnTerminalHitOnly: 1
   residuePrefab: {fileID: 2471938001214697084, guid: aad9839267729ce4288a64d39a10e207, type: 3}
+  spawnCountRange: {x: 4, y: 7}
   wallSkinOffset: 0.15
-  popOutDistanceRange: {x: 0.45, y: 0.85}
-  popOutAngleJitter: 22
-  popOutDuration: 0.22
-  clampPopAgainstObstacles: 1
-  obstacleCheckRadius: 0.25
+  burstSpeedRange: {x: 3.5, y: 7.5}
+  spreadHalfAngle: 65
 --- !u!1001 &4751410196810599442
 PrefabInstance:
   m_ObjectHideFlags: 0

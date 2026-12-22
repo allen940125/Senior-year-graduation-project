@@ -280,6 +280,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba49f7d5b267131448dd8bbf68318356, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBullet
+  useTransformScale: 0
   bulletData: {fileID: 11400000, guid: ff5b1d361c4d88b4c9bd3b704e79d3c0, type: 2}
   enableDeepDebug: 0
   stats:
