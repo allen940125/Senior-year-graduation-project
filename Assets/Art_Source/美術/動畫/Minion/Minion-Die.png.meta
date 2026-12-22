@@ -126,7 +126,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 28
+        width: 34
         height: 43
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -146,9 +146,9 @@ TextureImporter:
       name: Minion-Die_1
       rect:
         serializedVersion: 2
-        x: 28
+        x: 34
         y: 0
-        width: 28
+        width: 34
         height: 43
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -168,7 +168,7 @@ TextureImporter:
       name: Minion-Die_2
       rect:
         serializedVersion: 2
-        x: 56
+        x: 68
         y: 0
         width: 34
         height: 43
@@ -190,9 +190,9 @@ TextureImporter:
       name: Minion-Die_3
       rect:
         serializedVersion: 2
-        x: 90
+        x: 102
         y: 0
-        width: 30
+        width: 34
         height: 43
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -212,9 +212,9 @@ TextureImporter:
       name: Minion-Die_4
       rect:
         serializedVersion: 2
-        x: 120
+        x: 136
         y: 0
-        width: 31
+        width: 34
         height: 43
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -234,9 +234,9 @@ TextureImporter:
       name: Minion-Die_5
       rect:
         serializedVersion: 2
-        x: 151
+        x: 170
         y: 0
-        width: 32
+        width: 34
         height: 43
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -266,7 +266,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries:
       - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":6.0,"y":1.0},"gridSpriteSize":{"x":30.0,"y":43.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":7.0,"y":1.0},"gridSpriteSize":{"x":34.0,"y":43.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       Minion-Die_0: 3609876805553180467
       Minion-Die_1: 6407688229325841997
