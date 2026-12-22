@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: PointerPriorityConfig
   m_EditorClassIdentifier: Assembly-CSharp::PointerPriorityConfig
   entries:
-  - layer: UI
-    weight: 50
   - layer: DragItem
     weight: 100
+  - layer: UI
+    weight: 50
+  - layer: WorldUI
+    weight: 30
   - layer: World
     weight: 10
   activeClaim: None
