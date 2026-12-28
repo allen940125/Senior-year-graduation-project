@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 
 public class InteractionController3D : MonoBehaviour
 {
+    private const float ClickDragThresholdPixels = 5f;
+
     [Header("基礎設定")]
     [SerializeField] private LayerMask interactableLayer;
     [SerializeField] private float rotationSpeed = 0.5f;
@@ -30,10 +32,13 @@ public class InteractionController3D : MonoBehaviour
     private IDragHandler3D _currentDraggable;
     private IRotateHandler3D _currentRotatable;
     private IPointerClickHandler _currentClickable;
+    private IPointerHoverHandler3D _currentHovered;
+    private IPointerPressHandler3D _currentPressable;
     
     private Plane _dragPlane;
     private bool _isDragging = false;
     private bool _isRotating = false;
+    private bool _hasExceededClickThreshold = false;
     private Vector2 _mouseDownPos;
     private bool _subscribedToEvents = false;
 
@@ -74,6 +79,7 @@ public class InteractionController3D : MonoBehaviour
     {
         PointerService.Release(this); // 若被關閉當下玩家正抓著物件拖曳，強制安全放手（不觸發點擊與砸擊）
         CancelCurrentInteraction();
+        ClearHover();
         _debugHitSuccess = false;
         currentTargetName = "None";
     }
@@ -113,8 +119,12 @@ public class InteractionController3D : MonoBehaviour
             bool wasUnlocked = _lockSources.Count == 0;
             _lockSources.Add(evt.Source);
 
-            // 剛進入鎖定：把玩家手上正在拖 / 轉的東西安全放掉（不觸發點擊與砸擊）
-            if (wasUnlocked) CancelCurrentInteraction();
+            // 剛進入鎖定：把玩家手上正在拖 / 轉 / 懸停的東西安全放掉（不觸發點擊與砸擊）
+            if (wasUnlocked)
+            {
+                CancelCurrentInteraction();
+                ClearHover();
+            }
         }
         else if (_lockSources.Remove(evt.Source) && _lockSources.Count == 0)
         {
@@ -164,12 +174,64 @@ public class InteractionController3D : MonoBehaviour
             _currentDraggable.OnDragCancel();
         }
 
+        ReleaseCurrentPressable();
+
         _isDragging = false;
         _isRotating = false;
+        _hasExceededClickThreshold = false;
         isDraggingMonitor = false;
         _currentDraggable = null;
         _currentRotatable = null;
         _currentClickable = null;
+    }
+
+    private void ReleaseCurrentPressable()
+    {
+        if (_currentPressable != null)
+        {
+            if (!(_currentPressable is Object unityObj && unityObj == null))
+            {
+                _currentPressable.OnPointerUp();
+            }
+            _currentPressable = null;
+        }
+    }
+
+    private void ClearHover()
+    {
+        if (_currentHovered != null)
+        {
+            if (!(_currentHovered is Object unityObj && unityObj == null))
+            {
+                _currentHovered.OnHoverExit();
+            }
+            _currentHovered = null;
+        }
+    }
+
+    private void UpdateHover()
+    {
+        // 正在進行實際拖曳（超過點擊門檻）或旋轉時，取消懸停視覺
+        if ((_isDragging && _hasExceededClickThreshold) || _isRotating)
+        {
+            ClearHover();
+            return;
+        }
+
+        IPointerHoverHandler3D nextHovered = _debugHitSuccess
+            ? _currentHit.collider.GetComponentInParent<IPointerHoverHandler3D>()
+            : null;
+
+        if (_currentHovered is Object oldUnityObj && oldUnityObj == null)
+        {
+            _currentHovered = null;
+        }
+
+        if (ReferenceEquals(nextHovered, _currentHovered)) return;
+
+        _currentHovered?.OnHoverExit();
+        _currentHovered = nextHovered;
+        _currentHovered?.OnHoverEnter();
     }
 
     // --- 互動式世界 UI 的優先級 ---
@@ -224,14 +286,31 @@ public class InteractionController3D : MonoBehaviour
 
         isDraggingMonitor = _isDragging; SyncPointerClaim();
 
-        // ★ 世界互動鎖：鎖定中、或剛解鎖的那一幀，都不處理任何拖曳 / 旋轉 / 點擊
+        // ★ 世界互動鎖：鎖定中、或剛解鎖的那一幀，都不處理任何拖曳 / 旋轉 / 點擊 / 懸停
         if (_lockSources.Count > 0) PruneDestroyedLockSources();
-        if (_lockSources.Count > 0 || Time.frameCount == _unlockedFrame) return;
+        if (_lockSources.Count > 0 || Time.frameCount == _unlockedFrame)
+        {
+            ClearHover();
+            return;
+        }
 
         // ★ 優先級仲裁：UI / 拖曳物品等更高權重持有滑鼠時，不「開始」新的世界互動。
         // 已經在拖 / 轉中的繼續處理，才能正常放開。
         bool worldMayStart = PointerService.CanAct(PointerLayers.WorldUI, this);
-        if (!worldMayStart && !_isDragging && !_isRotating) return;
+        if (!worldMayStart && !_isDragging && !_isRotating)
+        {
+            ClearHover();
+            return;
+        }
+
+        if (worldMayStart)
+        {
+            UpdateHover();
+        }
+        else
+        {
+            ClearHover();
+        }
 
         HandleLeftClickAndDrag();
         HandleRightClickRotate();
@@ -242,12 +321,17 @@ public class InteractionController3D : MonoBehaviour
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
             _mouseDownPos = PointerService.ScreenPosition;
+            _hasExceededClickThreshold = false;
+
             if (_debugHitSuccess)
             {
                 // 重新發射射線取得 Collider
                 RaycastHit hit = _currentHit;
                 _currentDraggable = hit.collider.GetComponentInParent<IDragHandler3D>();
                 _currentClickable = hit.collider.GetComponentInParent<IPointerClickHandler>();
+                _currentPressable = hit.collider.GetComponentInParent<IPointerPressHandler3D>();
+
+                _currentPressable?.OnPointerDown();
 
                 if (_currentDraggable != null)
                 {
@@ -269,6 +353,15 @@ public class InteractionController3D : MonoBehaviour
 
         if (_isDragging && Mouse.current.leftButton.isPressed)
         {
+            // 一旦移動超過點擊門檻，視為拖曳並釋放按壓/懸停狀態
+            if (!_hasExceededClickThreshold &&
+                Vector2.Distance(_mouseDownPos, PointerService.ScreenPosition) >= ClickDragThresholdPixels)
+            {
+                _hasExceededClickThreshold = true;
+                ReleaseCurrentPressable();
+                ClearHover();
+            }
+
             if (_dragPlane.Raycast(_debugRay, out float enter))
             {
                 Vector3 hitPoint = _debugRay.GetPoint(enter);
@@ -283,15 +376,28 @@ public class InteractionController3D : MonoBehaviour
 
         if (Mouse.current.leftButton.wasReleasedThisFrame)
         {
+            bool isClick = Vector2.Distance(_mouseDownPos, PointerService.ScreenPosition) < ClickDragThresholdPixels;
+
+            ReleaseCurrentPressable();
+
             if (_isDragging && _currentDraggable != null)
             {
                 _currentDraggable.OnDragEnd();
-                if (Vector2.Distance(_mouseDownPos, PointerService.ScreenPosition) < 5f)
+                if (isClick)
                 {
                     _currentClickable?.OnClick();
                 }
                 _isDragging = false;
+                _hasExceededClickThreshold = false;
                 _currentDraggable = null;
+                _currentClickable = null;
+            }
+            else if (_currentClickable != null)
+            {
+                if (isClick)
+                {
+                    _currentClickable.OnClick();
+                }
                 _currentClickable = null;
             }
         }
@@ -309,6 +415,7 @@ public class InteractionController3D : MonoBehaviour
                 if (_currentRotatable != null)
                 {
                     _isRotating = true;
+                    ClearHover();
                     // 直接透過介面呼叫，絕對不使用 as 進行實體轉型！
                     _currentRotatable.OnRotateStart(hit.point);
                 }
@@ -367,6 +474,20 @@ public class InteractionController3D : MonoBehaviour
 public interface IPointerClickHandler
 {
     void OnClick();
+}
+
+// --- 3D 滑鼠懸停行為合約 ---
+public interface IPointerHoverHandler3D
+{
+    void OnHoverEnter();
+    void OnHoverExit();
+}
+
+// --- 3D 滑鼠按壓行為合約 ---
+public interface IPointerPressHandler3D
+{
+    void OnPointerDown();
+    void OnPointerUp();
 }
 
 // --- 3D 拖曳行為合約 ---

@@ -26,19 +26,38 @@ namespace Game.UI
         [SerializeField] GameObject sfxVolumeSlider;
         [SerializeField] GameObject uiVolumeSlider;
 
+        [Header("頁面切換")]
+        [SerializeField] private GameObject mainPageRoot;
+        [SerializeField] private GameObject subPagesRoot;
+        [SerializeField] private GameObject graphicsSubPage;
+        [SerializeField] private GameObject soundSubPage;
+        [SerializeField] private GameObject controlsSubPage;
+
+        [Header("操作介面")]
+        [SerializeField] private Toggle autoPlayDialogueToggle;
+
         protected override void Awake()
         {
             base.Awake();
 
-            GameManager.Instance.MainGameEvent.Send(new CursorToggledEvent() { ShowCursor = true });
+            if (GameManager.Instance != null && GameManager.Instance.MainGameEvent != null)
+            {
+                GameManager.Instance.MainGameEvent.Send(new CursorToggledEvent() { ShowCursor = true });
+            }
             
             // 初始化音樂界面數值
             InitializeSoundMenu();
+
+            // 初始化操作介面
+            InitializeControlsMenu();
 
             // 設定通用按鈕
             InitializeCommonButtons();
             // 設定類別按鈕
             InitializeCategoryButtons();
+
+            // 預設顯示主設定頁
+            ShowMainPage();
         }
 
         protected override void Start()
@@ -49,7 +68,10 @@ namespace Game.UI
         protected override void OnDestroy()
         {
             base.OnDestroy();
-            GameManager.Instance.MainGameEvent.Send(new CursorToggledEvent() { ShowCursor = false });
+            if (GameManager.Instance != null && GameManager.Instance.MainGameEvent != null)
+            {
+                GameManager.Instance.MainGameEvent.Send(new CursorToggledEvent() { ShowCursor = false });
+            }
         }
 
         /// <summary>
@@ -57,19 +79,57 @@ namespace Game.UI
         /// </summary>
         void InitializeSoundMenu()
         {
-            //更新音效數值Text
-            OnMasterVolumeChanged(AudioManager.Instance.MasterVolume);
-            OnAmbientVolumeChanged(AudioManager.Instance.AmbientVolume);
-            OnMusicVolumeChanged(AudioManager.Instance.MusicVolume);
-            OnSFXVolumeChanged(AudioManager.Instance.SFXVolume);
-            OnUIVolumeChanged(AudioManager.Instance.UIVolume);
+            if (AudioManager.Instance == null) return;
 
-            // 添加滑輪變化監聽器
-            masterVolumeSlider.GetComponentInChildren<Slider>().onValueChanged.AddListener(OnMasterVolumeChanged);
-            ambientVolumeSlider.GetComponentInChildren<Slider>().onValueChanged.AddListener(OnAmbientVolumeChanged);
-            musicVolumeSlider.GetComponentInChildren<Slider>().onValueChanged.AddListener(OnMusicVolumeChanged);
-            sfxVolumeSlider.GetComponentInChildren<Slider>().onValueChanged.AddListener(OnSFXVolumeChanged);
-            uiVolumeSlider.GetComponentInChildren<Slider>().onValueChanged.AddListener(OnUIVolumeChanged);
+            BindVolumeSlider(masterVolumeSlider, AudioManager.Instance.MasterVolume, OnMasterVolumeChanged);
+            BindVolumeSlider(ambientVolumeSlider, AudioManager.Instance.AmbientVolume, OnAmbientVolumeChanged);
+            BindVolumeSlider(musicVolumeSlider, AudioManager.Instance.MusicVolume, OnMusicVolumeChanged);
+            BindVolumeSlider(sfxVolumeSlider, AudioManager.Instance.SFXVolume, OnSFXVolumeChanged);
+            BindVolumeSlider(uiVolumeSlider, AudioManager.Instance.UIVolume, OnUIVolumeChanged);
+        }
+
+        private void BindVolumeSlider(GameObject sliderObj, float initialValue, UnityEngine.Events.UnityAction<float> onChanged)
+        {
+            if (sliderObj == null) return;
+
+            Slider slider = sliderObj.GetComponentInChildren<Slider>();
+            if (slider != null)
+            {
+                slider.SetValueWithoutNotify(initialValue);
+                slider.onValueChanged.AddListener(onChanged);
+            }
+
+            UpdateVolumeText(sliderObj, initialValue);
+        }
+
+        private void UpdateVolumeText(GameObject sliderObj, float value)
+        {
+            if (sliderObj == null) return;
+
+            Transform volumeTransform = sliderObj.transform.Find("Text_Volume");
+            if (volumeTransform == null) return;
+
+            TMP_Text volume = volumeTransform.GetComponent<TMP_Text>();
+            if (volume == null) return;
+
+            int percentage = Mathf.RoundToInt(value * 100);
+            volume.text = percentage + "%";
+        }
+
+        private void InitializeControlsMenu()
+        {
+            if (autoPlayDialogueToggle != null)
+            {
+                autoPlayDialogueToggle.onValueChanged.AddListener(OnAutoPlayDialogueToggleChanged);
+            }
+        }
+
+        private void OnAutoPlayDialogueToggleChanged(bool isOn)
+        {
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayUISound(audio_NormalBtn);
+            }
         }
 
         /// <summary>
@@ -77,9 +137,9 @@ namespace Game.UI
         /// </summary>
         void InitializeCommonButtons()
         {
-            applicationButton.onClick.AddListener(OnApplicationButtonClicked);
-            closeButton.onClick.AddListener(OnCloseButtonClicked);
-            returnToMainMenuButton.onClick.AddListener(OnReturnToMainMenuButtonClicked);
+            if (applicationButton != null) applicationButton.onClick.AddListener(OnApplicationButtonClicked);
+            if (closeButton != null) closeButton.onClick.AddListener(OnCloseButtonClicked);
+            if (returnToMainMenuButton != null) returnToMainMenuButton.onClick.AddListener(OnReturnToMainMenuButtonClicked);
         }
 
         /// <summary>
@@ -87,9 +147,27 @@ namespace Game.UI
         /// </summary>
         void InitializeCategoryButtons()
         {
-            graphicsTabButton.onClick.AddListener(OnGraphicsTabButtonClicked);
-            soundTabButton.onClick.AddListener(OnSoundTabButtonClicked);
-            controlsTabButton.onClick.AddListener(OnControlsTabButtonClicked);
+            if (graphicsTabButton != null) graphicsTabButton.onClick.AddListener(OnGraphicsTabButtonClicked);
+            if (soundTabButton != null) soundTabButton.onClick.AddListener(OnSoundTabButtonClicked);
+            if (controlsTabButton != null) controlsTabButton.onClick.AddListener(OnControlsTabButtonClicked);
+        }
+
+        private void ShowMainPage()
+        {
+            if (mainPageRoot != null) mainPageRoot.SetActive(true);
+            if (subPagesRoot != null) subPagesRoot.SetActive(false);
+            if (graphicsSubPage != null) graphicsSubPage.SetActive(false);
+            if (soundSubPage != null) soundSubPage.SetActive(false);
+            if (controlsSubPage != null) controlsSubPage.SetActive(false);
+        }
+
+        private void ShowSubPage(GameObject targetSubPage)
+        {
+            if (mainPageRoot != null) mainPageRoot.SetActive(false);
+            if (subPagesRoot != null) subPagesRoot.SetActive(true);
+            if (graphicsSubPage != null) graphicsSubPage.SetActive(targetSubPage == graphicsSubPage);
+            if (soundSubPage != null) soundSubPage.SetActive(targetSubPage == soundSubPage);
+            if (controlsSubPage != null) controlsSubPage.SetActive(targetSubPage == controlsSubPage);
         }
 
         //設定通用按鈕
@@ -97,101 +175,98 @@ namespace Game.UI
         void OnApplicationButtonClicked()
         {
             Debug.Log("Click OnApplicationButtonClicked");
-            AudioManager.Instance.PlayUISound(audio_NormalBtn);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayUISound(audio_NormalBtn);
         }
 
         void OnCloseButtonClicked()
         {
             Debug.Log("Click OnCloseButtonClicked");
-            AudioManager.Instance.PlayUISound(audio_NormalBtn);
-            RequestClose();
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayUISound(audio_NormalBtn);
+
+            if (subPagesRoot != null && subPagesRoot.activeSelf)
+            {
+                ShowMainPage();
+            }
+            else
+            {
+                RequestClose();
+            }
         }
 
         void OnReturnToMainMenuButtonClicked()
         {
             Debug.Log("Click OnReturnToMainMenuButtonClicked");
-            AudioManager.Instance.PlayUISound(audio_NormalBtn);
-            GameManager.Instance.SceneTransitionManager.LoadScene(SceneType.MainMenuScene);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayUISound(audio_NormalBtn);
+            if (GameManager.Instance != null && GameManager.Instance.SceneTransitionManager != null)
+            {
+                GameManager.Instance.SceneTransitionManager.LoadScene(SceneType.MainMenuScene);
+            }
         }
 
         //設定類別按鈕
         void OnGraphicsTabButtonClicked()
         {
             Debug.Log("Click OnGraphicsTabButtonClicked");
-            AudioManager.Instance.PlayUISound(audio_NormalBtn);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayUISound(audio_NormalBtn);
+            ShowSubPage(graphicsSubPage);
         }
 
         void OnSoundTabButtonClicked()
         {
             Debug.Log("Click OnSoundTabButtonClicked");
-            AudioManager.Instance.PlayUISound(audio_NormalBtn);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayUISound(audio_NormalBtn);
+            ShowSubPage(soundSubPage);
         }
 
         void OnControlsTabButtonClicked()
         {
             Debug.Log("Click OnControlsTabButtonClicked");
-            AudioManager.Instance.PlayUISound(audio_NormalBtn);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayUISound(audio_NormalBtn);
+            ShowSubPage(controlsSubPage);
         }
 
         //設定音效界面
         void OnMasterVolumeChanged(float value)
         {
-            AudioManager.Instance.MasterVolume = value;
-            
-            masterVolumeSlider.GetComponentInChildren<Slider>().value = value;
-            //設置音效數值Text
-            TMP_Text volume = masterVolumeSlider.transform.Find("Text_Volume").GetComponent<TMP_Text>();
-            // 將 value 轉換為百分比格式
-            int percentage = Mathf.RoundToInt(value * 100);
-            volume.text = percentage.ToString() + "%";
+            if (AudioManager.Instance != null) AudioManager.Instance.MasterVolume = value;
+            UpdateSliderAndText(masterVolumeSlider, value);
         }
         
         void OnAmbientVolumeChanged(float value)
         {
-            AudioManager.Instance.AmbientVolume = value;
-            
-            ambientVolumeSlider.GetComponentInChildren<Slider>().value = value;
-            //設置音效數值Text
-            TMP_Text volume = ambientVolumeSlider.transform.Find("Text_Volume").GetComponent<TMP_Text>();
-            // 將 value 轉換為百分比格式
-            int percentage = Mathf.RoundToInt(value * 100);
-            volume.text = percentage.ToString() + "%";
+            if (AudioManager.Instance != null) AudioManager.Instance.AmbientVolume = value;
+            UpdateSliderAndText(ambientVolumeSlider, value);
         }
         
         void OnMusicVolumeChanged(float value)
         {
-            AudioManager.Instance.MusicVolume = value;
-            
-            musicVolumeSlider.GetComponentInChildren<Slider>().value = value;
-            //設置音效數值Text
-            TMP_Text volume = musicVolumeSlider.transform.Find("Text_Volume").GetComponent<TMP_Text>();
-            // 將 value 轉換為百分比格式
-            int percentage = Mathf.RoundToInt(value * 100);
-            volume.text = percentage.ToString() + "%";
+            if (AudioManager.Instance != null) AudioManager.Instance.MusicVolume = value;
+            UpdateSliderAndText(musicVolumeSlider, value);
         }
         
         void OnSFXVolumeChanged(float value)
         {
-            AudioManager.Instance.SFXVolume = value;
-
-            sfxVolumeSlider.GetComponentInChildren<Slider>().value = value;
-            //設置音效數值Text
-            TMP_Text volume = sfxVolumeSlider.transform.Find("Text_Volume").GetComponent<TMP_Text>();
-            // 將 value 轉換為百分比格式
-            int percentage = Mathf.RoundToInt(value * 100);
-            volume.text = percentage.ToString() + "%";
+            if (AudioManager.Instance != null) AudioManager.Instance.SFXVolume = value;
+            UpdateSliderAndText(sfxVolumeSlider, value);
         }
 
         void OnUIVolumeChanged(float value)
         {
-            AudioManager.Instance.UIVolume = value;
+            if (AudioManager.Instance != null) AudioManager.Instance.UIVolume = value;
+            UpdateSliderAndText(uiVolumeSlider, value);
+        }
 
-            uiVolumeSlider.GetComponentInChildren<Slider>().value = value;
-            //設置音效數值Text
-            TMP_Text volume = uiVolumeSlider.transform.Find("Text_Volume").GetComponent<TMP_Text>();
-            // 將 value 轉換為百分比格式
-            int percentage = Mathf.RoundToInt(value * 100);
-            volume.text = percentage + "%";
+        private void UpdateSliderAndText(GameObject sliderObj, float value)
+        {
+            if (sliderObj == null) return;
+
+            Slider slider = sliderObj.GetComponentInChildren<Slider>();
+            if (slider != null)
+            {
+                slider.SetValueWithoutNotify(value);
+            }
+
+            UpdateVolumeText(sliderObj, value);
         }
     }
 }

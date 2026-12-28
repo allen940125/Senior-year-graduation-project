@@ -278,6 +278,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ffc319f6f927fe4f8467b61c225ceb7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkGraphManager
+  totalMass: 10
+  jointBreakForce: 35
+  minImpactVelocity: 2
+  stressFalloffRadius: 0
+  areaWeightedStrength: 1
+  accumulateDamage: 1
+  detachScatterImpulse: 0.15
+  triggerMode: 0
+  anchored: 0
+  anchorCheckMargin: 0.02
+  startAsleep: 0
+  rigidbodyConstraints: 0
+  combineClusterMeshes: 1
+  disableSmallDebrisShadows: 1
+  smallDebrisVolumeRatio: 0.08
+  settledDebrisMode: 2
+  settleDelaySeconds: 3
+  shrinkDuration: 0.6
+  keepStaticDebrisColliders: 0
+  maxActiveSoloDebris: 250
+  alwaysDrawGizmos: 0
+  bakedNodes: []
+  bakedBonds: []
+  ownedMaterials: []
+  ownedColliderMeshes: []
 --- !u!114 &5998106
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -290,6 +315,47 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac0806c46a062dd42b5a245b5fc2b0d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.FracturableObject
+  pattern: 0
+  totalChunks: 25
+  clusters: 2
+  sitesPerCluster: 20
+  clusterRadius: 0.25
+  slices: {x: 3, y: 3, z: 3}
+  offsetVariations: 0.2
+  angleVariations: 0.2
+  noiseAmplitude: 0
+  noiseFrequency: 1
+  noiseOctaves: 1
+  noiseResolution: 2
+  insideMaterial: {fileID: 0}
+  enableIslands: 0
+  useVHACDColliders: 0
+  spriteThickness: 0.1
+  spriteUseLitShader: 0
+  spriteAlphaClip: 1
+  spriteAlphaCutoff: 0.2
+  spriteEdgeColor: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+  spriteSurfaceMaterialOverride: {fileID: 0}
+  triggerMode: 0
+  totalMass: 10
+  breakStrength: 35
+  minImpactVelocity: 2
+  stressFalloffRadius: 0
+  areaWeightedStrength: 1
+  accumulateDamage: 1
+  detachScatterImpulse: 0.15
+  anchored: 0
+  addRigidbodyWhenIntact: 1
+  rigidbodyConstraints: 0
+  combineClusterMeshes: 1
+  disableSmallDebrisShadows: 1
+  smallDebrisVolumeRatio: 0.08
+  settledDebrisMode: 2
+  settleDelaySeconds: 3
+  shrinkDuration: 0.6
+  keepStaticDebrisColliders: 0
+  maxActiveSoloDebris: 250
+  isPreBaked: 0
 --- !u!1 &8033267
 GameObject:
   m_ObjectHideFlags: 0
@@ -506,6 +572,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   OnCommandExecuted:
+    m_PersistentCalls:
+      m_Calls: []
+  OnClickRejected:
     m_PersistentCalls:
       m_Calls: []
   OnTurnPinStateChanged:
@@ -869,6 +938,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5dc0a260e7e38a84d8519dca5a1b37b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.SliceableObject
+  cutMaterial: {fileID: 0}
+  maxSliceDepth: 4
+  minSliceVolume: 0.0005
+  sliceCooldown: 0.08
+  splitDisconnectedIslands: 1
+  cutUvScale: 1
+  spriteThickness: 0.1
+  spriteUseLitShader: 0
+  spriteAlphaClip: 1
+  spriteAlphaCutoff: 0.2
+  spriteEdgeColor: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+  spriteSurfaceMaterialOverride: {fileID: 0}
+  totalMass: 10
+  separationImpulse: 1.5
+  anchored: 0
+  anchorCheckMargin: 0.02
+  addRigidbodyWhenIntact: 1
+  rigidbodyConstraints: 0
+  disableSmallPieceShadows: 1
+  smallPieceVolumeRatio: 0.1
+  settledMode: 0
+  settleDelaySeconds: 4
+  shrinkDuration: 0.5
+  maxActiveSlicedPieces: 150
+  currentSliceDepth: 0
 --- !u!1 &50673079
 GameObject:
   m_ObjectHideFlags: 0
@@ -1251,6 +1345,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: "smallCandy\u653B\u64CA"
       objectReference: {fileID: 0}
+    - target: {fileID: 8034763294956535289, guid: 12c9570cb9637a94eb47402108f54145, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1264,6 +1362,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1705612216}
     m_Modifications:
+    - target: {fileID: 4716597781443970024, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6b43987e2d22b204d80a7a6184a7e4d6, type: 2}
     - target: {fileID: 5307556485940078499, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 12.2
@@ -1311,13 +1413,83 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9196410745941619383, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 81222228}
   m_SourcePrefab: {fileID: 100100000, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
 --- !u!4 &81222225 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5307556485940078499, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
   m_PrefabInstance: {fileID: 81222224}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &81222226 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6209932501086708356, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
+  m_PrefabInstance: {fileID: 81222224}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &81222227 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9196410745941619383, guid: 7ddb70e1243a8f145989bcea8c78ad9a, type: 3}
+  m_PrefabInstance: {fileID: 81222224}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &81222228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 81222227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70f056248f1a5d8429bd3fb0b9fdd27c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonFeedback3D
+  visualRoot: {fileID: 81222226}
+  buttonController: {fileID: 0}
+  targetRenderers: []
+  enablePositionFeedback: 1
+  hoverLocalOffset: {x: 0, y: -0.025, z: 0}
+  pressLocalOffset: {x: 0, y: -0.08, z: 0}
+  hoverMoveDuration: 0.12
+  pressMoveDuration: 0.06
+  releaseMoveDuration: 0.14
+  enableScaleFeedback: 1
+  hoverScaleMultiplier: {x: 1.04, y: 1.04, z: 1.04}
+  pressScaleMultiplier: {x: 1.03, y: 0.93, z: 1.03}
+  clickPunchScale: {x: 0.08, y: 0.08, z: 0.08}
+  clickPunchDuration: 0.18
+  rejectShakeDuration: 0.2
+  rejectShakeStrength: {x: 0.05, y: 0, z: 0}
+  rejectShakeVibrato: 25
+  enableColorFeedback: 1
+  idleBrightness: 1
+  hoverBrightness: 1.22
+  pressBrightness: 1.35
+  clickFlashPeak: 0.85
+  rejectFlashPeak: 0.8
+  emissionPropertyName: _EmissionColor
+  idleEmissionColor: {r: 0, g: 0, b: 0, a: 1}
+  hoverEmissionColor: {r: 0.25, g: 0.25, b: 0.25, a: 1}
+  pressEmissionColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  clickFlashColor: {r: 1.4, g: 1.4, b: 1.4, a: 1}
+  rejectFlashColor: {r: 1.2, g: 0.15, b: 0.15, a: 1}
+  flashFadeDuration: 0.16
+  fallbackIdleTint: {r: 0.9, g: 0.9, b: 0.9, a: 1}
+  fallbackHoverTint: {r: 1, g: 1, b: 1, a: 1}
+  fallbackPressTint: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+  fallbackRejectTint: {r: 1, g: 0.45, b: 0.45, a: 1}
+  audioSource: {fileID: 0}
+  hoverSfx: {fileID: 0}
+  hoverVolume: 0.35
+  pressSfx: {fileID: 0}
+  pressVolume: 0.5
+  clickSuccessSfx: {fileID: 0}
+  clickSuccessVolume: 0.8
+  clickRejectedSfx: {fileID: 0}
+  clickRejectedVolume: 0.75
+  sfxPitchRange: {x: 0.96, y: 1.04}
+  clickSuccessVfx: {fileID: 0}
 --- !u!4 &92997304 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7222599819936142582, guid: 7152de0b9b86ead4aa212d8d49ca448c, type: 3}
@@ -1421,6 +1593,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &106922803
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -1993,6 +2169,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &189430890
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2346,6 +2526,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &272519547
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2641,6 +2825,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &342065720
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2768,6 +2956,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &342581687
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -3719,6 +3911,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b779f50294038f45969e6cbf69898b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LibreVoxel.Runtime::LibreVoxel.VoxelDigTester
+  digRadius: 1.1
+  digStrength: 1
+  continuousBrush: 0
+  continuousInterval: 0.08
+  maxDistance: 120
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  buildColor: {r: 0.75, g: 0.52, b: 0.32, a: 1}
+  showControlsHint: 1
 --- !u!114 &405863126
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3731,6 +3933,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25003bb03b8b73048a3a17108dd7bee4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.MouseBladeSlicer
+  mouseButton: 0
+  requireModifierKey: 0
+  minSwipePixels: 22
+  maxSliceDistance: 80
+  bladeSweepRadius: 0.04
+  bladePushImpulse: 1
+  sliceLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  bladeLineColor: {r: 0.2, g: 0.92, b: 1, a: 0.95}
+  bladeLineThickness: 3
+  showControlsHint: 1
 --- !u!1 &419679513
 GameObject:
   m_ObjectHideFlags: 0
@@ -4517,6 +4731,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1705612216}
     m_Modifications:
+    - target: {fileID: 4716597781443970024, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6b43987e2d22b204d80a7a6184a7e4d6, type: 2}
     - target: {fileID: 5307556485940078499, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
       propertyPath: m_LocalPosition.x
       value: 4.2
@@ -4564,13 +4782,83 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9196410745941619383, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 467585609}
   m_SourcePrefab: {fileID: 100100000, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
 --- !u!4 &467585606 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5307556485940078499, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
   m_PrefabInstance: {fileID: 467585605}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &467585607 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6209932501086708356, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
+  m_PrefabInstance: {fileID: 467585605}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &467585608 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9196410745941619383, guid: 4640174dfa96fbd409a9a4c5c9d6df02, type: 3}
+  m_PrefabInstance: {fileID: 467585605}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &467585609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 467585608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70f056248f1a5d8429bd3fb0b9fdd27c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonFeedback3D
+  visualRoot: {fileID: 467585607}
+  buttonController: {fileID: 0}
+  targetRenderers: []
+  enablePositionFeedback: 1
+  hoverLocalOffset: {x: 0, y: -0.025, z: 0}
+  pressLocalOffset: {x: 0, y: -0.08, z: 0}
+  hoverMoveDuration: 0.12
+  pressMoveDuration: 0.06
+  releaseMoveDuration: 0.14
+  enableScaleFeedback: 1
+  hoverScaleMultiplier: {x: 1.04, y: 1.04, z: 1.04}
+  pressScaleMultiplier: {x: 1.03, y: 0.93, z: 1.03}
+  clickPunchScale: {x: 0.08, y: 0.08, z: 0.08}
+  clickPunchDuration: 0.18
+  rejectShakeDuration: 0.2
+  rejectShakeStrength: {x: 0.05, y: 0, z: 0}
+  rejectShakeVibrato: 25
+  enableColorFeedback: 1
+  idleBrightness: 1
+  hoverBrightness: 1.22
+  pressBrightness: 1.35
+  clickFlashPeak: 0.85
+  rejectFlashPeak: 0.8
+  emissionPropertyName: _EmissionColor
+  idleEmissionColor: {r: 0, g: 0, b: 0, a: 1}
+  hoverEmissionColor: {r: 0.25, g: 0.25, b: 0.25, a: 1}
+  pressEmissionColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  clickFlashColor: {r: 1.4, g: 1.4, b: 1.4, a: 1}
+  rejectFlashColor: {r: 1.2, g: 0.15, b: 0.15, a: 1}
+  flashFadeDuration: 0.16
+  fallbackIdleTint: {r: 0.9, g: 0.9, b: 0.9, a: 1}
+  fallbackHoverTint: {r: 1, g: 1, b: 1, a: 1}
+  fallbackPressTint: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+  fallbackRejectTint: {r: 1, g: 0.45, b: 0.45, a: 1}
+  audioSource: {fileID: 0}
+  hoverSfx: {fileID: 0}
+  hoverVolume: 0.35
+  pressSfx: {fileID: 0}
+  pressVolume: 0.5
+  clickSuccessSfx: {fileID: 0}
+  clickSuccessVolume: 0.8
+  clickRejectedSfx: {fileID: 0}
+  clickRejectedVolume: 0.75
+  sfxPitchRange: {x: 0.96, y: 1.04}
+  clickSuccessVfx: {fileID: 0}
 --- !u!1 &489540058
 GameObject:
   m_ObjectHideFlags: 0
@@ -4634,6 +4922,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &505612421
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -5030,6 +5322,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &637186361
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -5162,6 +5458,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &657470331
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -5289,6 +5589,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &663576289
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -5678,6 +5982,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &721145972
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -7000,6 +7308,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   OnCommandExecuted:
+    m_PersistentCalls:
+      m_Calls: []
+  OnClickRejected:
     m_PersistentCalls:
       m_Calls: []
   OnTurnPinStateChanged:
@@ -9233,6 +9544,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &1102656032
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -10758,6 +11073,9 @@ MonoBehaviour:
   OnCommandExecuted:
     m_PersistentCalls:
       m_Calls: []
+  OnClickRejected:
+    m_PersistentCalls:
+      m_Calls: []
   OnTurnPinStateChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -10922,6 +11240,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &1256068781
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -11690,6 +12012,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &1303410337
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -12152,6 +12478,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &1431164877
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -12363,6 +12693,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &1482092400
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -12490,6 +12824,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &1486135223
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -12686,6 +13024,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &1554769155
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -12828,6 +13170,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1705612216}
     m_Modifications:
+    - target: {fileID: 4716597781443970024, guid: e392e76313bf2674e915171514361565, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4716597781443970024, guid: e392e76313bf2674e915171514361565, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6b43987e2d22b204d80a7a6184a7e4d6, type: 2}
     - target: {fileID: 5307556485940078499, guid: e392e76313bf2674e915171514361565, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.8
@@ -12875,7 +13225,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9196410745941619383, guid: e392e76313bf2674e915171514361565, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1587255160}
   m_SourcePrefab: {fileID: 100100000, guid: e392e76313bf2674e915171514361565, type: 3}
 --- !u!4 &1587255156 stripped
 Transform:
@@ -12887,12 +13240,79 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6181155029606017621, guid: e392e76313bf2674e915171514361565, type: 3}
   m_PrefabInstance: {fileID: 1587255155}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1587255158}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 412ec5ac50a1c1540ad1b0446064d019, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseButtonController3D
+--- !u!1 &1587255158 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9196410745941619383, guid: e392e76313bf2674e915171514361565, type: 3}
+  m_PrefabInstance: {fileID: 1587255155}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1587255159 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6209932501086708356, guid: e392e76313bf2674e915171514361565, type: 3}
+  m_PrefabInstance: {fileID: 1587255155}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1587255160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1587255158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70f056248f1a5d8429bd3fb0b9fdd27c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonFeedback3D
+  visualRoot: {fileID: 1587255159}
+  buttonController: {fileID: 0}
+  targetRenderers: []
+  enablePositionFeedback: 1
+  hoverLocalOffset: {x: 0, y: -0.025, z: 0}
+  pressLocalOffset: {x: 0, y: -0.08, z: 0}
+  hoverMoveDuration: 0.12
+  pressMoveDuration: 0.06
+  releaseMoveDuration: 0.14
+  enableScaleFeedback: 1
+  hoverScaleMultiplier: {x: 1.04, y: 1.04, z: 1.04}
+  pressScaleMultiplier: {x: 1.03, y: 0.93, z: 1.03}
+  clickPunchScale: {x: 0.08, y: 0.08, z: 0.08}
+  clickPunchDuration: 0.18
+  rejectShakeDuration: 0.2
+  rejectShakeStrength: {x: 0.05, y: 0, z: 0}
+  rejectShakeVibrato: 25
+  enableColorFeedback: 1
+  idleBrightness: 1
+  hoverBrightness: 1.22
+  pressBrightness: 1.35
+  clickFlashPeak: 0.85
+  rejectFlashPeak: 0.8
+  emissionPropertyName: _EmissionColor
+  idleEmissionColor: {r: 0, g: 0, b: 0, a: 1}
+  hoverEmissionColor: {r: 0.25, g: 0.25, b: 0.25, a: 1}
+  pressEmissionColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  clickFlashColor: {r: 1.4, g: 1.4, b: 1.4, a: 1}
+  rejectFlashColor: {r: 1.2, g: 0.15, b: 0.15, a: 1}
+  flashFadeDuration: 0.16
+  fallbackIdleTint: {r: 0.9, g: 0.9, b: 0.9, a: 1}
+  fallbackHoverTint: {r: 1, g: 1, b: 1, a: 1}
+  fallbackPressTint: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+  fallbackRejectTint: {r: 1, g: 0.45, b: 0.45, a: 1}
+  audioSource: {fileID: 0}
+  hoverSfx: {fileID: 0}
+  hoverVolume: 0.35
+  pressSfx: {fileID: 0}
+  pressVolume: 0.5
+  clickSuccessSfx: {fileID: 0}
+  clickSuccessVolume: 0.8
+  clickRejectedSfx: {fileID: 0}
+  clickRejectedVolume: 0.75
+  sfxPitchRange: {x: 0.96, y: 1.04}
+  clickSuccessVfx: {fileID: 0}
 --- !u!1 &1587929076
 GameObject:
   m_ObjectHideFlags: 0
@@ -13299,6 +13719,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &1625938680
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -13909,6 +14333,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &1726136804
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -14673,6 +15101,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &1888353679
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -15273,6 +15705,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &1934507853
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -17143,6 +17579,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &2087056673
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -17270,6 +17710,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &2096743850
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -17566,6 +18010,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &2103997386
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -18515,6 +18963,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26cdef0714c93df49a4de2797660f548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HunterProduction.LibreFracture::LibreFracture.ChunkNode
+  chunkIndex: -1
+  localVolume: 0
+  localCentroid: {x: 0, y: 0, z: 0}
+  interiorTriangleOffset: -1
 --- !u!64 &2142198910
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -19536,6 +19988,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   OnCommandExecuted:
+    m_PersistentCalls:
+      m_Calls: []
+  OnClickRejected:
     m_PersistentCalls:
       m_Calls: []
   OnTurnPinStateChanged:

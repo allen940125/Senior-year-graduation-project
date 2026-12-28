@@ -49,31 +49,32 @@ public class BulletSpawnResidueOnWallHit : MonoBehaviour, IBulletImpactModule
         float minSpeed = Mathf.Min(burstSpeedRange.x, burstSpeedRange.y);
         float maxSpeed = Mathf.Max(burstSpeedRange.x, burstSpeedRange.y);
 
+        Vector3 tangent = new Vector3(-normal.y, normal.x, 0f);
+        float baseWallOffset = Mathf.Max(0.01f, wallSkinOffset);
+
         for (int i = 0; i < count; i++)
         {
-            // 均勻分布 + 微隨機抖動，確保炸開時不會全部擠在同一條線上
-            float t = count == 1 ? 0.5f : (float)i / (count - 1);
-            float baseAngle = Mathf.Lerp(-spreadHalfAngle, spreadHalfAngle, t);
-            float jitter = count == 1
-                ? Random.Range(-spreadHalfAngle, spreadHalfAngle)
-                : Random.Range(-10f, 10f);
-
-            Vector3 dir = Quaternion.Euler(0f, 0f, baseAngle + jitter) * normal;
+            // 改用全隨機角度，打破原本等分扇形的整齊隊形
+            float angle = Random.Range(-spreadHalfAngle, spreadHalfAngle);
+            Vector3 dir = Quaternion.Euler(0f, 0f, angle) * normal;
             dir.z = 0f;
             if (dir.sqrMagnitude < 0.0001f)
                 dir = normal;
             else
                 dir.Normalize();
 
-            // 起點微幅錯開，避免同幀生成在完全相同座標導致物理瞬間彈飛過猛
-            Vector3 tangent = new Vector3(-normal.y, normal.x, 0f);
-            float lateralOffset = Random.Range(-0.12f, 0.12f);
-            Vector3 startPos = hitPos + normal * Mathf.Max(0.01f, wallSkinOffset) + tangent * lateralOffset;
+            // 起點的深度與側向都微幅錯開，避免全部貼在牆邊同一條線上
+            float depthOffset = baseWallOffset + Random.Range(0f, 0.25f);
+            float lateralOffset = Random.Range(-0.25f, 0.25f);
+            Vector3 startPos = hitPos + normal * depthOffset + tangent * lateralOffset;
             startPos.z = 0f;
 
-            float speed = Random.Range(minSpeed, maxSpeed);
+            // 非線性速度分布：有近有遠，不會停成一條整齊的圓弧
+            float speed = Mathf.Lerp(minSpeed, maxSpeed, Mathf.Pow(Random.value, 1.4f));
 
-            CandyResidue instance = Instantiate(residuePrefab, startPos, Quaternion.identity);
+            // 隨機 Z 軸初始朝向
+            Quaternion randomRot = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+            CandyResidue instance = Instantiate(residuePrefab, startPos, randomRot);
             instance.Initialize(context.OwnerBoss, dir * speed);
         }
     }

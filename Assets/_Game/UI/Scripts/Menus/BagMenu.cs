@@ -22,6 +22,10 @@ namespace Game.UI
         [Header("商店資訊")] // 你的命名是 StoreItem，但這裡是 Bag，建議檢討變數命名一致性
         [SerializeField] GameObject prefabSlotStoreItem;
         [SerializeField] GameObject scrollViewContentStoreItemListGrid;
+        [SerializeField] private ScrollRect itemsScrollRect;
+
+        [Header("金幣顯示")]
+        [SerializeField] private TMP_Text moneyCountText;
         
         [Header("顯示模式切換")]
         [Tooltip("打勾：滑鼠懸浮時顯示跟隨格子的浮動資訊框。取消打勾：使用右側固定面板。")]
@@ -54,8 +58,13 @@ namespace Game.UI
             InitializeCategoryButtons();
             
             // 訂閱點擊與懸浮事件
-            GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnInventoryItemClickedEvent, OnInventoryItemClickedEvent);
-            GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnInventoryItemHoveredEvent, OnInventoryItemHoveredEvent);
+            if (GameManager.Instance != null && GameManager.Instance.MainGameEvent != null)
+            {
+                GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnInventoryItemClickedEvent, OnInventoryItemClickedEvent);
+                GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnInventoryItemHoveredEvent, OnInventoryItemHoveredEvent);
+                GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnPlayerBagRefreshedEvent, OnPlayerBagRefreshedEvent);
+                GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnBossEnterTransitionPhaseEvent, ForceCloseMenu);
+            }
         }
 
         protected override void OnDestroy()
@@ -63,8 +72,13 @@ namespace Game.UI
             base.OnDestroy();
             
             //GameManager.Instance.UIManager.OpenPanel<GameHUD>(UIType.GameHUD);
-            GameManager.Instance.MainGameEvent.Unsubscribe<InventoryItemClickedEvent>(OnInventoryItemClickedEvent);
-            GameManager.Instance.MainGameEvent.Unsubscribe<InventoryItemHoveredEvent>(OnInventoryItemHoveredEvent);
+            if (GameManager.Instance != null && GameManager.Instance.MainGameEvent != null)
+            {
+                GameManager.Instance.MainGameEvent.Unsubscribe<InventoryItemClickedEvent>(OnInventoryItemClickedEvent);
+                GameManager.Instance.MainGameEvent.Unsubscribe<InventoryItemHoveredEvent>(OnInventoryItemHoveredEvent);
+                GameManager.Instance.MainGameEvent.Unsubscribe<PlayerBagRefreshedEvent>(OnPlayerBagRefreshedEvent);
+                GameManager.Instance.MainGameEvent.Unsubscribe<BossEnterTransitionPhaseEvent>(ForceCloseMenu);
+            }
         }
         
         protected override void Start()
@@ -77,16 +91,79 @@ namespace Game.UI
             //InventoryManager.InventoryPanelController.RefreshPlayerBagItem(ItemControllerType.All);
             // 預設開啟時顯示全部
             GameManager.Instance.MainGameEvent.Send(new PlayerBagRefreshedEvent() { ItemControllerType = ItemControllerType.All });
+            RefreshMoneyDisplay();
+            SyncGridContentLayout();
+            _isTooltipActive = false;
             if (floatingTooltipPanel != null) floatingTooltipPanel.SetActive(false);
         }
 
         // ★ 新增：每幀更新浮動面板位置，達成跟隨滑鼠的效果
         private void Update()
         {
-            if (_isTooltipActive && useFloatingTooltip && floatingTooltipPanel.activeSelf)
+            if (_isTooltipActive && useFloatingTooltip && floatingTooltipPanel != null && floatingTooltipPanel.activeSelf)
             {
                 UpdateTooltipPosition();
             }
+        }
+
+        private void ForceCloseMenu(BossEnterTransitionPhaseEvent evt)
+        {
+            Debug.Log("[BagMenu] Boss 回合開始，強制關閉背包UI！");
+            RequestClose();
+        }
+
+        private void OnPlayerBagRefreshedEvent(PlayerBagRefreshedEvent cmd)
+        {
+            RefreshMoneyDisplay();
+            SyncGridContentLayout();
+        }
+
+        private void SyncGridContentLayout()
+        {
+            if (scrollViewContentStoreItemListGrid == null) return;
+            RectTransform contentRect = scrollViewContentStoreItemListGrid.GetComponent<RectTransform>();
+            if (contentRect == null) return;
+
+            float viewportHeight = (itemsScrollRect != null && itemsScrollRect.viewport != null && itemsScrollRect.viewport.rect.height > 0f)
+                ? itemsScrollRect.viewport.rect.height
+                : 563f;
+
+            float requiredHeight = viewportHeight;
+            GridLayoutGroup grid = contentRect.GetComponent<GridLayoutGroup>();
+            if (grid != null)
+            {
+                int activeCount = 0;
+                for (int i = 0; i < contentRect.childCount; i++)
+                {
+                    if (contentRect.GetChild(i).gameObject.activeSelf) activeCount++;
+                }
+
+                int cols = Mathf.Max(1, grid.constraint == GridLayoutGroup.Constraint.FixedColumnCount ? grid.constraintCount : 3);
+                int rows = Mathf.CeilToInt(activeCount / (float)cols);
+                if (rows > 0)
+                {
+                    requiredHeight = grid.padding.top + grid.padding.bottom + rows * grid.cellSize.y + (rows - 1) * grid.spacing.y;
+                }
+            }
+
+            contentRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(viewportHeight, requiredHeight));
+            contentRect.anchoredPosition = Vector2.zero;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(contentRect);
+
+            if (itemsScrollRect != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                itemsScrollRect.StopMovement();
+                itemsScrollRect.vertical = requiredHeight > viewportHeight + 1f;
+                itemsScrollRect.verticalNormalizedPosition = 1f;
+            }
+        }
+
+        private void RefreshMoneyDisplay()
+        {
+            if (moneyCountText == null || InventoryManager.Instance == null) return;
+            int qty = InventoryManager.Instance.PlayerMoney != null ? InventoryManager.Instance.PlayerMoney.quantity : 0;
+            moneyCountText.text = qty < 100 ? qty.ToString("D2") : qty.ToString();
         }
         
         private void OnInventoryItemClickedEvent(InventoryItemClickedEvent cmd)
@@ -99,7 +176,7 @@ namespace Game.UI
             if (useFloatingTooltip)
             {
                 // ★ 模式 A：浮動模式 (Tooltip)
-                fixedInfoPanel.SetActive(false); // 確保固定面板關閉
+                if (fixedInfoPanel != null) fixedInfoPanel.SetActive(false); // 確保固定面板關閉
 
                 if (cmd.StoredInventoryItemRuntimeData != null && cmd.HoveredSlotRect != null)
                 {
@@ -107,20 +184,22 @@ namespace Game.UI
                 }
                 else
                 {
-                    floatingTooltipPanel.SetActive(false); // 滑鼠移出，隱藏浮動框
+                    if (floatingTooltipPanel != null) floatingTooltipPanel.SetActive(false); // 滑鼠移出，隱藏浮動框
+                    _isTooltipActive = false;
                 }
             }
             else
             {
                 // ★ 模式 B：傳統固定面板模式
-                floatingTooltipPanel.SetActive(false); // 確保浮動框關閉
-                fixedInfoPanel.SetActive(true);
+                if (floatingTooltipPanel != null) floatingTooltipPanel.SetActive(false); // 確保浮動框關閉
+                _isTooltipActive = false;
+                if (fixedInfoPanel != null) fixedInfoPanel.SetActive(true);
 
                 if (cmd.StoredInventoryItemRuntimeData != null)
                 {
                     UpdateItemInfoPanel(cmd.StoredInventoryItemRuntimeData);
                 }
-                else
+                else if (InventoryManager.Instance != null)
                 {
                     UpdateItemInfoPanel(InventoryManager.Instance.curClickInventoryItemRuntimeData);
                 }
@@ -130,12 +209,12 @@ namespace Game.UI
         // 浮動面板專屬更新邏輯
         private void UpdateFloatingTooltip(InventoryItemRuntimeData data)
         {
-            if (data == null || data.BaseTemplete == null) return;
+            if (data == null || data.BaseTemplete == null || floatingTooltipPanel == null || floatingTooltipRect == null) return;
 
             floatingTooltipPanel.SetActive(true);
-            tooltipItemIcon.LoadSpriteAsync(data.BaseTemplete.ItemIconPath);
-            tooltipItemName.text = data.BaseTemplete.Name;
-            tooltipItemDescription.text = data.BaseTemplete.ItemDescription;
+            if (tooltipItemIcon != null) tooltipItemIcon.LoadSpriteAsync(data.BaseTemplete.ItemIconPath);
+            if (tooltipItemName != null) tooltipItemName.text = data.BaseTemplete.Name;
+            if (tooltipItemDescription != null) tooltipItemDescription.text = data.BaseTemplete.ItemDescription;
 
             // 啟動跟隨邏輯，並立刻更新一次位置防閃爍
             _isTooltipActive = true;
@@ -145,6 +224,8 @@ namespace Game.UI
         // ★ 核心物理邏輯：跟隨滑鼠與螢幕邊界運算
         private void UpdateTooltipPosition()
         {
+            if (floatingTooltipRect == null || Mouse.current == null) return;
+
             Vector2 mousePos = Mouse.current.position.ReadValue();
             Vector2 finalPos = mousePos + floatingtooltipOffset;
 
@@ -176,6 +257,8 @@ namespace Game.UI
         // 將原本的 UpdateClickItemInfo 改名為 UpdateItemInfoPanel，使其適用於所有資訊更新場景
         private void UpdateItemInfoPanel(InventoryItemRuntimeData data)
         {
+            if (selectedItemIcon == null || selectedItemName == null || selectedItemDescription == null) return;
+
             // 修正：必須同時檢查 data 是否為 null，以及其 BaseTemplete 是否有效 (過濾未點擊時的 Unity 序列化空殼)
             if (data == null || data.BaseTemplete == null)
             {
@@ -202,8 +285,8 @@ namespace Game.UI
         
         void InitializeCommonButtons()
         {
-            useButton.onClick.AddListener(OnUseButtonClicked);
-            closeButton.onClick.AddListener(OnCloseButtonClicked);
+            if (useButton != null) useButton.onClick.AddListener(OnUseButtonClicked);
+            if (closeButton != null) closeButton.onClick.AddListener(OnCloseButtonClicked);
         }
 
         void InitializeCategoryButtons()

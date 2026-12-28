@@ -52,7 +52,7 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
     [SerializeField] protected bool autoFixThinCollider = false; // ★ 新增序列化開關
     
     [Header("★ 戰鬥階段鎖定設定")]
-    [Tooltip("如果為 true，Boss 攻擊時此物件不會被鎖死 (例如：暫停按鈕、設定視窗)")]
+    [Tooltip("如果為 true，Boss 轉場/攻擊時此物件不會被鎖住移動（拖曳/旋轉）；按鈕是否可點擊觸發由 BaseButtonController3D 的 ignoreClickPhaseLock 獨立控制")]
     [SerializeField] protected bool ignorePhaseLock = false;
 
     [Header("★ 即時互動鎖監控 (唯讀)")]
@@ -341,6 +341,11 @@ public abstract class InteractiveMetaEntity3D : MonoBehaviour
     protected void NotifyPhaseEntityReplaced(InteractiveMetaEntity3D replacement)
     {
         OnPhaseEntityReplaced?.Invoke(this, replacement);
+    }
+
+    protected void NotifyInteractionLocksChanged()
+    {
+        OnInteractionLocksChanged?.Invoke();
     }
 
     private void RefreshLocksAndPhysics()

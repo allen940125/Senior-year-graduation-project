@@ -9,6 +9,7 @@ public abstract class Slot : MonoBehaviour
 {
     [Header("格子")]
     public bool canClickSlotItemBtn;
+    [SerializeField] protected bool applyRarityColorToRoot = true;
 
     [Header("物品資訊")]
     public ItemDataBaseTemplete slotItemData;
@@ -49,45 +50,51 @@ public abstract class Slot : MonoBehaviour
     {
         if (item == null)
         {
-            objItemInSlot.SetActive(false);
+            if (objItemInSlot != null) objItemInSlot.SetActive(false);
             return;
         }
 
-        objItemInSlot.SetActive(true);
+        if (objItemInSlot != null) objItemInSlot.SetActive(true);
         
-        switch (item.ItemRarityType)
+        if (applyRarityColorToRoot)
         {
-            case ItemRarityType.Poor:
+            switch (item.ItemRarityType)
             {
-                //白
-                SetImageColor(new Color(1f, 1f, 1f));
-                break;
-            }
-            case ItemRarityType.Common:
-            {
-                //綠
-                SetImageColor(new Color(0f, 1f, 0f));
-                break;
-            }
-            case ItemRarityType.Uncommon:
-            {
-                //藍
-                SetImageColor(new Color(0f, 0f, 1f));
-                break;
-            }
-            case ItemRarityType.Rare:
-            {
-                //紫
-                SetImageColor(new Color(0.5f, 1f, 0.5f));
-                break;
+                case ItemRarityType.Poor:
+                {
+                    //白
+                    SetImageColor(new Color(1f, 1f, 1f));
+                    break;
+                }
+                case ItemRarityType.Common:
+                {
+                    //綠
+                    SetImageColor(new Color(0f, 1f, 0f));
+                    break;
+                }
+                case ItemRarityType.Uncommon:
+                {
+                    //藍
+                    SetImageColor(new Color(0f, 0f, 1f));
+                    break;
+                }
+                case ItemRarityType.Rare:
+                {
+                    //紫
+                    SetImageColor(new Color(0.5f, 1f, 0.5f));
+                    break;
+                }
             }
         }
         //Debug.Log(canClickSlotItemBtn + " 狀態");
         if (canClickSlotItemBtn)
         {
-            //Debug.Log("開始加入事件");
-            GetComponentInChildren<Button>().onClick.AddListener(ItemOnClicked);
-            //Debug.Log("成功加入事件");
+            Button btn = GetComponentInChildren<Button>();
+            if (btn != null)
+            {
+                btn.onClick.RemoveListener(ItemOnClicked);
+                btn.onClick.AddListener(ItemOnClicked);
+            }
         }
     }
 

@@ -351,13 +351,12 @@ public class InventoryManager : Singleton<InventoryManager>
     public void ClearChildObjects(Transform parent)
     {
         Debug.Log(parent.name + "ClearChildObjects");
-        for (int i = 0; i < parent.childCount; i++)
+        for (int i = parent.childCount - 1; i >= 0; i--)
         {
-            if (parent.childCount == 0)
-            {
-                break;
-            }
-            Destroy(parent.GetChild(i).gameObject);
+            Transform child = parent.GetChild(i);
+            child.gameObject.SetActive(false);
+            child.SetParent(null);
+            Destroy(child.gameObject);
         }
     }
     
