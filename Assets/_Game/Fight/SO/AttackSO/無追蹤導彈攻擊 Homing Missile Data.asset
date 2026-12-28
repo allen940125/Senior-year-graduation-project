@@ -30,6 +30,7 @@ MonoBehaviour:
   enableCameraShake: 1
   shakeIntensity: 0.15
   shakeDuration: 0.1
+  canPierce: 0
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 512

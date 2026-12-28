@@ -155,7 +155,7 @@ MonoBehaviour:
   bossAnimHoldDuration: 0
   bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
-  useWarning: 0
+  useWarning: 1
   warningTime: 1
   warningPrefab: {fileID: 0}
   bulletPrefab: {fileID: 8034763294956535289, guid: 67498a45952b4ba46a27c2153f590f74, type: 3}
@@ -445,10 +445,10 @@ MonoBehaviour:
     barragePatternPrefab: {fileID: 64665784086816871, guid: 618f5b62972df5043bb0ae405f21836b, type: 3}
   - tierName: "\u4E2D\u5EA6\u5F37\u5316 (4~7\u9846)"
     minCaramels: 4
-    barragePatternPrefab: {fileID: 64665784086816871, guid: 970026223b4418544a34b2f3c432e0d4, type: 3}
+    barragePatternPrefab: {fileID: 3794737390528050008, guid: 9bf13cb1599dda543a78328fb9b90242, type: 3}
   - tierName: "\u6EFF\u8F09\u72C2\u66B4 (8\u9846\u4EE5\u4E0A)"
     minCaramels: 8
-    barragePatternPrefab: {fileID: 3794737390528050008, guid: 7a7d1ee6c4db4f9408a8550e2b295467, type: 3}
+    barragePatternPrefab: {fileID: 3794737390528050008, guid: 9bf13cb1599dda543a78328fb9b90242, type: 3}
   waitForBarrageToFinish: 1
   enableHarvestDebug: 0
 --- !u!1 &200000000001600059

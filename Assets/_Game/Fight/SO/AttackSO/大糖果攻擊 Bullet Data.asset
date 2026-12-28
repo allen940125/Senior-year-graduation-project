@@ -20,8 +20,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 576
   damageShape:
-    shapeType: 2
-    radius: 1
+    shapeType: 0
+    radius: 3
     boxSize: {x: 0.51, y: 1}
     capsuleLength: 5
     zThickness: 0
@@ -32,7 +32,7 @@ MonoBehaviour:
   shakeDuration: 0.1
   bounceShape:
     shapeType: 2
-    radius: 1
+    radius: 3
     boxSize: {x: 0.51, y: 1}
     capsuleLength: 5
     zThickness: 5
