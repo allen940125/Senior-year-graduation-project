@@ -95,7 +95,7 @@ GameObject:
   - component: {fileID: 200000000002300080}
   - component: {fileID: 200000000002400083}
   m_Layer: 0
-  m_Name: 01_BigCandy_Simple_x1
+  m_Name: 01_BigCandy_Simple_x2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -140,14 +140,14 @@ MonoBehaviour:
   bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
   useWarning: 0
-  warningTime: 1
+  warningTime: 2
   warningPrefab: {fileID: 0}
   bulletPrefab: {fileID: 8034763294956535289, guid: 67498a45952b4ba46a27c2153f590f74, type: 3}
-  baseSpeed: 3.8
+  baseSpeed: 4.5
   spawnInterval: 0.1
   patternDamageMultiplier: 1
-  patternType: 6
-  bulletCount: 1
+  patternType: 1
+  bulletCount: 2
   spawnAreaSize: {x: 5, y: 5}
   circleRadius: 0
   circleStartAngle: 0
@@ -168,7 +168,7 @@ GameObject:
   - component: {fileID: 200000000002600089}
   - component: {fileID: 200000000002700092}
   m_Layer: 0
-  m_Name: 02_SmallCandy_Shotgun_x3
+  m_Name: 02_SmallCandy_Shotgun_x7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -220,11 +220,11 @@ MonoBehaviour:
   spawnInterval: 0.08
   patternDamageMultiplier: 1
   patternType: 1
-  bulletCount: 3
+  bulletCount: 7
   spawnAreaSize: {x: 5, y: 5}
   circleRadius: 0
   circleStartAngle: 0
-  spreadAngle: 45
+  spreadAngle: 70
   sniperSpreadAngle: 5
   useRandomDirection: 0
   aimAtPlayer: 1
@@ -327,8 +327,8 @@ MonoBehaviour:
   telegraphLockWarningColor: {r: 1, g: 0.85, b: 0.2, a: 0.7}
   telegraphLinkWidth: 0.05
   chainLinkRadius: 3.2
-  maxChainDepth: 10
-  maxTotalCaramels: 120
+  maxChainDepth: 2
+  maxTotalCaramels: 8
   detonationLeadTime: 0.4
   waveInterval: 0.2
   chainLineMaterial: {fileID: 0}

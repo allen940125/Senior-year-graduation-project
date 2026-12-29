@@ -103,13 +103,16 @@ public class InventoryPanelController
             }
         }
 
+        // 排除無效、數量小於等於 0、查無模板資料的舊存檔物品，以及已有專屬視窗顯示的金幣
+        itemsToDisplay.RemoveAll(item => item == null || item.quantity <= 0 || item.itemId == InventoryManager.MoneyItemId || item.BaseTemplete == null);
+
         Debug.Log(itemsToDisplay.Count + " 生成格子");
     
         // 依據整併後的 itemsToDisplay 數量生成格子
         for (int i = 0; i < itemsToDisplay.Count; i++)
         {
             GameObject curGameObject = GameManager.Instance.InstantiateFromManager(_emptySlot);
-            curGameObject.transform.SetParent(_slotGrid.transform);
+            curGameObject.transform.SetParent(_slotGrid.transform, false);
         
             // 傳遞正確的型別 InventoryItemRuntimeData 給 Initialize
             curGameObject.GetComponent<SlotItem>().Initialize(itemsToDisplay[i]);

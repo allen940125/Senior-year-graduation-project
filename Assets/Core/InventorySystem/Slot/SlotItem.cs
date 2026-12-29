@@ -7,16 +7,77 @@ using UnityEngine.UI; // 必須引入此命名空間
 public class SlotItem : Slot, IPointerEnterHandler, IPointerExitHandler,IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     public InventoryItemRuntimeData storedInventoryItemRuntimeData;
+
+    [Header("選中與數量視覺設定")]
+    [SerializeField] private GameObject selectedHighlightObject;
+    [SerializeField] private Image multiplyIcon;
+    [SerializeField] private Sprite blueMultiplySprite;
+    [SerializeField] private Sprite pinkMultiplySprite;
+    [SerializeField] private Color defaultQuantityColor = new Color(0f, 0f, 1f, 1f);
+    [SerializeField] private Color pinkQuantityColor = new Color(1f, 0f, 1f, 1f);
+
+    private bool _isHovered;
+    private bool _isSelected;
     
     // 用於顯示拖曳殘影的臨時物件
     private GameObject _dragGhost;
     private RectTransform _ghostRect;
+
+    private void OnEnable()
+    {
+        if (GameManager.Instance != null && GameManager.Instance.MainGameEvent != null)
+        {
+            GameManager.Instance.MainGameEvent.SetSubscribe(GameManager.Instance.MainGameEvent.OnInventoryItemClickedEvent, OnInventoryItemClickedEvent);
+        }
+    }
     
     public void Initialize(InventoryItemRuntimeData inventoryItemRuntimeData)
     {
         storedInventoryItemRuntimeData = inventoryItemRuntimeData;
         base.Initialize(inventoryItemRuntimeData.BaseTemplete);
-        textItemQuantity.text = inventoryItemRuntimeData.quantity.ToString();
+
+        int qty = inventoryItemRuntimeData.quantity;
+        if (textItemQuantity != null)
+        {
+            textItemQuantity.text = qty < 100 ? qty.ToString("D2") : qty.ToString();
+        }
+
+        bool usePinkAccent = inventoryItemRuntimeData.itemId == 2002 ||
+            (inventoryItemRuntimeData.BaseTemplete != null &&
+             ((inventoryItemRuntimeData.BaseTemplete.Name != null && inventoryItemRuntimeData.BaseTemplete.Name.Contains("Mana")) ||
+              (inventoryItemRuntimeData.BaseTemplete.ItemDescription != null && inventoryItemRuntimeData.BaseTemplete.ItemDescription.Contains("毒"))));
+
+        if (multiplyIcon != null)
+        {
+            Sprite targetSprite = usePinkAccent ? pinkMultiplySprite : blueMultiplySprite;
+            if (targetSprite != null)
+            {
+                multiplyIcon.sprite = targetSprite;
+            }
+        }
+
+        if (textItemQuantity != null)
+        {
+            textItemQuantity.color = usePinkAccent ? pinkQuantityColor : defaultQuantityColor;
+        }
+
+        _isSelected = InventoryManager.Instance != null && InventoryManager.Instance.curClickInventoryItemRuntimeData == storedInventoryItemRuntimeData;
+        _isHovered = false;
+        RefreshSelectionVisual();
+    }
+
+    private void OnInventoryItemClickedEvent(InventoryItemClickedEvent cmd)
+    {
+        _isSelected = storedInventoryItemRuntimeData != null && cmd.StoredInventoryItemRuntimeData == storedInventoryItemRuntimeData;
+        RefreshSelectionVisual();
+    }
+
+    private void RefreshSelectionVisual()
+    {
+        if (selectedHighlightObject != null)
+        {
+            selectedHighlightObject.SetActive(_isHovered || _isSelected);
+        }
     }
 
     protected override void ItemOnClicked()
@@ -29,6 +90,9 @@ public class SlotItem : Slot, IPointerEnterHandler, IPointerExitHandler,IBeginDr
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (storedInventoryItemRuntimeData == null) return;
+
+        _isHovered = true;
+        RefreshSelectionVisual();
         
         GameManager.Instance.MainGameEvent.Send(new InventoryItemHoveredEvent() 
         { 
@@ -39,6 +103,9 @@ public class SlotItem : Slot, IPointerEnterHandler, IPointerExitHandler,IBeginDr
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        _isHovered = false;
+        RefreshSelectionVisual();
+
         GameManager.Instance.MainGameEvent.Send(new InventoryItemHoveredEvent() 
         { 
             StoredInventoryItemRuntimeData = null,
@@ -68,10 +135,12 @@ public class SlotItem : Slot, IPointerEnterHandler, IPointerExitHandler,IBeginDr
         // 2. 複製當前 Slot 的圖示給殘影
         Image ghostImage = _dragGhost.AddComponent<Image>();
         ghostImage.sprite = this.imageItemIcon.sprite; // 假設你有這個參照
+        ghostImage.preserveAspect = true;
         ghostImage.raycastTarget = false; // 絕對不能擋住射線
 
         _ghostRect = _dragGhost.GetComponent<RectTransform>();
-        _ghostRect.sizeDelta = GetComponent<RectTransform>().sizeDelta;
+        _ghostRect.sizeDelta = new Vector2(180f, 180f);
+        _ghostRect.position = PointerService.ScreenPosition;
         
         PointerService.Claim(this, PointerLayers.DragItem);
 
@@ -91,6 +160,17 @@ public class SlotItem : Slot, IPointerEnterHandler, IPointerExitHandler,IBeginDr
     private void OnDisable()
     {
         PointerService.Release(this);
+        if (_dragGhost != null)
+        {
+            Destroy(_dragGhost);
+            _dragGhost = null;
+        }
+        if (GameManager.Instance != null && GameManager.Instance.MainGameEvent != null)
+        {
+            GameManager.Instance.MainGameEvent.Unsubscribe<InventoryItemClickedEvent>(OnInventoryItemClickedEvent);
+        }
+        _isHovered = false;
+        RefreshSelectionVisual();
     }
 
     public void OnEndDrag(PointerEventData eventData)
