@@ -145,8 +145,10 @@ MonoBehaviour:
   usePhysicsCollision: 1
   physicsDragSpeed: 20
   maxVelocity: 50
-  lockPhysicsWhenIdle: 1
+  idlePhysicsMode: 0
   lockPhysicsWhenDisabled: 1
+  throwOnRelease: 1
+  throwForceMultiplier: 1
   showDetectionSphere: 1
   debugSphereColor: {r: 1, g: 0.5, b: 0, a: 0.4}
 --- !u!1 &7559594825253083200 stripped

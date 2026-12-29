@@ -23,6 +23,10 @@ public class DraggableBehavior3D : MonoBehaviour, IDragHandler3D
 
     [Tooltip("開啟時，當腳本被關閉或 isDraggable = false 時鎖死為 Kinematic（會無視重力）。")]
     [SerializeField] private bool lockPhysicsWhenDisabled = false;
+    
+    [Tooltip("開啟時，放開滑鼠會保留當下的拖曳速度，讓物件順著慣性飛出去。")]
+    [SerializeField] private bool throwOnRelease = false;
+    [SerializeField] private float throwForceMultiplier = 1f; // 拋出力道倍率（1 = 原速）
 
     public event System.Action OnDropped;
 
@@ -259,11 +263,22 @@ public class DraggableBehavior3D : MonoBehaviour, IDragHandler3D
         if (usePhysicsCollision && _rb != null)
         {
             _rb.useGravity = _defaultUseGravity;
-            _rb.linearVelocity = Vector3.zero;
             _rb.constraints = _baseConstraints;
 
             _rb.linearDamping = _originalLinearDamping;
             _rb.angularDamping = _originalAngularDamping;
+
+            if (throwOnRelease)
+            {
+                _rb.linearVelocity = Vector3.ClampMagnitude(
+                    _rb.linearVelocity * throwForceMultiplier,
+                    maxVelocity * throwForceMultiplier
+                );
+            }
+            else
+            {
+                _rb.linearVelocity = Vector3.zero;
+            }
         }
 
         OnDropped?.Invoke();

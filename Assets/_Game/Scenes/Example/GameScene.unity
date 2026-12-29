@@ -387,6 +387,8 @@ MonoBehaviour:
   maxVelocity: 50
   idlePhysicsMode: 0
   lockPhysicsWhenDisabled: 1
+  throwOnRelease: 0
+  throwForceMultiplier: 1
   showDetectionSphere: 1
   debugSphereColor: {r: 1, g: 0.5, b: 0, a: 0.4}
 --- !u!65 &8033273
@@ -4225,7 +4227,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 474254236526940092, guid: ff0c6f25f89b9b748be00cd9769336ac, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3502938418701245096, guid: ff0c6f25f89b9b748be00cd9769336ac, type: 3}
       propertyPath: m_LocalPosition.x
@@ -7058,6 +7060,8 @@ MonoBehaviour:
   maxVelocity: 50
   idlePhysicsMode: 0
   lockPhysicsWhenDisabled: 1
+  throwOnRelease: 0
+  throwForceMultiplier: 1
   showDetectionSphere: 1
   debugSphereColor: {r: 1, g: 0.5, b: 0, a: 0.4}
 --- !u!65 &865035397
@@ -11033,6 +11037,8 @@ MonoBehaviour:
   maxVelocity: 50
   idlePhysicsMode: 0
   lockPhysicsWhenDisabled: 1
+  throwOnRelease: 0
+  throwForceMultiplier: 1
   showDetectionSphere: 1
   debugSphereColor: {r: 1, g: 0.5, b: 0, a: 0.4}
 --- !u!65 &1224916885
@@ -19472,6 +19478,8 @@ MonoBehaviour:
   maxVelocity: 50
   idlePhysicsMode: 0
   lockPhysicsWhenDisabled: 1
+  throwOnRelease: 0
+  throwForceMultiplier: 1
   showDetectionSphere: 1
   debugSphereColor: {r: 1, g: 0.5, b: 0, a: 0.4}
 --- !u!114 &2814606689461034219
