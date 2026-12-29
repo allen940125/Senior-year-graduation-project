@@ -42,7 +42,6 @@ public class ShaderFillVisualizer : MonoBehaviour
         if (targetRenderer == null) targetRenderer = GetComponent<Renderer>();
         if (targetRenderer == null) return;
 
-        // 區分編輯器環境與執行期，避免在編輯器下生成 Instance 材質導致記憶體洩漏
         Material mat = Application.isPlaying ? targetRenderer.material : targetRenderer.sharedMaterial;
         if (mat == null) return;
 
@@ -53,45 +52,53 @@ public class ShaderFillVisualizer : MonoBehaviour
             return;
         }
 
-        // 1. 獲取 Shader 中設定的填充方向 (Local Space)
-        Vector3 fillDir = mat.GetVector("_FillDirection").normalized;
-        if (fillDir == Vector3.zero) 
-        {
-            Debug.LogWarning("[警告] 填充方向為 (0,0,0)，強制預設為 (0,1,0)");
-            fillDir = Vector3.up; 
-        }
+        // 若 Shader 有 _FillDirection 就照它算（Local_ColorFill_NPR_URP），否則預設朝上 Y 軸（StylizedLiquid_NPR）
+        Vector3 fillDir = mat.HasProperty("_FillDirection")
+            ? mat.GetVector("_FillDirection").normalized
+            : Vector3.up;
+        if (fillDir == Vector3.zero) fillDir = Vector3.up;
 
-        // 2. 獲取模型的本地邊界盒 (AABB)
+        bool useWorldUp = mat.HasProperty("_UseWorldUp") && mat.GetFloat("_UseWorldUp") > 0.5f;
+
         Bounds bounds = mf.sharedMesh.bounds;
-
-        // 3. 展開 Bounding Box 的 8 個頂點
-        Vector3[] corners = new Vector3[8];
         Vector3 min = bounds.min;
         Vector3 max = bounds.max;
-        corners[0] = new Vector3(min.x, min.y, min.z);
-        corners[1] = new Vector3(min.x, min.y, max.z);
-        corners[2] = new Vector3(min.x, max.y, min.z);
-        corners[3] = new Vector3(min.x, max.y, max.z);
-        corners[4] = new Vector3(max.x, min.y, min.z);
-        corners[5] = new Vector3(max.x, min.y, max.z);
-        corners[6] = new Vector3(max.x, max.y, min.z);
-        corners[7] = new Vector3(max.x, max.y, max.z);
+        Vector3[] corners =
+        {
+            new Vector3(min.x, min.y, min.z),
+            new Vector3(min.x, min.y, max.z),
+            new Vector3(min.x, max.y, min.z),
+            new Vector3(min.x, max.y, max.z),
+            new Vector3(max.x, min.y, min.z),
+            new Vector3(max.x, min.y, max.z),
+            new Vector3(max.x, max.y, min.z),
+            new Vector3(max.x, max.y, max.z)
+        };
 
-        // 4. 將 8 個頂點投影到填充方向上，找出極值
         float minBound = float.MaxValue;
         float maxBound = float.MinValue;
 
         foreach (Vector3 corner in corners)
         {
-            float projection = Vector3.Dot(corner, fillDir);
+            // 世界水平模式需轉成相對物件原點的世界高度，有縮放或傾斜也對得齊
+            float projection = useWorldUp
+                ? transform.TransformVector(corner).y
+                : Vector3.Dot(corner, fillDir);
+
             if (projection < minBound) minBound = projection;
             if (projection > maxBound) maxBound = projection;
         }
 
-        // 5. 將結果寫回材質球
         mat.SetFloat("_MinBound", minBound);
         mat.SetFloat("_MaxBound", maxBound);
 
-        Debug.Log($"[邊界計算成功] 物件: {gameObject.name} | 方向: {fillDir} | Min: {minBound} | Max: {maxBound}");
+#if UNITY_EDITOR
+        if (!Application.isPlaying)
+        {
+            UnityEditor.EditorUtility.SetDirty(mat);
+        }
+#endif
+
+        Debug.Log($"[邊界計算成功] {name} | WorldUp: {useWorldUp} | Min: {minBound:F3} | Max: {maxBound:F3}");
     }
 }

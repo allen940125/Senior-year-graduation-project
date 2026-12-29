@@ -26,12 +26,21 @@ Shader "Custom/Local_ColorFill_NPR_URP"
     
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" }
+        Tags
+        {
+            "Queue" = "Transparent"
+            "RenderType" = "Transparent"
+            "RenderPipeline" = "UniversalPipeline"
+        }
 
         Pass
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
+
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            // 如果容器本身沒厚薄背面穿幫問題，保持預設 Cull Back 即可
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -152,7 +161,11 @@ Shader "Custom/Local_ColorFill_NPR_URP"
                 // 注意：_FILLMODE_REPLACEBASE 在步驟 3 就已經處理完了，
                 // 所以它來到這裡時，litColor 已經是完美的狀態，直接通過。
 
-                return half4(finalColor, albedo.a);
+                // 空玻璃區用 _BaseColor.a，液體填充區用 _FillColor.a（想全實心就改成 1.0）
+                half targetAlpha = lerp(_BaseColor.a, _FillColor.a, fillMask);
+                half finalAlpha = rawTexture.a * targetAlpha;
+
+                return half4(finalColor, finalAlpha);
             }
             ENDHLSL
         }
