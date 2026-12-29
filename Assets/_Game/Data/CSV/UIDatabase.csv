@@ -8,7 +8,7 @@ Id,Name,UIGroup,PrefabPath
 210,SceneLoadingTransitionPanel,Popup,UI/Panels/SceneLoadingTransitionPanel
 220,GameStartTransitionPanel,Popup,UI/Panels/GameStartTransitionPanel
 230,ConfirmPanel,Popup,UI/Panels/ConfirmPanel
-310,SettingsWindow,Menu,UI/Windows/SettingsWindow
+310,SettingsWindow,Popup,UI/Windows/SettingsWindow
 320,DialogueWindow,Popup,UI/Windows/DialogueWindow
 330,FadeInOutWindow,Popup,UI/Windows/FadeInOutWindow
 340,StoryTextDisplayWindow,Popup,UI/Windows/StoryTextDisplayWindow
