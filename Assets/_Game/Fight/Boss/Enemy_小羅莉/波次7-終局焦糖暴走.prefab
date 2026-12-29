@@ -352,7 +352,7 @@ MonoBehaviour:
   telegraphLinkWidth: 0.05
   chainLinkRadius: 3.2
   maxChainDepth: 5
-  maxTotalCaramels: 24
+  maxTotalCaramels: 120
   detonationLeadTime: 0.35
   waveInterval: 0.12
   chainLineMaterial: {fileID: 0}

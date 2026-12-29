@@ -343,8 +343,8 @@ MonoBehaviour:
   telegraphLockWarningColor: {r: 1, g: 0.85, b: 0.2, a: 0.7}
   telegraphLinkWidth: 0.05
   chainLinkRadius: 3.2
-  maxChainDepth: 4
-  maxTotalCaramels: 18
+  maxChainDepth: 10
+  maxTotalCaramels: 120
   detonationLeadTime: 0.4
   waveInterval: 0.14
   chainLineMaterial: {fileID: 0}

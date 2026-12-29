@@ -252,6 +252,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Minion-Die_6
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 0
+        width: 34
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b9a5c009b47831438730b141bf9b718
+      internalID: 1623415733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -274,6 +296,7 @@ TextureImporter:
       Minion-Die_3: 1940444893513779944
       Minion-Die_4: 7430821474917708678
       Minion-Die_5: -3924364718212786564
+      Minion-Die_6: 1623415733
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

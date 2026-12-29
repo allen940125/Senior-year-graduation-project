@@ -336,7 +336,7 @@ MonoBehaviour:
   telegraphLinkWidth: 0.05
   chainLinkRadius: 3.2
   maxChainDepth: 3
-  maxTotalCaramels: 16
+  maxTotalCaramels: 120
   detonationLeadTime: 0.4
   waveInterval: 0.15
   chainLineMaterial: {fileID: 0}
@@ -351,7 +351,7 @@ MonoBehaviour:
   fallbackExplosionVfxPrefab: {fileID: 0}
   fallbackDamageLayer:
     serializedVersion: 2
-    m_Bits: 65527
+    m_Bits: 4294967295
   fallbackDamage: 15
   fallbackExplosionShape:
     shapeType: 0

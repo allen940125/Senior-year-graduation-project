@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 4408139137900422796, guid: 321577a666235d0479982cd81993ef32, type: 3}
+  m_Sprite: {fileID: -8410313219557681268, guid: 5e4b7c981f6218044a4b8514c976ad89, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -100,9 +100,9 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 927937142472243712}
-  m_Enabled: 0
+  m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: c8d5aebfd67e68649a936308cc46b99b, type: 2}
+  m_Controller: {fileID: 9100000, guid: b13d4f59160004b4aa5971680b5c0041, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
