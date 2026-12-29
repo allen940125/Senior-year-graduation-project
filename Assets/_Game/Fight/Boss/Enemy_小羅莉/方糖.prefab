@@ -306,6 +306,7 @@ MonoBehaviour:
   maxFieldResidues: 120
   sugarLinearDamping: 7.5
   pickupRadius: 0.65
+  healAmount: 0.1
   playerDetectionMask:
     serializedVersion: 2
     m_Bits: 65527

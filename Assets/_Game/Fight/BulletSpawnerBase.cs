@@ -2,9 +2,18 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
-/// <summary>發射器基礎流程：計算生成資料、顯示預警、依序生成子彈。</summary>
+/// <summary>發射器基礎流程：計算生成資料、透過 BattleTelegraphService 顯示預警、依序生成子彈。</summary>
 public abstract class BulletSpawnerBase : AttackPatternBase
 {
+    public enum WarningFireMode
+    {
+        [InspectorName("全體預警完再依序齊射")]
+        BatchWarningThenFire = 0,
+
+        [InspectorName("逐發獨立預警並射出")]
+        PerBulletWarning = 1
+    }
+
     [Header("生成參數")]
     public GameObject bulletPrefab;
     public float baseSpeed = 5f;
@@ -13,6 +22,25 @@ public abstract class BulletSpawnerBase : AttackPatternBase
 
     [Tooltip("額外傷害倍率；會與子彈 SO 的倍率相乘")]
     public float patternDamageMultiplier = 1.0f;
+
+    [Header("預警系統")]
+    [Tooltip("是否啟用發射前警告")]
+    public bool useWarning = false;
+    [Tooltip("警告持續時間 (秒)")]
+    [Min(0f)] public float warningTime = 1.0f;
+    [Tooltip("選填覆寫：留空則自動使用 BattleTelegraphService 的預設警告 Prefab")]
+    public GameObject warningPrefab;
+    [Tooltip("BatchWarningThenFire：全體先預警再依序射出；PerBulletWarning：每隔 spawnInterval 獨立預警並射出單顆子彈")]
+    public WarningFireMode warningFireMode = WarningFireMode.BatchWarningThenFire;
+    [Tooltip("勾選：每射出一顆子彈都播一次音效；取消：只在第一顆射出時播一次")]
+    public bool sfxEveryBullet = false;
+
+    private readonly List<TelegraphHandle> _activeTelegraphs = new List<TelegraphHandle>();
+
+    public override float GetPreFireDelay()
+    {
+        return (useWarning && warningTime > 0f) ? warningTime : 0f;
+    }
 
     protected override void OnExecute(BossStateMachine boss, float speedMultiplier, bool isAngry)
     {
@@ -23,59 +51,184 @@ public abstract class BulletSpawnerBase : AttackPatternBase
         StartCoroutine(ExecuteSpawnerSequence(boss, finalSpeed));
     }
 
+    protected override void OnPatternCleanup()
+    {
+        ReleaseAllTelegraphs();
+    }
+
     /// <summary>只計算位置與方向，不在此方法中生成物件。</summary>
     protected abstract List<SpawnData> CalculateAllSpawnData();
 
     private IEnumerator ExecuteSpawnerSequence(BossStateMachine boss, float speed)
     {
         List<SpawnData> dataList = CalculateAllSpawnData();
-
-        if (bulletPrefab != null)
+        if (dataList == null || dataList.Count == 0)
         {
-            if (bulletPrefab.TryGetComponent<EnemyBullet>(out var bullet) && bullet.bulletData != null)
-            {
-                for (int i = 0; i < dataList.Count; i++)
-                {
-                    var data = dataList[i];
-                    data.predictedTrajectory = bullet.bulletData.CalculatePredictedTrajectory(data.position, data.direction);
-                    dataList[i] = data;
-                }
-            }
-            else if (bulletPrefab.TryGetComponent<EnemyHomingMissile>(out var missile) && missile.missileData != null)
-            {
-                for (int i = 0; i < dataList.Count; i++)
-                {
-                    var data = dataList[i];
-                    data.predictedTrajectory = missile.missileData.CalculatePredictedTrajectory(data.position, data.direction);
-                    dataList[i] = data;
-                }
-            }
+            FinishPattern();
+            yield break;
         }
 
-        yield return StartCoroutine(ShowWarningsAndWait(dataList));
+        EnemyAttackBase prefabAttack = null;
+        Color? trajectoryColor = null;
 
-        if (spawnInterval > 0f)
+        if (bulletPrefab != null && bulletPrefab.TryGetComponent<EnemyAttackBase>(out prefabAttack))
         {
+            if (prefabAttack.TryGetTrajectoryColor(out Color customColor))
+            {
+                trajectoryColor = customColor;
+            }
+
             for (int i = 0; i < dataList.Count; i++)
             {
-                var data = dataList[i];
-                CreateBullet(boss, data.position, data.direction, speed);
-
-                if (i < dataList.Count - 1)
+                SpawnData data = dataList[i];
+                if (prefabAttack.TryCalculatePreFireTrajectory(data.position, data.direction, out Vector3[] pts))
                 {
-                    yield return new WaitForSeconds(spawnInterval);
+                    data.predictedTrajectory = pts;
                 }
+                else
+                {
+                    data.predictedTrajectory = System.Array.Empty<Vector3>();
+                }
+                dataList[i] = data;
             }
         }
-        else
+
+        bool hasWarning = useWarning && warningTime > 0f;
+        if (hasWarning)
         {
-            foreach (var data in dataList)
+            if (warningFireMode == WarningFireMode.PerBulletWarning)
             {
-                CreateBullet(boss, data.position, data.direction, speed);
+                yield return StartCoroutine(ExecutePerBulletWarningSequence(boss, dataList, speed, trajectoryColor));
+                FinishPattern();
+                yield break;
+            }
+
+            BattleTelegraphService telegraphService = BattleTelegraphService.EnsureInstance();
+            for (int i = 0; i < dataList.Count; i++)
+            {
+                SpawnData data = dataList[i];
+                TelegraphHandle handle = telegraphService.AcquireWarning(
+                    data.position,
+                    data.direction,
+                    data.predictedTrajectory,
+                    warningPrefab,
+                    trajectoryColor);
+
+                if (handle != null)
+                {
+                    _activeTelegraphs.Add(handle);
+                }
+            }
+
+            try
+            {
+                yield return StartCoroutine(WaitWithBossAnimLead(warningTime));
+            }
+            finally
+            {
+                ReleaseAllTelegraphs();
+            }
+        }
+
+        for (int i = 0; i < dataList.Count; i++)
+        {
+            SpawnData data = dataList[i];
+            NotifyFireMoment(allowRepeatSfx: sfxEveryBullet && i > 0);
+            CreateBullet(boss, data.position, data.direction, speed);
+
+            if (spawnInterval > 0f && i < dataList.Count - 1)
+            {
+                yield return StartCoroutine(WaitBattleSeconds(spawnInterval));
             }
         }
 
         FinishPattern();
+    }
+
+    private IEnumerator ExecutePerBulletWarningSequence(
+        BossStateMachine boss,
+        List<SpawnData> dataList,
+        float speed,
+        Color? trajectoryColor)
+    {
+        int remaining = dataList.Count;
+
+        for (int i = 0; i < dataList.Count; i++)
+        {
+            int index = i;
+            SpawnData data = dataList[i];
+            StartCoroutine(RunSingleBulletWarningAndFire(boss, data, index, speed, trajectoryColor, () =>
+            {
+                remaining--;
+            }));
+
+            if (spawnInterval > 0f && i < dataList.Count - 1)
+            {
+                yield return StartCoroutine(WaitBattleSeconds(spawnInterval));
+            }
+        }
+
+        if (remaining > 0)
+        {
+            yield return new WaitUntil(() => remaining <= 0);
+        }
+    }
+
+    private IEnumerator RunSingleBulletWarningAndFire(
+        BossStateMachine boss,
+        SpawnData data,
+        int index,
+        float speed,
+        Color? trajectoryColor,
+        System.Action onCompleted)
+    {
+        TelegraphHandle handle = BattleTelegraphService.EnsureInstance().AcquireWarning(
+            data.position,
+            data.direction,
+            data.predictedTrajectory,
+            warningPrefab,
+            trajectoryColor);
+
+        if (handle != null)
+        {
+            _activeTelegraphs.Add(handle);
+        }
+
+        try
+        {
+            if (index == 0)
+            {
+                yield return StartCoroutine(WaitWithBossAnimLead(warningTime));
+            }
+            else
+            {
+                yield return StartCoroutine(WaitBattleSeconds(warningTime));
+            }
+        }
+        finally
+        {
+            if (handle != null)
+            {
+                _activeTelegraphs.Remove(handle);
+                handle.Release();
+            }
+        }
+
+        NotifyFireMoment(allowRepeatSfx: sfxEveryBullet && index > 0);
+        CreateBullet(boss, data.position, data.direction, speed);
+        onCompleted?.Invoke();
+    }
+
+    private void ReleaseAllTelegraphs()
+    {
+        for (int i = _activeTelegraphs.Count - 1; i >= 0; i--)
+        {
+            if (_activeTelegraphs[i] != null)
+            {
+                _activeTelegraphs[i].Release();
+            }
+        }
+        _activeTelegraphs.Clear();
     }
 
     private void CreateBullet(BossStateMachine boss, Vector2 spawnPos, Vector2 direction, float speed)

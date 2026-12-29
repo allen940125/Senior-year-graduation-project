@@ -119,12 +119,17 @@ public class FlappyPipeWavePattern : AttackPatternBase
                 : Quaternion.identity;
             Quaternion bottomRot = Quaternion.identity;
 
+            if (i == 0)
+            {
+                NotifyFireMoment();
+            }
+
             SpawnSinglePipe(boss, topPrefab, new Vector2(baseCenter.x, gapCenterY + topOffset), topRot, dir, speed);
             SpawnSinglePipe(boss, bottomPrefab, new Vector2(baseCenter.x, gapCenterY - bottomOffset), bottomRot, dir, speed);
            
             if (i < pipeCount - 1)
             {
-                yield return new WaitForSeconds(interval);
+                yield return StartCoroutine(WaitBattleSeconds(interval));
             }
         }
 

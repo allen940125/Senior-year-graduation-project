@@ -278,9 +278,9 @@ MonoBehaviour:
   bossAnimHoldDuration: 0
   bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
-  useWarning: 0
+  useWarning: 1
   warningTime: 1
-  warningPrefab: {fileID: 0}
+  warningPrefab: {fileID: 3377669041313544353, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   bulletPrefab: {fileID: 8034763294956535289, guid: 67498a45952b4ba46a27c2153f590f74, type: 3}
   baseSpeed: 4.8
   spawnInterval: 0.15
@@ -351,9 +351,9 @@ MonoBehaviour:
   bossAnimHoldDuration: 0
   bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
-  useWarning: 0
+  useWarning: 1
   warningTime: 1
-  warningPrefab: {fileID: 0}
+  warningPrefab: {fileID: 3377669041313544353, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   bulletPrefab: {fileID: 8034763294956535289, guid: 12c9570cb9637a94eb47402108f54145, type: 3}
   baseSpeed: 4.8
   spawnInterval: 0.04
@@ -506,9 +506,9 @@ MonoBehaviour:
   bossAnimHoldDuration: 0
   bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
-  useWarning: 0
+  useWarning: 1
   warningTime: 1
-  warningPrefab: {fileID: 0}
+  warningPrefab: {fileID: 3377669041313544353, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   bulletPrefab: {fileID: 8034763294956535289, guid: 12c9570cb9637a94eb47402108f54145, type: 3}
   baseSpeed: 5.4
   spawnInterval: 0.03

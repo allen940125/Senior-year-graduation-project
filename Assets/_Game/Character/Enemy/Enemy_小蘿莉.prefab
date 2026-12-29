@@ -875,8 +875,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.9627547, y: 3.2846084, z: 3}
-  m_Center: {x: 0.0063773394, y: -0.21769595, z: 0}
+  m_Size: {x: 2.2885966, y: 5.96375, z: 3}
+  m_Center: {x: -0.047929466, y: -0.43492365, z: 0}
 --- !u!1 &4451894404653003584
 GameObject:
   m_ObjectHideFlags: 0
@@ -1617,7 +1617,8 @@ MonoBehaviour:
   bossName: Cleaner
   firePosition: {fileID: 4167659045536836039}
   transitionDuration: 1.5
-  attackPhaseDuration: 12
+  attackPhaseDuration: 20
+  clearProjectilesOnTurnEnd: 0
   phaseConfigs:
   - label: 
     healthThreshold: 0
@@ -1688,6 +1689,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EntityHealthComponent
   enableDebug: 1
   onTakeDamageVisuals:
+    m_PersistentCalls:
+      m_Calls: []
+  onReceiveHealVisuals:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &4165734996572662954

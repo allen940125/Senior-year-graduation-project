@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // ==========================================
 // 2. 飛行子彈專屬資料 (具備物理移動、反彈、碰撞形狀)
 // ==========================================
 [CreateAssetMenu(fileName = "New Bullet Data", menuName = "Combat/Bullet Data")]
-public class BulletDataSO : AttackDataSO
+public class BulletDataSO : BossAttackDataSO
 {
     [Header("★ 反彈判定 (對牆壁)")]
     [Tooltip("通常與視覺圖像等大，確保不會穿模")]
@@ -17,9 +18,15 @@ public class BulletDataSO : AttackDataSO
     [Tooltip("子彈實際物理反彈次數：-1 = 無限次反彈；0 = 不反彈（撞牆即銷毀）；>0 = 最多反彈次數（超過次數後再撞牆即銷毀）")]
     public int maxBounces = 3;
 
-    [Header("★ 預測射線設定 (TrajectoryVisualizer)")]
-    [Tooltip("是否顯示預測射線（取消勾選則不畫線）")]
-    public bool showTrajectory = true;
+    [Header("★ 預測射線設定 (BattleTelegraphService)")]
+    [FormerlySerializedAs("showTrajectory")]
+    [Tooltip("發射前預警是否顯示預測射線")]
+    public bool showPreFireTrajectory = true;
+    [Tooltip("子彈飛出後，飛行過程中是否持續顯示即時預測射線（車頭燈）")]
+    public bool showInFlightTrajectory = false;
+    [Tooltip("勾選後使用自訂射線顏色覆寫（取消則沿用預設 Prefab 顏色）")]
+    public bool useCustomTrajectoryColor = false;
+    public Color customTrajectoryColor = Color.red;
     [Tooltip("預測射線顯示的反彈次數（與子彈 maxBounces 獨立）：-1 = 無限反彈（最多算 16 次）；0 = 不顯示反彈（只畫到第一面牆）；>0 = 最多顯示幾次反彈（例如設 2 或 3）")]
     public int trajectoryMaxBounces = 3;
     [Tooltip("勾選時：若子彈並非無限反彈 (maxBounces >= 0)，射線反彈次數不會超過子彈剩餘可反彈次數；子彈無限反彈 (maxBounces = -1) 時不受影響，固定顯示 trajectoryMaxBounces 次")]
@@ -34,15 +41,49 @@ public class BulletDataSO : AttackDataSO
     [Tooltip("勾選：物件與碰撞框自動朝向飛行方向；取消：維持自身旋轉 (Z=0)")]
     public bool alignRotationWithDirection = true;
     
-    // ★ 實作預測軌跡 (供發射前預警線與飛行中 TrajectoryVisualizer 呼叫)
+    public override bool ShowPreFireTrajectory => showPreFireTrajectory;
+    public override bool ShowInFlightTrajectory => showInFlightTrajectory;
+
+    public override bool TryGetTrajectoryColor(out Color color)
+    {
+        if (useCustomTrajectoryColor)
+        {
+            color = customTrajectoryColor;
+            return true;
+        }
+
+        color = default;
+        return false;
+    }
+
+    public override Vector3[] CalculatePreFireTrajectory(Vector3 startPos, Vector3 direction)
+    {
+        return showPreFireTrajectory
+            ? ComputeTrajectoryPoints(startPos, direction, 0)
+            : System.Array.Empty<Vector3>();
+    }
+
+    public override Vector3[] CalculateInFlightTrajectory(Vector3 startPos, Vector3 direction, int currentBounceCount = 0)
+    {
+        return showInFlightTrajectory
+            ? ComputeTrajectoryPoints(startPos, direction, currentBounceCount)
+            : System.Array.Empty<Vector3>();
+    }
+
+    // ★ 保留舊方法以相容既有呼叫端
     public override Vector3[] CalculatePredictedTrajectory(Vector3 startPos, Vector3 direction)
     {
-        return CalculatePredictedTrajectory(startPos, direction, 0);
+        return CalculatePreFireTrajectory(startPos, direction);
     }
 
     public Vector3[] CalculatePredictedTrajectory(Vector3 startPos, Vector3 direction, int currentBounceCount)
     {
-        if (!showTrajectory || direction.sqrMagnitude <= 0.000001f)
+        return ComputeTrajectoryPoints(startPos, direction, currentBounceCount);
+    }
+
+    private Vector3[] ComputeTrajectoryPoints(Vector3 startPos, Vector3 direction, int currentBounceCount)
+    {
+        if (direction.sqrMagnitude <= 0.000001f)
         {
             return System.Array.Empty<Vector3>();
         }

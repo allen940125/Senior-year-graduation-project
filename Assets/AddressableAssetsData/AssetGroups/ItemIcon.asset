@@ -35,6 +35,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4794f35b4767579408a1e5d170689dab
+    m_Address: Icons/ManaPotionIcon
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4ad494b2b1b664949b3bb8bf2ee11439
     m_Address: Icons/Money
     m_ReadOnly: 0
@@ -46,12 +51,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5b7dce6237a578346b6b4ccd6bdc8b49
-    m_Address: Icons/ManaPotionIcon
+    m_Address: Icons/ManaPotionIcon_old
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 647d971eec3a1fc449039fb8e76097e9
     m_Address: Icons/Notebook
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 87732112b70a14846b33c8b6670587ce
+    m_Address: Icons/HealthPotionIcon
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -66,7 +76,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bb9318f681a2e134bbd5b5bbdb825fb2
-    m_Address: Icons/HealthPotionIcon
+    m_Address: Icons/HealthPotionIcon_old
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

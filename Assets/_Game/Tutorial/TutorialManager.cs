@@ -504,7 +504,7 @@ public class TutorialManager : MonoBehaviour
         }
 
         Debug.Log("[TutorialManager] 新手教學戰鬥完成，準備切換至探索場景");
-        BattleManager.Instance.ChangeState(BattleState.Win);
+        BattleManager.Instance.CompleteVictory(overrideShowEndMenu: false);
     }
 
     // ==========================================
@@ -585,7 +585,7 @@ public class TutorialManager : MonoBehaviour
         }
 
         Debug.Log("[TutorialManager] Dextra 劇情戰鬥完成，準備切換至探索場景");
-        BattleManager.Instance.ChangeState(BattleState.Win);
+        BattleManager.Instance.CompleteVictory(overrideShowEndMenu: false);
     }
 
     // ==========================================

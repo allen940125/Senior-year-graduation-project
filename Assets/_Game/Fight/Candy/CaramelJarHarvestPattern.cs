@@ -82,8 +82,6 @@ public class CaramelJarHarvestPattern : AttackPatternBase
     private readonly List<FlyingCaramel> _flyingCaramels = new List<FlyingCaramel>();
     private bool _jarBrokenFlag;
 
-    protected override bool HandlesSfxManually => true;
-
     public override float GetPreFireDelay()
     {
         return Mathf.Max(0f, throwDuration) + Mathf.Max(0f, absorbDuration) + Mathf.Max(0f, postAbsorbWindup);
@@ -139,6 +137,15 @@ public class CaramelJarHarvestPattern : AttackPatternBase
             Debug.Log($"<color=#FFB74D>[CaramelJarHarvest]</color> Boss 丟出焦糖罐！起點={startPos} -> 落點={landingPos}", this);
         }
 
+        float totalPreFire = GetPreFireDelay();
+        float animTriggerElapsed = Mathf.Max(0f, totalPreFire - Mathf.Max(0f, bossAnimLeadTime));
+        float preFireElapsed = 0f;
+
+        if (IsSelfBossAnimEnabled && bossAnimAfterWarning && preFireElapsed >= animTriggerElapsed)
+        {
+            TrySendInitialBossAnimCue();
+        }
+
         if (throwDuration > 0.001f)
         {
             float elapsed = 0f;
@@ -163,6 +170,11 @@ public class CaramelJarHarvestPattern : AttackPatternBase
                 _activeJar.transform.position = pos;
 
                 elapsed += Time.deltaTime;
+                preFireElapsed += Time.deltaTime;
+                if (IsSelfBossAnimEnabled && bossAnimAfterWarning && preFireElapsed >= animTriggerElapsed)
+                {
+                    TrySendInitialBossAnimCue();
+                }
                 yield return null;
             }
         }
@@ -264,6 +276,11 @@ public class CaramelJarHarvestPattern : AttackPatternBase
             }
 
             absorbElapsed += Time.deltaTime;
+            preFireElapsed += Time.deltaTime;
+            if (IsSelfBossAnimEnabled && bossAnimAfterWarning && preFireElapsed >= animTriggerElapsed)
+            {
+                TrySendInitialBossAnimCue();
+            }
             yield return null;
         }
 
@@ -298,6 +315,11 @@ public class CaramelJarHarvestPattern : AttackPatternBase
                 }
 
                 windup += Time.deltaTime;
+                preFireElapsed += Time.deltaTime;
+                if (IsSelfBossAnimEnabled && bossAnimAfterWarning && preFireElapsed >= animTriggerElapsed)
+                {
+                    TrySendInitialBossAnimCue();
+                }
                 yield return null;
             }
         }
@@ -314,7 +336,7 @@ public class CaramelJarHarvestPattern : AttackPatternBase
         triggerPos.z = 0f;
 
         _activeJar.PlayTriggerBarrageEffect();
-        PlayAttackSfx();
+        NotifyFireMoment();
 
         _activeJar.OnJarBroken -= HandleJarBroken;
         Destroy(_activeJar.gameObject);
@@ -336,7 +358,7 @@ public class CaramelJarHarvestPattern : AttackPatternBase
 
         if (postTriggerHoldDuration > 0f)
         {
-            yield return new WaitForSeconds(postTriggerHoldDuration);
+            yield return StartCoroutine(WaitBattleSeconds(postTriggerHoldDuration));
         }
 
         FinishPattern();

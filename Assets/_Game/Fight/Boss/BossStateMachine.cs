@@ -61,8 +61,10 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
     public float transitionDuration = 1.5f;
     [Tooltip("攻擊階段最長防呆時間 (秒)。")]
     public float attackPhaseDuration = 15.0f;
-
+    
     [Header("攻擊階段參數設定")]
+    [Tooltip("Boss 回合結束進入 Idle 時，是否清除場上殘留的子彈／持續性攻擊")]
+    public bool clearProjectilesOnTurnEnd = true;
     public List<BossPhaseConfig> phaseConfigs;
 
     [Header("即時觀察數據 (唯讀)")]
@@ -374,6 +376,8 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
             if (persistent != null) { persistent.SetActive(false); Destroy(persistent); }
         }
         _persistentAttacks.Clear();
+
+        BattleTelegraphService.ReleaseAllIfExists();
     }
 
     // ==========================================
@@ -423,7 +427,10 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
     private void ForceEndAttackPhase()
     {
         Debug.Log($"<color=orange>[{bossName}] 攻擊倒數歸零！強制清場並結束回合！</color>");
-        ClearAllActiveProjectiles();
+        if (clearProjectilesOnTurnEnd)
+        {
+            ClearAllActiveProjectiles();
+        }
         ClearAllMapMechanisms();
         EnterPhase(BossPhase.Idle);
     }
@@ -484,7 +491,10 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
             case BossPhase.Idle:
                 _isProvoked = false;
                 SetPhaseInvincibility(false);
-                ClearAllActiveProjectiles();
+                if (clearProjectilesOnTurnEnd)
+                {
+                    ClearAllActiveProjectiles();
+                }
                 GameManager.Instance.MainGameEvent.Send(new BossEnterIdlePhaseEvent());
                 if (animator && !SuppressBuiltInAnimatorCalls) animator.Play("Idle");
                 if (_bossData != null && _bossData.TryGetTrait(out TimerTrait idleTimer)) idleTimer.StartTimer(0f);

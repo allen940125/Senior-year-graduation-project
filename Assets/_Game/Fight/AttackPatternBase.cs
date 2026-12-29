@@ -34,27 +34,24 @@ public abstract class AttackPatternBase : MonoBehaviour
     [Tooltip("執行時強制移動到世界座標原點並重置旋轉")]
     public bool snapToWorldOrigin = false;
 
-    [Header("預警系統")]
-    [Tooltip("是否啟用發射前警告")]
-    public bool useWarning = false;
-    [Tooltip("警告持續時間 (秒)")]
-    public float warningTime = 1.0f;
-    [Tooltip("警告 Prefab")]
-    public GameObject warningPrefab;
-
     protected BossStateMachine _ownerBoss;
 
     public event Action PatternFinished;
     public bool IsFinished { get; private set; }
 
-    private readonly List<GameObject> _activeWarnings = new List<GameObject>();
     private bool _suppressSelfAnimCueOnce = false;
+    private bool _selfBossAnimEnabled = false;
+    private bool _hasSentInitialBossAnimCue = false;
+    private bool _hasPlayedInitialFireSfx = false;
 
-    /// <summary>子類別若要自己決定音效時機（例如子彈真的射出時），覆寫為 true。</summary>
-    protected virtual bool HandlesSfxManually => false;
+    protected bool IsSelfBossAnimEnabled => _selfBossAnimEnabled;
+    protected bool HasSentInitialBossAnimCue => _hasSentInitialBossAnimCue;
 
-    /// <summary>子類別若要自己決定 Boss 動畫觸發時機（例如多輪連發瞄準），覆寫為 true。</summary>
-    public virtual bool HandlesBossAnimManually => false;
+    /// <summary>
+    /// 若 bossAnimLeadTime 大於本 Pattern 的 GetPreFireDelay()，
+    /// 是否允許外層 PatternSequence 在步驟啟動前提前幫本 Pattern 排程第一次攻擊動畫。
+    /// </summary>
+    public virtual bool SupportsSequenceAutoPreSchedule => true;
 
     /// <summary>
     /// 從 Execute() 呼叫開始，到「第一波子彈真正射出」之前的等待秒數（例如紅線預警或追蹤鎖定時間）。
@@ -62,7 +59,7 @@ public abstract class AttackPatternBase : MonoBehaviour
     /// </summary>
     public virtual float GetPreFireDelay()
     {
-        return (useWarning && warningTime > 0f && warningPrefab != null) ? warningTime : 0f;
+        return 0f;
     }
 
     /// <summary>
@@ -98,15 +95,21 @@ public abstract class AttackPatternBase : MonoBehaviour
             boss.RegisterActivePattern(gameObject);
         }
 
-        if (playsfx && !HandlesSfxManually)
-        {
-            TriggerSfx();
-        }
+        _hasSentInitialBossAnimCue = false;
+        _hasPlayedInitialFireSfx = false;
 
         bool animSuppressed = ConsumeSelfAnimCueSuppression();
-        if (playBossAnim && !HandlesBossAnimManually && !animSuppressed)
+        _selfBossAnimEnabled = playBossAnim && !animSuppressed;
+
+        if (playsfx && !sfxAfterWarning)
         {
-            TriggerBossAnim();
+            PlayAttackSfx();
+            _hasPlayedInitialFireSfx = true;
+        }
+
+        if (_selfBossAnimEnabled && !bossAnimAfterWarning)
+        {
+            TrySendInitialBossAnimCue();
         }
 
         OnExecute(boss, speedMultiplier, isAngry);
@@ -146,7 +149,6 @@ public abstract class AttackPatternBase : MonoBehaviour
     {
         StopAllCoroutines();
         OnPatternCleanup();
-        CleanupWarnings();
 
         if (!IsFinished)
         {
@@ -284,68 +286,121 @@ public abstract class AttackPatternBase : MonoBehaviour
         public Vector3[] predictedTrajectory;
     }
 
-    protected IEnumerator ShowWarningsAndWait(List<SpawnData> spawnDataList)
+    /// <summary>
+    /// 統一等待計時器：若所屬 Boss 進入暫停狀態（例如對話中），會自動暫停倒數。
+    /// </summary>
+    protected IEnumerator WaitBattleSeconds(float duration)
     {
-        if (!useWarning || warningTime <= 0f || warningPrefab == null || spawnDataList == null || spawnDataList.Count == 0)
+        if (duration <= 0f)
         {
             yield break;
         }
 
-        foreach (var data in spawnDataList)
+        float elapsed = 0f;
+        while (elapsed < duration)
         {
-            GameObject warningObj = Instantiate(warningPrefab, data.position, Quaternion.identity);
-            float angle = Mathf.Atan2(data.direction.y, data.direction.x) * Mathf.Rad2Deg;
-            warningObj.transform.rotation = Quaternion.Euler(0, 0, angle - 90f);
-
-            TrajectoryVisualizer visualizer = warningObj.GetComponentInChildren<TrajectoryVisualizer>();
-            if (visualizer != null)
+            if (_ownerBoss != null && _ownerBoss.IsPaused)
             {
-                visualizer.DrawTrajectory(data.predictedTrajectory);
+                yield return null;
+                continue;
             }
 
-            _activeWarnings.Add(warningObj);
-        }
-
-        try
-        {
-            yield return new WaitForSeconds(warningTime);
-        }
-        finally
-        {
-            CleanupWarnings();
+            elapsed += Time.deltaTime;
+            yield return null;
         }
     }
 
-    private void CleanupWarnings()
+    /// <summary>
+    /// 等待指定秒數，並依據 bossAnimLeadTime 自動在結束前提前發出第一次 Boss 攻擊動畫通知。
+    /// </summary>
+    protected IEnumerator WaitWithBossAnimLead(float waitDuration)
     {
-        for (int i = _activeWarnings.Count - 1; i >= 0; i--)
+        float safeDuration = Mathf.Max(0f, waitDuration);
+        if (_selfBossAnimEnabled && bossAnimAfterWarning && !_hasSentInitialBossAnimCue)
         {
-            if (_activeWarnings[i] != null)
+            float preWait = Mathf.Max(0f, safeDuration - Mathf.Max(0f, bossAnimLeadTime));
+            float postWait = Mathf.Max(0f, safeDuration - preWait);
+
+            if (preWait > 0f)
             {
-                Destroy(_activeWarnings[i]);
+                yield return StartCoroutine(WaitBattleSeconds(preWait));
             }
-        }
-        _activeWarnings.Clear();
-    }
-    private void TriggerSfx()
-    {
-        // 判斷條件跟 ShowWarningsAndWait 一致：有預警時，要等預警時間過後才是真正發射
-        bool hasWarning = useWarning && warningTime > 0f && warningPrefab != null;
 
-        if (sfxAfterWarning && hasWarning)
-        {
-            StartCoroutine(PlaySfxAfterDelay(warningTime));
+            TrySendInitialBossAnimCue();
+
+            if (postWait > 0f)
+            {
+                yield return StartCoroutine(WaitBattleSeconds(postWait));
+            }
+            yield break;
         }
-        else
+
+        if (safeDuration > 0f)
         {
-            AttackSfx.Play(sfx, 0, -1f);
+            yield return StartCoroutine(WaitBattleSeconds(safeDuration));
         }
     }
 
-    private IEnumerator PlaySfxAfterDelay(float delay)
+    /// <summary>
+    /// 用於多輪連發間隔：若 triggerBossAnim 為 true，會在下次開火前依 bossAnimLeadTime 提前送出動畫通知。
+    /// </summary>
+    protected IEnumerator WaitIntervalWithBossAnimLead(float interval, bool triggerBossAnim)
     {
-        yield return new WaitForSeconds(delay);
-        AttackSfx.Play(sfx, 0, -1f);
+        float safeInterval = Mathf.Max(0f, interval);
+        if (triggerBossAnim && _selfBossAnimEnabled && bossAnimAfterWarning)
+        {
+            float preWait = Mathf.Max(0f, safeInterval - Mathf.Max(0f, bossAnimLeadTime));
+            float postWait = Mathf.Max(0f, safeInterval - preWait);
+
+            if (preWait > 0f)
+            {
+                yield return StartCoroutine(WaitBattleSeconds(preWait));
+            }
+
+            SendBossAnimCue();
+
+            if (postWait > 0f)
+            {
+                yield return StartCoroutine(WaitBattleSeconds(postWait));
+            }
+            yield break;
+        }
+
+        if (safeInterval > 0f)
+        {
+            yield return StartCoroutine(WaitBattleSeconds(safeInterval));
+        }
+    }
+
+    /// <summary>
+    /// 在預警期間或開火當下送出本 Pattern 的第一次 Boss 攻擊動畫通知（防重複）。
+    /// </summary>
+    protected void TrySendInitialBossAnimCue()
+    {
+        if (!_selfBossAnimEnabled || _hasSentInitialBossAnimCue)
+        {
+            return;
+        }
+
+        _hasSentInitialBossAnimCue = true;
+        SendBossAnimCue();
+    }
+
+    /// <summary>
+    /// 子類別於「真正射出子彈」那一刻呼叫，統一處理音效播放與（尚未發送時的）零前搖動畫通知。
+    /// </summary>
+    protected void NotifyFireMoment(bool allowRepeatSfx = false)
+    {
+        if (playsfx && (allowRepeatSfx || !_hasPlayedInitialFireSfx))
+        {
+            PlayAttackSfx();
+            _hasPlayedInitialFireSfx = true;
+        }
+
+        if (_selfBossAnimEnabled && bossAnimAfterWarning && !_hasSentInitialBossAnimCue)
+        {
+            TrySendInitialBossAnimCue();
+        }
     }
 
     /// <summary>子類別在「真的發射」的那一刻呼叫。</summary>
@@ -355,30 +410,6 @@ public abstract class AttackPatternBase : MonoBehaviour
         {
             AttackSfx.Play(sfx, 0, -1f);
         }
-    }
-
-    private void TriggerBossAnim()
-    {
-        if (_ownerBoss == null)
-            return;
-
-        float fireDelay = bossAnimAfterWarning ? GetPreFireDelay() : 0f;
-        float waitTime = Mathf.Max(0f, fireDelay - Mathf.Max(0f, bossAnimLeadTime));
-
-        if (waitTime > 0f)
-        {
-            StartCoroutine(PlayBossAnimAfterDelay(waitTime));
-        }
-        else
-        {
-            SendBossAnimCue();
-        }
-    }
-
-    private IEnumerator PlayBossAnimAfterDelay(float delay)
-    {
-        yield return new WaitForSeconds(delay);
-        SendBossAnimCue();
     }
 
     /// <summary>直接向所屬 Boss 發出本次攻擊動畫通知。</summary>

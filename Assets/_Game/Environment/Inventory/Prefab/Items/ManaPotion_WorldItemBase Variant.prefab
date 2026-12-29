@@ -87,7 +87,7 @@ PrefabInstance:
     - target: {fileID: 7178593935378907489, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -8307535929860847950, guid: 5b7dce6237a578346b6b4ccd6bdc8b49, type: 3}
+      objectReference: {fileID: 21300000, guid: 4794f35b4767579408a1e5d170689dab, type: 3}
     - target: {fileID: 7178593935378907489, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
       propertyPath: m_WasSpriteAssigned
       value: 1
@@ -132,5 +132,5 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.84, y: 3.43, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.84, y: 1.7572198, z: 1}
+  m_Center: {x: 0, y: -0.0025064945, z: 0}

@@ -379,7 +379,8 @@ MonoBehaviour:
   bossName: Cleaner
   firePosition: {fileID: 2805582344456501665}
   transitionDuration: 1.5
-  attackPhaseDuration: 12
+  attackPhaseDuration: 20
+  clearProjectilesOnTurnEnd: 1
   phaseConfigs:
   - label: 
     healthThreshold: 0
@@ -471,6 +472,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EntityHealthComponent
   enableDebug: 1
   onTakeDamageVisuals:
+    m_PersistentCalls:
+      m_Calls: []
+  onReceiveHealVisuals:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &4937895837084971056

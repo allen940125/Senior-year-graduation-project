@@ -24,6 +24,7 @@ MonoBehaviour:
   traits:
   - rid: 5289023426527469
   - rid: 5289023426527471
+  - rid: 2197679202649505998
   references:
     version: 2
     RefIds:
@@ -34,3 +35,10 @@ MonoBehaviour:
       type: {class: TimerTrait, ns: , asm: Allen.EntityGas}
       data:
         currentTimer: 0
+    - rid: 2197679202649505998
+      type: {class: BossRewardTrait, ns: , asm: Assembly-CSharp}
+      data:
+        rewardMoney: 100
+        showGameEndMenu: 1
+        nextScene: 4
+        victoryTitleOverride: 

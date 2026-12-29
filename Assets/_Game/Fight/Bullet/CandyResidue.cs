@@ -34,6 +34,8 @@ public class CandyResidue : MonoBehaviour
     [Header("★ 玩家觸碰消除設定 (僅小方糖階段有效)")]
     [Tooltip("玩家靠近到多少半徑內會踩掉小方糖")]
     [Min(0.05f)] public float pickupRadius = 0.65f;
+    [Tooltip("玩家吃到小方糖時回復的血量（0 代表不回血；請將 HealPayload.HealAmount 改為 float 以支援小數）")]
+    [Min(0f)] public float healAmount = 0.1f;
     public LayerMask playerDetectionMask = ~0;
     public string playerTag = "Player";
     public LayerMask optionalPlayerLayer;
@@ -168,9 +170,9 @@ public class CandyResidue : MonoBehaviour
         if (currentState != CandyResidueState.SugarCube)
             return;
 
-        if (CheckPlayerTouch())
+        if (CheckPlayerTouch(out Collider playerCollider))
         {
-            ClearByPlayer();
+            ClearByPlayer(playerCollider);
             return;
         }
 
@@ -184,8 +186,10 @@ public class CandyResidue : MonoBehaviour
             TransitionToCaramel();
     }
 
-    private bool CheckPlayerTouch()
+    private bool CheckPlayerTouch(out Collider touchedPlayer)
     {
+        touchedPlayer = null;
+
         int hitCount = Physics.OverlapSphereNonAlloc(
             transform.position,
             pickupRadius,
@@ -193,17 +197,16 @@ public class CandyResidue : MonoBehaviour
             playerDetectionMask,
             QueryTriggerInteraction.Collide);
 
-        bool touched = false;
         for (int i = 0; i < hitCount; i++)
         {
             Collider col = OverlapScratch[i];
             OverlapScratch[i] = null;
 
-            if (!touched && IsPlayerCollider(col))
-                touched = true;
+            if (touchedPlayer == null && IsPlayerCollider(col))
+                touchedPlayer = col;
         }
 
-        return touched;
+        return touchedPlayer != null;
     }
 
     private void UpdateSugarFeedback()
@@ -306,7 +309,7 @@ public class CandyResidue : MonoBehaviour
     {
         if (currentState == CandyResidueState.SugarCube && collision != null && IsPlayerCollider(collision.collider))
         {
-            ClearByPlayer();
+            ClearByPlayer(collision.collider);
         }
     }
 
@@ -314,12 +317,17 @@ public class CandyResidue : MonoBehaviour
     {
         if (currentState == CandyResidueState.SugarCube && collision != null && IsPlayerCollider(collision.collider))
         {
-            ClearByPlayer();
+            ClearByPlayer(collision.collider);
         }
     }
 
     [ContextMenu("偵錯：模擬玩家觸碰消除 (Simulate Player Clear)")]
     public void ClearByPlayer()
+    {
+        ClearByPlayer(null);
+    }
+
+    public void ClearByPlayer(Collider playerCollider)
     {
         if (currentState != CandyResidueState.SugarCube)
             return;
@@ -328,6 +336,22 @@ public class CandyResidue : MonoBehaviour
 
         if (_solidCollider != null)
             _solidCollider.enabled = false;
+
+        if (healAmount > 0f && playerCollider != null)
+        {
+            IHealable healable = playerCollider.GetComponentInParent<IHealable>();
+            if (healable == null)
+                healable = playerCollider.transform.root.GetComponentInChildren<IHealable>();
+
+            if (healable != null)
+            {
+                healable.ReceiveHeal(new HealPayload
+                {
+                    HealAmount = healAmount,
+                    Source = gameObject
+                });
+            }
+        }
 
         BattlefieldRegistry.Unregister(this);
         BattlefieldRegistry.UnregisterArenaObject(gameObject);

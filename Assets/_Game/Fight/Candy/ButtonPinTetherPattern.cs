@@ -70,8 +70,6 @@ public class ButtonPinTetherPattern : AttackPatternBase
     private readonly List<BaseButtonController3D> _candidateBuffer = new List<BaseButtonController3D>();
     private readonly List<CandyResidue> _caramelCountBuffer = new List<CandyResidue>();
 
-    protected override bool HandlesSfxManually => true;
-
     public override float GetPreFireDelay()
     {
         return Mathf.Max(0f, aimTrackDuration) + Mathf.Max(0f, lockWarningDuration);
@@ -134,7 +132,13 @@ public class ButtonPinTetherPattern : AttackPatternBase
         float trackTime = Mathf.Max(0f, aimTrackDuration);
         float warnTime = Mathf.Max(0f, lockWarningDuration);
         float totalTelegraph = trackTime + warnTime;
+        float animTriggerElapsed = Mathf.Max(0f, totalTelegraph - Mathf.Max(0f, bossAnimLeadTime));
         float elapsed = 0f;
+
+        if (IsSelfBossAnimEnabled && bossAnimAfterWarning && elapsed >= animTriggerElapsed)
+        {
+            TrySendInitialBossAnimCue();
+        }
 
         while (elapsed < totalTelegraph)
         {
@@ -161,11 +165,17 @@ public class ButtonPinTetherPattern : AttackPatternBase
 
             OnTelegraphUpdated(_telegraphBarriers, progress01, isLockWarningPhase);
             elapsed += Time.deltaTime;
+
+            if (IsSelfBossAnimEnabled && bossAnimAfterWarning && elapsed >= animTriggerElapsed)
+            {
+                TrySendInitialBossAnimCue();
+            }
+
             yield return null;
         }
 
         OnTelegraphEnded();
-        PlayAttackSfx();
+        NotifyFireMoment();
 
         List<PinnedButtonBarrier> latchedBarriers = new List<PinnedButtonBarrier>(_telegraphBarriers.Count);
         for (int i = 0; i < _telegraphBarriers.Count; i++)
@@ -195,7 +205,7 @@ public class ButtonPinTetherPattern : AttackPatternBase
 
         if (postLatchHoldDuration > 0f)
         {
-            yield return new WaitForSeconds(postLatchHoldDuration);
+            yield return StartCoroutine(WaitBattleSeconds(postLatchHoldDuration));
         }
 
         FinishPattern();

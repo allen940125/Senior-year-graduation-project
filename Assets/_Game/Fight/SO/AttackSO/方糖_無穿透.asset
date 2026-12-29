@@ -44,5 +44,6 @@ MonoBehaviour:
   arcToRight: 1
   bezierArcOffset: 5
   randomBezierFlip: 0
-  showTrajectory: 1
+  showPreFireTrajectory: 1
+  showInFlightTrajectory: 1
   previewDistance: 25

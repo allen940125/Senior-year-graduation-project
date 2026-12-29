@@ -21,11 +21,19 @@ public class TrajectoryVisualizer : MonoBehaviour
 
     private LineRenderer _lineRenderer;
     private float _scrollOffset;
+    private bool _defaultsCaptured;
+    private bool _isSetup;
+
+    private float _defaultWidth;
+    private Color _defaultColor;
+    private Material _defaultMaterial;
+    private int _defaultMaxBounces;
+    private float _defaultWorldUnitsPerTile;
+    private float _defaultScrollSpeed;
 
     private void Awake()
     {
-        _lineRenderer = GetComponent<LineRenderer>();
-        SetupLineRenderer();
+        EnsureLineRenderer();
     }
 
     private void OnValidate()
@@ -44,6 +52,32 @@ public class TrajectoryVisualizer : MonoBehaviour
             _lineRenderer.sharedMaterial = lineMaterial;
     }
 
+    private LineRenderer EnsureLineRenderer()
+    {
+        if (!_defaultsCaptured)
+        {
+            _defaultWidth = lineWidth;
+            _defaultColor = lineColor;
+            _defaultMaterial = lineMaterial;
+            _defaultMaxBounces = maxDisplayBouncesOverride;
+            _defaultWorldUnitsPerTile = worldUnitsPerTile;
+            _defaultScrollSpeed = scrollSpeed;
+            _defaultsCaptured = true;
+        }
+
+        if (_lineRenderer == null)
+        {
+            _lineRenderer = GetComponent<LineRenderer>();
+        }
+
+        if (_lineRenderer != null && !_isSetup)
+        {
+            SetupLineRenderer();
+        }
+
+        return _lineRenderer;
+    }
+
     private void SetupLineRenderer()
     {
         if (_lineRenderer == null) return;
@@ -60,20 +94,56 @@ public class TrajectoryVisualizer : MonoBehaviour
         _lineRenderer.startColor = lineColor;
         _lineRenderer.endColor = lineColor;
         _lineRenderer.sortingOrder = 10;
+        _isSetup = true;
+    }
+
+    /// <summary>
+    /// 還原預製件初始外觀設定並隱藏射線，供 BattleTelegraphService 物件池重複利用。
+    /// </summary>
+    public void ResetVisualState()
+    {
+        LineRenderer lr = EnsureLineRenderer();
+
+        lineWidth = _defaultWidth;
+        lineColor = _defaultColor;
+        lineMaterial = _defaultMaterial;
+        maxDisplayBouncesOverride = _defaultMaxBounces;
+        worldUnitsPerTile = _defaultWorldUnitsPerTile;
+        scrollSpeed = _defaultScrollSpeed;
+        _scrollOffset = 0f;
+
+        if (lr == null) return;
+
+        lr.startWidth = lineWidth;
+        lr.endWidth = lineWidth;
+        lr.startColor = lineColor;
+        lr.endColor = lineColor;
+        if (lineMaterial != null)
+        {
+            lr.sharedMaterial = lineMaterial;
+        }
+        lr.textureScale = Vector2.one;
+        lr.positionCount = 0;
+        lr.enabled = false;
     }
 
     private void Update()
     {
-        if (_lineRenderer == null || !_lineRenderer.enabled || Mathf.Approximately(scrollSpeed, 0f))
+        LineRenderer lr = EnsureLineRenderer();
+        if (lr == null || !lr.enabled || Mathf.Approximately(scrollSpeed, 0f))
             return;
 
         // 只有在 Play Mode 才自動捲動貼圖，避免 Edit Mode 一直改動材質狀態
         if (!Application.isPlaying) return;
 
+        if (lr.sharedMaterial == null) return;
+
         _scrollOffset += scrollSpeed * Time.deltaTime;
         _scrollOffset = Mathf.Repeat(_scrollOffset, 100f);
 
-        var mat = _lineRenderer.material;
+        var mat = lr.material;
+        if (mat == null) return;
+
         if (mat.HasProperty("_BaseMap"))
             mat.SetTextureOffset("_BaseMap", new Vector2(_scrollOffset, 0f));
         else if (mat.HasProperty("_MainTex"))
@@ -82,9 +152,10 @@ public class TrajectoryVisualizer : MonoBehaviour
 
     public void DrawTrajectory(Vector3[] points)
     {
-        if (_lineRenderer == null || points == null || points.Length == 0)
+        LineRenderer lr = EnsureLineRenderer();
+        if (lr == null || points == null || points.Length == 0)
         {
-            if (_lineRenderer != null) _lineRenderer.enabled = false;
+            if (lr != null) lr.enabled = false;
             return;
         }
 
@@ -96,17 +167,17 @@ public class TrajectoryVisualizer : MonoBehaviour
 
         if (pointCount <= 1)
         {
-            _lineRenderer.enabled = false;
+            lr.enabled = false;
             return;
         }
 
-        _lineRenderer.enabled = true;
-        _lineRenderer.positionCount = pointCount;
+        lr.enabled = true;
+        lr.positionCount = pointCount;
 
         float totalLength = 0f;
         for (int i = 0; i < pointCount; i++)
         {
-            _lineRenderer.SetPosition(i, points[i]);
+            lr.SetPosition(i, points[i]);
             if (i > 0)
             {
                 totalLength += Vector3.Distance(points[i - 1], points[i]);
@@ -118,21 +189,26 @@ public class TrajectoryVisualizer : MonoBehaviour
 
     private void UpdateTextureScale(float totalLength)
     {
+        LineRenderer lr = EnsureLineRenderer();
+        if (lr == null) return;
+
         float safeUnit = Mathf.Max(0.001f, worldUnitsPerTile);
         float tileCount = Mathf.Max(0.01f, totalLength / safeUnit);
-        _lineRenderer.textureScale = new Vector2(tileCount, 1f);
+        lr.textureScale = new Vector2(tileCount, 1f);
     }
 
     public void ClearTrajectory()
     {
-        if (_lineRenderer != null) _lineRenderer.enabled = false;
+        LineRenderer lr = EnsureLineRenderer();
+        if (lr != null) lr.enabled = false;
     }
 
     public void SetColor(Color color)
     {
-        if (_lineRenderer == null) return;
+        LineRenderer lr = EnsureLineRenderer();
         lineColor = color;
-        _lineRenderer.startColor = color;
-        _lineRenderer.endColor = color;
+        if (lr == null) return;
+        lr.startColor = color;
+        lr.endColor = color;
     }
 }

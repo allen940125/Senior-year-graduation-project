@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [CreateAssetMenu(fileName = "New Homing Missile Data", menuName = "Combat/Homing Missile Data")]
-public class HomingMissileDataSO : AttackDataSO
+public class HomingMissileDataSO : BossAttackDataSO
 {
     public enum LaunchMode { 
         AngleSpread, // 傳統的給定一個角度往外射
@@ -42,17 +43,60 @@ public class HomingMissileDataSO : AttackDataSO
     //[Header("★ 彈頭 (爆炸特效)")]
     //public GameObject payloadPrefab;
     
-    [Header("★ 導彈專屬設定")]
-    public bool showTrajectory = true; // 專屬於導彈的開關
-    
+    [Header("★ 預測射線設定 (BattleTelegraphService)")]
+    [FormerlySerializedAs("showTrajectory")]
+    [Tooltip("發射前預警是否顯示預測射線")]
+    public bool showPreFireTrajectory = true;
+    [Tooltip("導彈飛出後，飛行過程中是否持續顯示即時預測射線（車頭燈）")]
+    public bool showInFlightTrajectory = false;
+    [Tooltip("勾選後使用自訂射線顏色覆寫（取消則沿用預設 Prefab 顏色）")]
+    public bool useCustomTrajectoryColor = false;
+    public Color customTrajectoryColor = Color.red;
+
     [Header("★ 預測線設定")]
     [Tooltip("雷射預測線要畫多長 (公尺)")]
     public float previewDistance = 25f; // 加上這個！
 
+    public override bool ShowPreFireTrajectory => showPreFireTrajectory;
+    public override bool ShowInFlightTrajectory => showInFlightTrajectory;
+
+    public override bool TryGetTrajectoryColor(out Color color)
+    {
+        if (useCustomTrajectoryColor)
+        {
+            color = customTrajectoryColor;
+            return true;
+        }
+
+        color = default;
+        return false;
+    }
+
+    public override Vector3[] CalculatePreFireTrajectory(Vector3 startPos, Vector3 direction)
+    {
+        return showPreFireTrajectory
+            ? ComputeTrajectoryPoints(startPos, direction)
+            : System.Array.Empty<Vector3>();
+    }
+
+    public override Vector3[] CalculateInFlightTrajectory(Vector3 startPos, Vector3 direction, int currentBounceCount = 0)
+    {
+        return showInFlightTrajectory
+            ? ComputeTrajectoryPoints(startPos, direction)
+            : System.Array.Empty<Vector3>();
+    }
+
     public override Vector3[] CalculatePredictedTrajectory(Vector3 startPos, Vector3 direction)
     {
-        // 如果企劃沒打勾，直接回傳空陣列
-        if (!showTrajectory) return new Vector3[0]; 
+        return CalculatePreFireTrajectory(startPos, direction);
+    }
+
+    private Vector3[] ComputeTrajectoryPoints(Vector3 startPos, Vector3 direction)
+    {
+        if (direction.sqrMagnitude <= 0.000001f)
+        {
+            return System.Array.Empty<Vector3>();
+        }
 
         List<Vector3> points = new List<Vector3>();
         int resolution = 15; 

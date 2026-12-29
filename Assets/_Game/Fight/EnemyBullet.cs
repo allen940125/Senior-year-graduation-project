@@ -25,7 +25,7 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
 
     [Header("★ 碰撞形狀設定")]
     public BulletDataSO bulletData;
-    protected override AttackDataSO BaseAttackData => bulletData;
+    protected override BossAttackDataSO BaseAttackData => bulletData;
 
     [Header("★ 嚴格除錯模式")]
     [Tooltip("打勾後，會在 Console 印出每一幀子彈撞到了什麼、Tag 是什麼")]
@@ -46,7 +46,7 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
     private float[] _bounceJitterOffsets;
     private Collider _lastBouncedCollider;
     
-    private TrajectoryVisualizer _visualizer;
+    private TelegraphHandle _inFlightLineHandle;
     
     private Dictionary<GameObject, float> _lastDamageTimes;
     private float _patternDamageMultiplier = 1f;
@@ -67,13 +67,24 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
 
     private void OnDisable()
     {
+        ReleaseInFlightLine();
         UnregisterActiveProjectile();
     }
 
     private void OnDestroy()
     {
+        ReleaseInFlightLine();
         UnregisterActiveProjectile();
         if (ownerBoss != null) ownerBoss.UnregisterActiveBullet(this.gameObject);
+    }
+
+    private void ReleaseInFlightLine()
+    {
+        if (_inFlightLineHandle != null)
+        {
+            _inFlightLineHandle.Release();
+            _inFlightLineHandle = null;
+        }
     }
     
     // ==================================================
@@ -103,7 +114,21 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
         if (ownerBoss != null) ownerBoss.RegisterActiveBullet(this.gameObject);
 
         _rb = GetComponent<Rigidbody>();
-        _visualizer = GetComponentInChildren<TrajectoryVisualizer>();
+        ReleaseInFlightLine();
+
+        // 停用舊版內嵌的 TrajectoryVisualizer 子物件，改由 BattleTelegraphService 與 SO 的 showInFlightTrajectory 統一管理
+        TrajectoryVisualizer legacyVisualizer = GetComponentInChildren<TrajectoryVisualizer>(true);
+        if (legacyVisualizer != null)
+        {
+            legacyVisualizer.ClearTrajectory();
+            legacyVisualizer.gameObject.SetActive(false);
+        }
+
+        if (bulletData != null && bulletData.ShowInFlightTrajectory)
+        {
+            Color? colorOverride = bulletData.TryGetTrajectoryColor(out Color c) ? c : (Color?)null;
+            _inFlightLineHandle = BattleTelegraphService.EnsureInstance().AcquireLine(null, colorOverride);
+        }
 
         _rb.isKinematic = true;
         _rb.useGravity = false;
@@ -153,16 +178,12 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
         MoveAndCollide();
 
         // ==========================================
-        // ★ 核心修復：雷射車頭燈模式 (即時動態預測)
+        // ★ 飛行中即時軌跡線（向 BattleTelegraphService 動態借用）
         // ==========================================
-        if (_visualizer != null && bulletData != null)
+        if (_inFlightLineHandle != null && _inFlightLineHandle.IsActive && bulletData != null)
         {
-            // 每一幀都從「子彈當下的位置」與「當下的方向」，重新往未來發射虛擬射線！
-            // 傳入 _bounceCount：若子彈是無限反彈 (maxBounces = -1)，射線固定顯示 trajectoryMaxBounces 次；
-            // 若子彈是有限反彈，飛行中也會自動配合剩餘反彈次數收斂。
-            Vector3[] futurePoints = bulletData.CalculatePredictedTrajectory(transform.position, currentDirection, _bounceCount);
-            
-            _visualizer.DrawTrajectory(futurePoints);
+            Vector3[] futurePoints = bulletData.CalculateInFlightTrajectory(transform.position, currentDirection, _bounceCount);
+            _inFlightLineHandle.UpdateTrajectory(futurePoints);
         }
     }
 
@@ -287,6 +308,7 @@ public class EnemyBullet : EnemyAttackBase, IProjectile
                 if (allowedBounces >= 0 && _bounceCount >= allowedBounces)
                 {
                     _hasTerminated = true;
+                    ReleaseInFlightLine();
                     Vector3 pureReflection = Vector3.Reflect(currentDirection, flatNormal).normalized;
                     SpawnHitEffect(hitPoint, flatNormal, pureReflection);
                     NotifyWallImpactModules(
