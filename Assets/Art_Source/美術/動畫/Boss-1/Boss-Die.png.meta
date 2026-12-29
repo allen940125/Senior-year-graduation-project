@@ -283,6 +283,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Boss-Die_7
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 0
+        width: 55
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b95187413639ac343958e6398d80372d
+      internalID: -1663707061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -306,6 +328,7 @@ TextureImporter:
       Boss-Die_4: -5284177355358996067
       Boss-Die_5: -6046910249454031876
       Boss-Die_6: -5002714551629370121
+      Boss-Die_7: -1663707061
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

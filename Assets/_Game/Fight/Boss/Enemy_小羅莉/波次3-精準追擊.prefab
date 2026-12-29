@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 200000000004400143}
   - component: {fileID: 200000000004500146}
   m_Layer: 0
-  m_Name: "\u6ce2\u6b213-\u7cbe\u6e96\u8ffd\u64ca"
+  m_Name: "\u6CE2\u6B213-\u7CBE\u6E96\u8FFD\u64CA"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 200000000004700152}
   - component: {fileID: 200000000004800155}
   m_Layer: 0
-  m_Name: "01_SmallCandy_Line_x6"
+  m_Name: 01_SmallCandy_Line_x6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -176,7 +176,7 @@ GameObject:
   - component: {fileID: 200000000005000161}
   - component: {fileID: 200000000005100164}
   m_Layer: 0
-  m_Name: "02_SmallCandy_Sniper_x3"
+  m_Name: 02_SmallCandy_Sniper_x3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -249,7 +249,7 @@ GameObject:
   - component: {fileID: 200000000005300170}
   - component: {fileID: 200000000005400173}
   m_Layer: 0
-  m_Name: "03_ButtonPin_Chain"
+  m_Name: 03_ButtonPin_Chain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -336,7 +336,7 @@ MonoBehaviour:
   telegraphLinkWidth: 0.05
   chainLinkRadius: 3.2
   maxChainDepth: 3
-  maxTotalCaramels: 12
+  maxTotalCaramels: 120
   detonationLeadTime: 0.4
   waveInterval: 0.17
   chainLineMaterial: {fileID: 0}
@@ -351,7 +351,7 @@ MonoBehaviour:
   fallbackExplosionVfxPrefab: {fileID: 0}
   fallbackDamageLayer:
     serializedVersion: 2
-    m_Bits: 65527
+    m_Bits: 4294967295
   fallbackDamage: 15
   fallbackExplosionShape:
     shapeType: 0
@@ -372,7 +372,7 @@ GameObject:
   - component: {fileID: 200000000005600179}
   - component: {fileID: 200000000005700182}
   m_Layer: 0
-  m_Name: "04_BigCandy_Aim_x1"
+  m_Name: 04_BigCandy_Aim_x1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

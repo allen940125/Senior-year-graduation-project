@@ -303,7 +303,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CandyResidue
   caramelizeDelayRange: {x: 3.5, y: 3.5}
   warningLeadTime: 1.2
-  maxFieldResidues: 45
+  maxFieldResidues: 120
   sugarLinearDamping: 7.5
   pickupRadius: 0.65
   playerDetectionMask:

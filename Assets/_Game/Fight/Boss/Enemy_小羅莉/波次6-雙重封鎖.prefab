@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 200000000009200287}
   - component: {fileID: 200000000009300290}
   m_Layer: 0
-  m_Name: "\u6ce2\u6b216-\u96d9\u91cd\u5c01\u9396"
+  m_Name: "\u6CE2\u6B216-\u96D9\u91CD\u5C01\u9396"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94,7 +94,7 @@ MonoBehaviour:
     animHoldDuration: 0
     animAlignMode: 0
   - pattern: {fileID: 200000000010800335}
-    delayBefore: 9.0
+    delayBefore: 9
     triggerBossAnim: 0
     animCueKey: 
     animLeadTime: 0
@@ -111,7 +111,7 @@ GameObject:
   - component: {fileID: 200000000009500296}
   - component: {fileID: 200000000009600299}
   m_Layer: 0
-  m_Name: "01_BigCandy_Shotgun_x3"
+  m_Name: 01_BigCandy_Shotgun_x3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -184,7 +184,7 @@ GameObject:
   - component: {fileID: 200000000009800305}
   - component: {fileID: 200000000009900308}
   m_Layer: 0
-  m_Name: "02_SmallCandy_Sniper_x5"
+  m_Name: 02_SmallCandy_Sniper_x5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -257,7 +257,7 @@ GameObject:
   - component: {fileID: 200000000010100314}
   - component: {fileID: 200000000010200317}
   m_Layer: 0
-  m_Name: "03_ButtonPin_Double"
+  m_Name: 03_ButtonPin_Double
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -344,7 +344,7 @@ MonoBehaviour:
   telegraphLinkWidth: 0.05
   chainLinkRadius: 3.2
   maxChainDepth: 5
-  maxTotalCaramels: 22
+  maxTotalCaramels: 120
   detonationLeadTime: 0.4
   waveInterval: 0.13
   chainLineMaterial: {fileID: 0}
@@ -359,7 +359,7 @@ MonoBehaviour:
   fallbackExplosionVfxPrefab: {fileID: 0}
   fallbackDamageLayer:
     serializedVersion: 2
-    m_Bits: 65527
+    m_Bits: 4294967295
   fallbackDamage: 15
   fallbackExplosionShape:
     shapeType: 0
@@ -380,7 +380,7 @@ GameObject:
   - component: {fileID: 200000000010400323}
   - component: {fileID: 200000000010500326}
   m_Layer: 0
-  m_Name: "04_SmallCandy_Rain_x10"
+  m_Name: 04_SmallCandy_Rain_x10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -453,7 +453,7 @@ GameObject:
   - component: {fileID: 200000000010700332}
   - component: {fileID: 200000000010800335}
   m_Layer: 0
-  m_Name: "05_SmallCandy_Circle_x10"
+  m_Name: 05_SmallCandy_Circle_x10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

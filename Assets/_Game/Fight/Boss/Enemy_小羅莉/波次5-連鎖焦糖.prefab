@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 200000000007400233}
   - component: {fileID: 200000000007500236}
   m_Layer: 0
-  m_Name: "\u6ce2\u6b215-\u9023\u9396\u7126\u7cd6"
+  m_Name: "\u6CE2\u6B215-\u9023\u9396\u7126\u7CD6"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111,7 +111,7 @@ GameObject:
   - component: {fileID: 200000000007700242}
   - component: {fileID: 200000000007800245}
   m_Layer: 0
-  m_Name: "01_ButtonPin_EarlyPunish"
+  m_Name: 01_ButtonPin_EarlyPunish
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -198,7 +198,7 @@ MonoBehaviour:
   telegraphLinkWidth: 0.05
   chainLinkRadius: 3.2
   maxChainDepth: 4
-  maxTotalCaramels: 18
+  maxTotalCaramels: 120
   detonationLeadTime: 0.4
   waveInterval: 0.14
   chainLineMaterial: {fileID: 0}
@@ -213,7 +213,7 @@ MonoBehaviour:
   fallbackExplosionVfxPrefab: {fileID: 0}
   fallbackDamageLayer:
     serializedVersion: 2
-    m_Bits: 65527
+    m_Bits: 4294967295
   fallbackDamage: 15
   fallbackExplosionShape:
     shapeType: 0
@@ -234,7 +234,7 @@ GameObject:
   - component: {fileID: 200000000008000251}
   - component: {fileID: 200000000008100254}
   m_Layer: 0
-  m_Name: "02_BigCandy_Shotgun_x2"
+  m_Name: 02_BigCandy_Shotgun_x2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -307,7 +307,7 @@ GameObject:
   - component: {fileID: 200000000008300260}
   - component: {fileID: 200000000008400263}
   m_Layer: 0
-  m_Name: "03_SmallCandy_Circle_x10"
+  m_Name: 03_SmallCandy_Circle_x10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -380,7 +380,7 @@ GameObject:
   - component: {fileID: 200000000008600269}
   - component: {fileID: 200000000008700272}
   m_Layer: 0
-  m_Name: "04_Jar_Harvest"
+  m_Name: 04_Jar_Harvest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -462,7 +462,7 @@ GameObject:
   - component: {fileID: 200000000008900278}
   - component: {fileID: 200000000009000281}
   m_Layer: 0
-  m_Name: "05_SmallCandy_Shotgun_x5"
+  m_Name: 05_SmallCandy_Shotgun_x5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

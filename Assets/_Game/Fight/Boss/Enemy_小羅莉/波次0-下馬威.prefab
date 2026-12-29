@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 200000000000200017}
   - component: {fileID: 200000000000300020}
   m_Layer: 0
-  m_Name: "\u6ce2\u6b210-\u4e0b\u99ac\u5a01"
+  m_Name: "\u6CE2\u6B210-\u4E0B\u99AC\u5A01"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66,14 +66,14 @@ MonoBehaviour:
   useAbsoluteTimeline: 1
   steps:
   - pattern: {fileID: 200000000000600029}
-    delayBefore: 0.0
+    delayBefore: 0
     triggerBossAnim: 0
     animCueKey: 
     animLeadTime: 0
     animHoldDuration: 0
     animAlignMode: 0
   - pattern: {fileID: 200000000000900038}
-    delayBefore: 2.0
+    delayBefore: 2
     triggerBossAnim: 0
     animCueKey: 
     animLeadTime: 0
@@ -111,7 +111,7 @@ GameObject:
   - component: {fileID: 200000000000500026}
   - component: {fileID: 200000000000600029}
   m_Layer: 0
-  m_Name: "01_BigCandy_Shotgun_x2"
+  m_Name: 01_BigCandy_Shotgun_x2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -184,7 +184,7 @@ GameObject:
   - component: {fileID: 200000000000800035}
   - component: {fileID: 200000000000900038}
   m_Layer: 0
-  m_Name: "02_SmallCandy_Box_x10"
+  m_Name: 02_SmallCandy_Box_x10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -257,7 +257,7 @@ GameObject:
   - component: {fileID: 200000000001100044}
   - component: {fileID: 200000000001200047}
   m_Layer: 0
-  m_Name: "03_ButtonPin_Chain"
+  m_Name: 03_ButtonPin_Chain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -343,8 +343,8 @@ MonoBehaviour:
   telegraphLockWarningColor: {r: 1, g: 0.85, b: 0.2, a: 0.7}
   telegraphLinkWidth: 0.05
   chainLinkRadius: 3.2
-  maxChainDepth: 4
-  maxTotalCaramels: 18
+  maxChainDepth: 10
+  maxTotalCaramels: 120
   detonationLeadTime: 0.4
   waveInterval: 0.14
   chainLineMaterial: {fileID: 0}
@@ -380,7 +380,7 @@ GameObject:
   - component: {fileID: 200000000001400053}
   - component: {fileID: 200000000001500056}
   m_Layer: 0
-  m_Name: "04_Jar_Harvest"
+  m_Name: 04_Jar_Harvest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -462,7 +462,7 @@ GameObject:
   - component: {fileID: 200000000001700062}
   - component: {fileID: 200000000001800065}
   m_Layer: 0
-  m_Name: "05_SmallCandy_Shotgun_x5"
+  m_Name: 05_SmallCandy_Shotgun_x5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
