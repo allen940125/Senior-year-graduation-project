@@ -4,8 +4,8 @@ using UnityEngine;
 public class EnemyPersistentAoE : EnemyAttackBase
 {
     [Header("★ 攻擊資料配置")]
-    [SerializeField] private AttackDataSO attackData;
-    protected override AttackDataSO BaseAttackData => attackData;
+    [SerializeField] private BossAttackDataSO attackData;
+    protected override BossAttackDataSO BaseAttackData => attackData;
 
     [Header("★ 時間與預警設定")]
     [Tooltip("大於 0：生成後經過 lifeTime 秒銷毀；小於等於 0：常駐直到 Boss 階段結束清空")]

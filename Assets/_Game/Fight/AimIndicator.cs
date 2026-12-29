@@ -12,7 +12,20 @@ public class WarningIndicator : MonoBehaviour
     [Tooltip("通常是驚嘆號或紅圈圖示。")]
     public Transform icon;
 
+    private void OnEnable()
+    {
+        ResetOrientation();
+    }
+
     private void Start()
+    {
+        ResetOrientation();
+    }
+
+    /// <summary>
+    /// 重置驚嘆號／圖示的世界旋轉，供物件池重複借用時呼叫。
+    /// </summary>
+    public void ResetOrientation()
     {
         // 嚴格鎖定世界座標角度為 0
         if (icon != null)

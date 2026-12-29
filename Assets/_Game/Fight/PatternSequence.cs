@@ -130,11 +130,14 @@ public class PatternSequence : AttackPatternBase
             return;
         }
 
-        // 2. 若 PatternStep 沒勾，但子 Pattern 本身有勾選 playBossAnim（且非手動多波次控制），
-        //    由時間軸提前幫忙排程，這樣就算 animLeadTime 比預警時間長，也能在 stepTriggerTime 之前提早播前搖！
-        if (step.pattern.playBossAnim && !step.pattern.HandlesBossAnimManually)
+        // 2. 若 PatternStep 沒勾，但子 Pattern 的前搖秒數大於自身 GetPreFireDelay()（必須在步驟啟動前就先抬手），
+        //    才由時間軸提前幫忙排程並抑制子 Pattern 第一次動畫；否則交由子 Pattern 自己精準對齊出彈幀。
+        if (step.pattern.playBossAnim &&
+            step.pattern.SupportsSequenceAutoPreSchedule &&
+            step.pattern.bossAnimAfterWarning &&
+            step.pattern.bossAnimLeadTime > step.pattern.GetPreFireDelay())
         {
-            float preFire = step.pattern.bossAnimAfterWarning ? step.pattern.GetPreFireDelay() : 0f;
+            float preFire = step.pattern.GetPreFireDelay();
             float cueTime = Mathf.Max(0f, stepTriggerTime + preFire - Mathf.Max(0f, step.pattern.bossAnimLeadTime));
 
             step.pattern.SuppressSelfAnimCueOnce();
@@ -151,7 +154,7 @@ public class PatternSequence : AttackPatternBase
     {
         if (cueTime > 0f)
         {
-            yield return new WaitForSeconds(cueTime);
+            yield return StartCoroutine(WaitBattleSeconds(cueTime));
         }
 
         if (boss == null || targetPattern == null)
@@ -170,7 +173,7 @@ public class PatternSequence : AttackPatternBase
     {
         if (triggerTime > 0f)
         {
-            yield return new WaitForSeconds(triggerTime);
+            yield return StartCoroutine(WaitBattleSeconds(triggerTime));
         }
 
         if (pattern == null)

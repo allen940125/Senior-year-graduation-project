@@ -7,7 +7,7 @@ public class EnemyHomingMissile : EnemyAttackBase, IProjectile
 {
     [Header("★ 導彈資料配置")]
     [SerializeField] public HomingMissileDataSO missileData;
-    protected override AttackDataSO BaseAttackData => missileData;
+    protected override BossAttackDataSO BaseAttackData => missileData;
     
     [Header("★ 旋轉平滑度")] 
     [SerializeField] private float rotationSmoothSpeed = 15f; // 數值越大轉越快，但能完美過濾瞬間抖動（建議 15 - 30 之間）
@@ -33,18 +33,29 @@ public class EnemyHomingMissile : EnemyAttackBase, IProjectile
     // 改為這行：紀錄上一次對該目標造成傷害的時間
     private Dictionary<GameObject, float> _lastDamageTimes = new Dictionary<GameObject, float>();
     
-    // ★ 1. 宣告畫筆
-    private TrajectoryVisualizer _visualizer;
+    // ★ 1. 飛行中動態借用的軌跡射線控制權柄
+    private TelegraphHandle _inFlightLineHandle;
 
     private void OnDisable()
     {
+        ReleaseInFlightLine();
         UnregisterActiveProjectile();
     }
 
     private void OnDestroy()
     {
+        ReleaseInFlightLine();
         UnregisterActiveProjectile();
         if (ownerBoss != null) ownerBoss.UnregisterActiveBullet(this.gameObject);
+    }
+
+    private void ReleaseInFlightLine()
+    {
+        if (_inFlightLineHandle != null)
+        {
+            _inFlightLineHandle.Release();
+            _inFlightLineHandle = null;
+        }
     }
 
     public override void Initialize(BossStateMachine boss, float damageMultiplier = 1f, bool ignoreInvincibility = false)
@@ -63,8 +74,20 @@ public class EnemyHomingMissile : EnemyAttackBase, IProjectile
         GameObject playerObj = GameObject.FindWithTag("Player");
         if (playerObj != null) _target = playerObj.transform;
 
-        // ★ 2. 抓取畫筆組件
-        _visualizer = GetComponentInChildren<TrajectoryVisualizer>();
+        // ★ 2. 停用舊版內嵌的 TrajectoryVisualizer 子物件，改由 BattleTelegraphService 與 SO 統一管理
+        ReleaseInFlightLine();
+        TrajectoryVisualizer legacyVisualizer = GetComponentInChildren<TrajectoryVisualizer>(true);
+        if (legacyVisualizer != null)
+        {
+            legacyVisualizer.ClearTrajectory();
+            legacyVisualizer.gameObject.SetActive(false);
+        }
+
+        if (missileData != null && missileData.ShowInFlightTrajectory)
+        {
+            Color? colorOverride = missileData.TryGetTrajectoryColor(out Color c) ? c : (Color?)null;
+            _inFlightLineHandle = BattleTelegraphService.EnsureInstance().AcquireLine(null, colorOverride);
+        }
     }
     
     private void FixedUpdate()
@@ -72,16 +95,16 @@ public class EnemyHomingMissile : EnemyAttackBase, IProjectile
         if (_hasExploded || missileData == null) return;
 
         // ==========================================
-        // ★ 3. 雷射車頭燈模式：每一幀重新預測未來軌跡
+        // ★ 3. 飛行中即時軌跡線（向 BattleTelegraphService 動態借用）
         // ==========================================
-        if (_visualizer != null)
+        if (_inFlightLineHandle != null && _inFlightLineHandle.IsActive)
         {
             // 將導彈「當下的位置」與「當下實際飛行的方向」餵給 SO 算軌跡
             Vector3 currentDir = _currentVelocity.normalized;
             if (currentDir.sqrMagnitude < 0.001f) currentDir = transform.up;
 
-            Vector3[] futurePoints = missileData.CalculatePredictedTrajectory(transform.position, currentDir);
-            _visualizer.DrawTrajectory(futurePoints);
+            Vector3[] futurePoints = missileData.CalculateInFlightTrajectory(transform.position, currentDir);
+            _inFlightLineHandle.UpdateTrajectory(futurePoints);
         }
 
         _timer += Time.fixedDeltaTime;
@@ -297,6 +320,7 @@ public class EnemyHomingMissile : EnemyAttackBase, IProjectile
     {
         if (_hasExploded) return;
         _hasExploded = true;
+        ReleaseInFlightLine();
 
         if (missileData.hitEffectPrefab != null)
         {

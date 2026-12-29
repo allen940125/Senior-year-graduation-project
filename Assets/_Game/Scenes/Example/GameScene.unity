@@ -551,6 +551,7 @@ MonoBehaviour:
   autoFixThinCollider: 1
   ignorePhaseLock: 0
   activeLocksMonitor: None
+  ignoreClickPhaseLock: 0
   commandToExecute: {fileID: 11400000, guid: c4cfa6bbc73ae5743b0252f09aa60bae, type: 2}
   maxUsesPerPhase: 1
   OnExhausted:
@@ -7299,6 +7300,7 @@ MonoBehaviour:
   autoFixThinCollider: 1
   ignorePhaseLock: 0
   activeLocksMonitor: None
+  ignoreClickPhaseLock: 0
   commandToExecute: {fileID: 11400000, guid: c4c9c805b7bb17f4780aa195c663bd8e, type: 2}
   maxUsesPerPhase: 0
   OnExhausted:
@@ -11062,6 +11064,7 @@ MonoBehaviour:
   autoFixThinCollider: 1
   ignorePhaseLock: 0
   activeLocksMonitor: None
+  ignoreClickPhaseLock: 0
   commandToExecute: {fileID: 11400000, guid: 94a302902e9f27c45bdd7c4e550706e1, type: 2}
   maxUsesPerPhase: 0
   OnExhausted:
@@ -14659,7 +14662,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5711259275316127223, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -7.69
+      value: -8.17
       objectReference: {fileID: 0}
     - target: {fileID: 5711259275316127223, guid: ff8df279864c5214f9fce9bcdcd44d60, type: 3}
       propertyPath: m_LocalPosition.z
@@ -19979,6 +19982,7 @@ MonoBehaviour:
   autoFixThinCollider: 1
   ignorePhaseLock: 0
   activeLocksMonitor: None
+  ignoreClickPhaseLock: 0
   commandToExecute: {fileID: 0}
   maxUsesPerPhase: 0
   OnExhausted:

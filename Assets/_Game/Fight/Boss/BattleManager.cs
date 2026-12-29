@@ -1,4 +1,6 @@
+using System.Collections;
 using Game.SceneManagement;
+using Game.UI;
 using Gamemanager;
 using UnityEngine;
 
@@ -30,10 +32,20 @@ public class BattleManager : MonoBehaviour
     [Header("Debug / 單一場景測試設定")]
     public EntityBlueprintSO debugBossBlueprint;
 
+    [Header("勝利收尾設定")]
+    [Tooltip("未由外部接管且 BOSS 未掛 IBossDefeatSequence 時，預設等待的退場秒數")]
+    [SerializeField] private float defaultDefeatDelay = 1.0f;
+
     private BossStateMachine currentBoss;
+    private bool _hasCompletedVictory = false;
+    private bool _isHoldingVictoryWorldLock = false;
+    private bool _subscribedToGameOver = false;
+    private Coroutine _victorySequenceCoroutine;
+
     public BossStateMachine CurrentBoss => currentBoss;
     public BattleTurnCoordinator TurnCoordinator { get; private set; }
     public BattlefieldRegistry Registry { get; private set; }
+    public BattleTelegraphService TelegraphService { get; private set; }
 
     private void Awake()
     {
@@ -45,10 +57,20 @@ public class BattleManager : MonoBehaviour
         Instance = this;
         TurnCoordinator = BattleTurnCoordinator.EnsureInstance(gameObject);
         Registry = BattlefieldRegistry.EnsureInstance(gameObject);
+        TelegraphService = BattleTelegraphService.EnsureInstance(gameObject);
     }
 
     private void Start()
     {
+        if (!_subscribedToGameOver && GameManager.Instance?.MainGameEvent != null)
+        {
+            GameManager.Instance.MainGameEvent.SetSubscribe(
+                GameManager.Instance.MainGameEvent.OnGameOverEvent,
+                HandleGameOver
+            );
+            _subscribedToGameOver = true;
+        }
+
         if (manualFlowControl) return;
 
         InitializeDefaultBoss();
@@ -57,10 +79,35 @@ public class BattleManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (_victorySequenceCoroutine != null)
+        {
+            StopCoroutine(_victorySequenceCoroutine);
+            _victorySequenceCoroutine = null;
+        }
+
+        ReleaseVictoryWorldLock();
+
+        if (_subscribedToGameOver && GameManager.Instance?.MainGameEvent != null)
+        {
+            GameManager.Instance.MainGameEvent.Unsubscribe<GameOverEvent>(HandleGameOver);
+            _subscribedToGameOver = false;
+        }
+
         if (currentBoss != null)
         {
             currentBoss.OnPhaseEntered -= HandleBossPhaseEntered;
         }
+    }
+
+    private void HandleGameOver(GameOverEvent evt)
+    {
+        if (_victorySequenceCoroutine != null)
+        {
+            StopCoroutine(_victorySequenceCoroutine);
+            _victorySequenceCoroutine = null;
+        }
+
+        ReleaseVictoryWorldLock();
     }
 
     private System.Collections.IEnumerator EvaluateOpeningFlowRoutine()
@@ -122,6 +169,15 @@ public class BattleManager : MonoBehaviour
             return;
         }
 
+        if (_victorySequenceCoroutine != null)
+        {
+            StopCoroutine(_victorySequenceCoroutine);
+            _victorySequenceCoroutine = null;
+        }
+
+        ReleaseVictoryWorldLock();
+        _hasCompletedVictory = false;
+
         if (currentBoss != null)
         {
             currentBoss.OnPhaseEntered -= HandleBossPhaseEntered;
@@ -178,7 +234,138 @@ public class BattleManager : MonoBehaviour
             return;
         }
 
+        if (_hasCompletedVictory || _victorySequenceCoroutine != null) return;
+
+        _victorySequenceCoroutine = StartCoroutine(HandleDefaultBossDefeatRoutine(currentBoss));
+    }
+
+    private IEnumerator HandleDefaultBossDefeatRoutine(BossStateMachine defeatedBoss)
+    {
         ChangeState(BattleState.Win);
+        AcquireVictoryWorldLock();
+
+        IBossDefeatSequence defeatSequence = defeatedBoss != null
+            ? defeatedBoss.GetComponentInChildren<IBossDefeatSequence>()
+            : null;
+
+        if (defeatSequence != null)
+        {
+            yield return StartCoroutine(defeatSequence.PlayDefeatSequence(defeatedBoss));
+        }
+        else if (defaultDefeatDelay > 0f)
+        {
+            float elapsed = 0f;
+            while (elapsed < defaultDefeatDelay && (GameManager.Instance == null || !GameManager.Instance.IsGameOver))
+            {
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+        }
+
+        ReleaseVictoryWorldLock();
+        _victorySequenceCoroutine = null;
+
+        if (GameManager.Instance != null && GameManager.Instance.IsGameOver)
+        {
+            yield break;
+        }
+
+        CompleteVictory();
+    }
+
+    /// <summary>
+    /// 統一的戰鬥勝利結算入口：發放獎勵金錢（只發一次），並決定打開 GameEndMenu 或直接轉場。
+    /// </summary>
+    public void CompleteVictory(bool? overrideShowEndMenu = null, int overrideRewardMoney = -1, SceneType? overrideNextScene = null)
+    {
+        if (_hasCompletedVictory) return;
+        if (GameManager.Instance != null && GameManager.Instance.IsGameOver) return;
+
+        _hasCompletedVictory = true;
+        ReleaseVictoryWorldLock();
+
+        if (currentState != BattleState.Win)
+        {
+            ChangeState(BattleState.Win);
+        }
+
+        BossRewardTrait rewardTrait = null;
+        if (currentBoss != null && currentBoss.BossRuntimeData != null)
+        {
+            rewardTrait = currentBoss.BossRuntimeData.GetTrait<BossRewardTrait>();
+        }
+        if (rewardTrait == null && GameManager.Instance?.MainGameMediator?.CurrentBossRuntime != null)
+        {
+            rewardTrait = GameManager.Instance.MainGameMediator.CurrentBossRuntime.GetTrait<BossRewardTrait>();
+        }
+
+        bool showEndMenu = overrideShowEndMenu ?? (rewardTrait != null && rewardTrait.showGameEndMenu);
+        int rewardMoney = overrideRewardMoney >= 0
+            ? overrideRewardMoney
+            : (rewardTrait != null ? Mathf.Max(0, rewardTrait.rewardMoney) : 0);
+        SceneType nextScene = overrideNextScene ?? (rewardTrait != null ? rewardTrait.nextScene : SceneType.AdventureScene);
+        string titleOverride = rewardTrait != null ? rewardTrait.victoryTitleOverride : string.Empty;
+        string bossName = currentBoss != null ? currentBoss.bossName : string.Empty;
+
+        if (rewardMoney > 0)
+        {
+            GrantVictoryMoney(rewardMoney);
+        }
+
+        if (showEndMenu)
+        {
+            GameManager.Instance.ShowGameEndMenu(new BattleVictoryResult
+            {
+                BossName = bossName,
+                EarnedMoney = rewardMoney,
+                NextScene = nextScene,
+                TitleOverride = titleOverride
+            });
+        }
+        else
+        {
+            GameManager.Instance.SceneTransitionManager.LoadScene(nextScene);
+        }
+    }
+
+    private void GrantVictoryMoney(int amount)
+    {
+        if (InventoryManager.Instance != null && GameManager.Instance?.MainGameEvent != null)
+        {
+            GameManager.Instance.MainGameEvent.Send(new ItemAddedToBagEvent
+            {
+                ItemID = InventoryManager.MoneyItemId,
+                Quantity = amount
+            });
+            Debug.Log($"[BattleManager] 已發放戰鬥勝利金錢：{amount}");
+        }
+        else
+        {
+            Debug.LogWarning($"[BattleManager] 找不到 InventoryManager 或 MainGameEvent，無法發放戰鬥勝利金錢：{amount}");
+        }
+    }
+
+    private void AcquireVictoryWorldLock()
+    {
+        if (_isHoldingVictoryWorldLock) return;
+        _isHoldingVictoryWorldLock = true;
+        SendVictoryWorldLock(true);
+    }
+
+    private void ReleaseVictoryWorldLock()
+    {
+        if (!_isHoldingVictoryWorldLock) return;
+        _isHoldingVictoryWorldLock = false;
+        SendVictoryWorldLock(false);
+    }
+
+    private void SendVictoryWorldLock(bool locked)
+    {
+        GameManager.Instance?.MainGameEvent?.Send(new WorldInteractionLockEvent
+        {
+            Source = this,
+            IsLocked = locked
+        });
     }
 
     public void ChangeState(BattleState newState)
@@ -204,7 +391,6 @@ public class BattleManager : MonoBehaviour
             case BattleState.Win:
                 Debug.Log("玩家獲勝！");
                 TurnCoordinator?.NotifyBattleEnded(true);
-                GameManager.Instance.SceneTransitionManager.LoadScene(SceneType.AdventureScene);
                 break;
 
             case BattleState.Lose:

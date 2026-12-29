@@ -374,6 +374,8 @@ public abstract class BossStateMachine : MonoBehaviour, IEntityRuntimeDependent
             if (persistent != null) { persistent.SetActive(false); Destroy(persistent); }
         }
         _persistentAttacks.Clear();
+
+        BattleTelegraphService.ReleaseAllIfExists();
     }
 
     // ==========================================

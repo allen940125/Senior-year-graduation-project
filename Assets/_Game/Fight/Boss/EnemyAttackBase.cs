@@ -17,7 +17,7 @@ public abstract class EnemyAttackBase : MonoBehaviour
     [Tooltip("勾選後，碰撞框會乘上物件自身的 Transform.lossyScale；取消則嚴格使用 SO 原始尺寸")]
     [SerializeField] protected bool useTransformScale = false;
 
-    protected abstract AttackDataSO BaseAttackData { get; }
+    protected abstract BossAttackDataSO BaseAttackData { get; }
     
     protected DamageDealer damageDealer;
     protected BossStateMachine ownerBoss;
@@ -83,5 +83,34 @@ public abstract class EnemyAttackBase : MonoBehaviour
 
         shape = GetEffectiveShape(BaseAttackData.damageShape);
         return true;
+    }
+
+    /// <summary>
+    /// 統一供發射器計算發射前預測軌跡（避免發射器硬寫 EnemyBullet / EnemyHomingMissile 判斷）。
+    /// </summary>
+    public bool TryCalculatePreFireTrajectory(Vector3 startPos, Vector3 direction, out Vector3[] points)
+    {
+        if (BaseAttackData == null || !BaseAttackData.ShowPreFireTrajectory)
+        {
+            points = System.Array.Empty<Vector3>();
+            return false;
+        }
+
+        points = BaseAttackData.CalculatePreFireTrajectory(startPos, direction);
+        return points != null && points.Length >= 2;
+    }
+
+    /// <summary>
+    /// 取得此攻擊 SO 指定的自訂射線顏色覆寫（若未啟用則回傳 false）。
+    /// </summary>
+    public bool TryGetTrajectoryColor(out Color color)
+    {
+        if (BaseAttackData != null && BaseAttackData.TryGetTrajectoryColor(out color))
+        {
+            return true;
+        }
+
+        color = default;
+        return false;
     }
 }

@@ -234,6 +234,41 @@ public class GameManager : Singleton<GameManager>
         UIManager.CloseAllPanels();
         UIManager.OpenPanel<GameOverMenu>(UIType.GameOverMenu).Forget();
     }
+
+    public void ShowGameEndMenu(BattleVictoryResult result)
+    {
+        ShowGameEndMenuAsync(result).Forget();
+    }
+
+    private async UniTaskVoid ShowGameEndMenuAsync(BattleVictoryResult result)
+    {
+        if (IsGameOver) return;
+
+        if (Time.timeScale == 0f)
+        {
+            Time.timeScale = 1f;
+        }
+
+        if (Dialoguecontroller.Instance != null && Dialoguecontroller.Instance.DialogueIsPlaying)
+        {
+            Dialoguecontroller.Instance.EndDialogue();
+        }
+
+        UIManager.CloseAllPanels();
+        GameEndMenu panel = await UIManager.OpenPanel<GameEndMenu>(UIType.GameEndMenu);
+
+        if (IsGameOver) return;
+
+        if (panel != null)
+        {
+            panel.Setup(result);
+        }
+        else
+        {
+            Debug.LogError("[GameManager] 無法開啟 GameEndMenu，自動退回直接轉場。");
+            SceneTransitionManager.LoadScene(result.NextScene);
+        }
+    }
     
     public void StartCoroutineFromManager(IEnumerator coroutine)
     {

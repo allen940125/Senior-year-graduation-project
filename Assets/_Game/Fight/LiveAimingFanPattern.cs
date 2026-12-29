@@ -40,6 +40,7 @@ public class LiveAimingFanPattern : AttackPatternBase
     public float lockDuration = 0.3f;
 
     [Header("瞄準射線")]
+    [Tooltip("選填覆寫：留空則自動使用 BattleTelegraphService 的預設軌跡射線 Prefab")]
     [SerializeField] private TrajectoryVisualizer visualizerPrefab;
     [Tooltip("只顯示正中央瞄準射線")]
     public bool onlyShowCenterAimLine = false;
@@ -47,18 +48,13 @@ public class LiveAimingFanPattern : AttackPatternBase
     [SerializeField] private Color trackingColor = new Color(1f, 0.2f, 0.2f, 0.5f);
     [SerializeField] private Color lockedColor = new Color(1f, 0.9f, 0.1f, 0.9f);
 
-    private readonly List<TrajectoryVisualizer> _spawnedVisualizers = new List<TrajectoryVisualizer>();
-
-    protected override bool HandlesSfxManually => true;
-    public override bool HandlesBossAnimManually => true;
+    private readonly List<TelegraphHandle> _aimHandles = new List<TelegraphHandle>();
 
     [Tooltip("勾選：每一輪連發都播音效。取消：只在第一輪播一次")]
     public bool sfxEveryBurst = true;
 
     [Tooltip("勾選：每一輪連發都觸發 Boss 攻擊動畫。取消：只在第一輪觸發一次")]
     public bool bossAnimEveryBurst = true;
-
-    private bool _shouldPlaySelfBossAnim = false;
 
     public override float GetPreFireDelay()
     {
@@ -68,7 +64,6 @@ public class LiveAimingFanPattern : AttackPatternBase
     protected override void OnExecute(BossStateMachine boss, float speedMultiplier, bool isAngry)
     {
         transform.SetParent(null);
-        _shouldPlaySelfBossAnim = playBossAnim && !ConsumeSelfAnimCueSuppression();
 
         float finalSpeed = baseSpeed * speedMultiplier;
         float effectiveTurnSpeed = turnSpeed;
@@ -99,11 +94,15 @@ public class LiveAimingFanPattern : AttackPatternBase
         burstCount = Mathf.Max(1, burstCount);
         bulletCount = Mathf.Max(1, bulletCount);
 
-        if (_shouldPlaySelfBossAnim && boss != null)
+        float safeTrackDuration = Mathf.Max(0f, trackDuration);
+        float safeLockDuration = Mathf.Max(0f, lockDuration);
+        float totalPreFire = safeTrackDuration + safeLockDuration;
+        float animTriggerElapsed = Mathf.Max(0f, totalPreFire - Mathf.Max(0f, bossAnimLeadTime));
+        float preFireElapsed = 0f;
+
+        if (IsSelfBossAnimEnabled && bossAnimAfterWarning && preFireElapsed >= animTriggerElapsed)
         {
-            float firstFireDelay = bossAnimAfterWarning ? GetPreFireDelay() : 0f;
-            float firstCueWait = Mathf.Max(0f, firstFireDelay - Mathf.Max(0f, bossAnimLeadTime));
-            StartCoroutine(EmitBurstAnimAfterDelay(boss, firstCueWait));
+            TrySendInitialBossAnimCue();
         }
 
         Transform playerTransform = FindPlayerTransform();
@@ -115,21 +114,53 @@ public class LiveAimingFanPattern : AttackPatternBase
         SetLinesColor(trackingColor);
         UpdateAimLines(currentAimDir);
 
-        while (timer < Mathf.Max(0f, trackDuration))
+        while (timer < safeTrackDuration)
         {
+            if (boss != null && boss.IsPaused)
+            {
+                yield return null;
+                continue;
+            }
+
             Vector2 desiredDir = GetDirectionToTarget(playerTransform, currentAimDir);
             currentAimDir = RotateTowards2D(currentAimDir, desiredDir, effectiveTurnSpeed * Time.deltaTime);
             UpdateAimLines(currentAimDir);
 
             timer += Time.deltaTime;
+            preFireElapsed += Time.deltaTime;
+
+            if (IsSelfBossAnimEnabled && bossAnimAfterWarning && preFireElapsed >= animTriggerElapsed)
+            {
+                TrySendInitialBossAnimCue();
+            }
+
             yield return null;
         }
 
-        if (lockDuration > 0f)
+        if (safeLockDuration > 0f)
         {
             SetLinesColor(lockedColor);
             UpdateAimLines(currentAimDir);
-            yield return new WaitForSeconds(lockDuration);
+
+            float lockTimer = 0f;
+            while (lockTimer < safeLockDuration)
+            {
+                if (boss != null && boss.IsPaused)
+                {
+                    yield return null;
+                    continue;
+                }
+
+                lockTimer += Time.deltaTime;
+                preFireElapsed += Time.deltaTime;
+
+                if (IsSelfBossAnimEnabled && bossAnimAfterWarning && preFireElapsed >= animTriggerElapsed)
+                {
+                    TrySendInitialBossAnimCue();
+                }
+
+                yield return null;
+            }
         }
 
         ClearAimLines();
@@ -138,10 +169,7 @@ public class LiveAimingFanPattern : AttackPatternBase
 
         for (int b = 0; b < burstCount; b++)
         {
-            if (sfxEveryBurst || b == 0)
-            {
-                PlayAttackSfx();
-            }
+            NotifyFireMoment(allowRepeatSfx: sfxEveryBurst && b > 0);
             for (int i = 0; i < bulletCount; i++)
             {
                 float angleOffset = GetAngleOffset(i, bulletCount);
@@ -151,47 +179,11 @@ public class LiveAimingFanPattern : AttackPatternBase
 
             if (b < burstCount - 1)
             {
-                bool triggerNextBurstAnim = _shouldPlaySelfBossAnim && bossAnimEveryBurst && bossAnimAfterWarning && boss != null;
-                if (burstInterval > 0f)
-                {
-                    if (triggerNextBurstAnim)
-                    {
-                        float preWait = Mathf.Max(0f, burstInterval - Mathf.Max(0f, bossAnimLeadTime));
-                        float postWait = burstInterval - preWait;
-                        if (preWait > 0f)
-                            yield return new WaitForSeconds(preWait);
-
-                        SendBossAnimCue();
-
-                        if (postWait > 0f)
-                            yield return new WaitForSeconds(postWait);
-                    }
-                    else
-                    {
-                        yield return new WaitForSeconds(burstInterval);
-                    }
-                }
-                else if (triggerNextBurstAnim)
-                {
-                    SendBossAnimCue();
-                }
+                yield return StartCoroutine(WaitIntervalWithBossAnimLead(burstInterval, bossAnimEveryBurst));
             }
         }
 
         FinishPattern();
-    }
-
-    private IEnumerator EmitBurstAnimAfterDelay(BossStateMachine boss, float delay)
-    {
-        if (delay > 0f)
-        {
-            yield return new WaitForSeconds(delay);
-        }
-
-        if (boss != null)
-        {
-            SendBossAnimCue();
-        }
     }
 
     private float GetAngleOffset(int index, int count)
@@ -219,27 +211,36 @@ public class LiveAimingFanPattern : AttackPatternBase
     private void CreateAimLines()
     {
         ClearAimLines();
-        if (visualizerPrefab == null) return;
+        BattleTelegraphService telegraphService = BattleTelegraphService.EnsureInstance();
 
         int lineCount = onlyShowCenterAimLine ? 1 : bulletCount;
         for (int i = 0; i < lineCount; i++)
         {
-            TrajectoryVisualizer vis = Instantiate(visualizerPrefab, transform);
-            _spawnedVisualizers.Add(vis);
+            TelegraphHandle handle = telegraphService.AcquireLine(visualizerPrefab, trackingColor);
+            if (handle != null)
+            {
+                _aimHandles.Add(handle);
+            }
         }
     }
 
     private void UpdateAimLines(Vector2 centerDir)
     {
-        if (_spawnedVisualizers.Count == 0) return;
+        if (_aimHandles.Count == 0) return;
 
         float baseAngle = Mathf.Atan2(centerDir.y, centerDir.x) * Mathf.Rad2Deg;
         Vector3 startPos = transform.position;
-        bulletPrefab.TryGetComponent<EnemyBullet>(out var bulletComp);
-
-        for (int i = 0; i < _spawnedVisualizers.Count; i++)
+        startPos.z = 0f;
+        EnemyAttackBase attackBase = null;
+        if (bulletPrefab != null)
         {
-            if (_spawnedVisualizers[i] == null) continue;
+            bulletPrefab.TryGetComponent<EnemyAttackBase>(out attackBase);
+        }
+
+        for (int i = 0; i < _aimHandles.Count; i++)
+        {
+            TelegraphHandle handle = _aimHandles[i];
+            if (handle == null || !handle.IsActive) continue;
 
             float angleOffset = onlyShowCenterAimLine
                 ? 0f
@@ -247,40 +248,37 @@ public class LiveAimingFanPattern : AttackPatternBase
 
             Vector3 dir = AngleToVector(baseAngle + angleOffset);
 
-            Vector3[] points = bulletComp != null && bulletComp.bulletData != null
-                ? bulletComp.bulletData.CalculatePredictedTrajectory(startPos, dir)
-                : null;
-
-            if (points == null || points.Length < 2)
+            Vector3[] points;
+            if (attackBase == null || !attackBase.TryCalculatePreFireTrajectory(startPos, dir, out points))
             {
                 points = new[] { startPos, startPos + dir * aimLineLength };
             }
 
-            _spawnedVisualizers[i].DrawTrajectory(points);
+            handle.UpdateTrajectory(points);
         }
     }
 
     private void SetLinesColor(Color color)
     {
-        foreach (var visualizer in _spawnedVisualizers)
+        for (int i = 0; i < _aimHandles.Count; i++)
         {
-            if (visualizer != null)
+            if (_aimHandles[i] != null && _aimHandles[i].IsActive)
             {
-                visualizer.SetColor(color);
+                _aimHandles[i].SetColor(color);
             }
         }
     }
 
     private void ClearAimLines()
     {
-        foreach (var visualizer in _spawnedVisualizers)
+        for (int i = _aimHandles.Count - 1; i >= 0; i--)
         {
-            if (visualizer != null)
+            if (_aimHandles[i] != null)
             {
-                Destroy(visualizer.gameObject);
+                _aimHandles[i].Release();
             }
         }
-        _spawnedVisualizers.Clear();
+        _aimHandles.Clear();
     }
 
     private void SpawnSingleBullet(BossStateMachine boss, Vector2 spawnPos, Vector2 direction, float speed)

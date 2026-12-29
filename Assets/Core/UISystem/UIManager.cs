@@ -271,6 +271,12 @@ namespace Game.UI
             
                     return; // 終止關閉流程
                 }
+
+                if (topPanel.CurrentUIType == UIType.GameOverMenu || topPanel.CurrentUIType == UIType.GameEndMenu)
+                {
+                    Debug.Log($"[UIManager] 偵測到 {topPanel.CurrentUIType} 位於堆疊頂層，ESC 鍵操作被豁免。");
+                    return;
+                }
         
                 // 動作 1：關閉最頂層的 Panel（非 MainMenu 或不是在 MainMenu 場景）
                 ClosePanel(topPanel.CurrentUIType); 

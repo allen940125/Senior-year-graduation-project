@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 200000000004400143}
   - component: {fileID: 200000000004500146}
   m_Layer: 0
-  m_Name: "\u6ce2\u6b213-\u7cbe\u6e96\u8ffd\u64ca"
+  m_Name: "\u6CE2\u6B213-\u7CBE\u6E96\u8FFD\u64CA"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 200000000004700152}
   - component: {fileID: 200000000004800155}
   m_Layer: 0
-  m_Name: "01_SmallCandy_Line_x6"
+  m_Name: 01_SmallCandy_Line_x6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -147,9 +147,9 @@ MonoBehaviour:
   bossAnimHoldDuration: 0
   bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
-  useWarning: 0
+  useWarning: 1
   warningTime: 1
-  warningPrefab: {fileID: 0}
+  warningPrefab: {fileID: 3377669041313544353, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   bulletPrefab: {fileID: 8034763294956535289, guid: 12c9570cb9637a94eb47402108f54145, type: 3}
   baseSpeed: 4.3
   spawnInterval: 0.1
@@ -176,7 +176,7 @@ GameObject:
   - component: {fileID: 200000000005000161}
   - component: {fileID: 200000000005100164}
   m_Layer: 0
-  m_Name: "02_SmallCandy_Sniper_x3"
+  m_Name: 02_SmallCandy_Sniper_x3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -220,9 +220,9 @@ MonoBehaviour:
   bossAnimHoldDuration: 0
   bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
-  useWarning: 0
+  useWarning: 1
   warningTime: 1
-  warningPrefab: {fileID: 0}
+  warningPrefab: {fileID: 3377669041313544353, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   bulletPrefab: {fileID: 8034763294956535289, guid: 12c9570cb9637a94eb47402108f54145, type: 3}
   baseSpeed: 5.8
   spawnInterval: 0.25
@@ -249,7 +249,7 @@ GameObject:
   - component: {fileID: 200000000005300170}
   - component: {fileID: 200000000005400173}
   m_Layer: 0
-  m_Name: "03_ButtonPin_Chain"
+  m_Name: 03_ButtonPin_Chain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -372,7 +372,7 @@ GameObject:
   - component: {fileID: 200000000005600179}
   - component: {fileID: 200000000005700182}
   m_Layer: 0
-  m_Name: "04_BigCandy_Aim_x1"
+  m_Name: 04_BigCandy_Aim_x1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -416,9 +416,9 @@ MonoBehaviour:
   bossAnimHoldDuration: 0
   bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
-  useWarning: 0
+  useWarning: 1
   warningTime: 1
-  warningPrefab: {fileID: 0}
+  warningPrefab: {fileID: 3377669041313544353, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
   bulletPrefab: {fileID: 8034763294956535289, guid: 67498a45952b4ba46a27c2153f590f74, type: 3}
   baseSpeed: 4.5
   spawnInterval: 0.1

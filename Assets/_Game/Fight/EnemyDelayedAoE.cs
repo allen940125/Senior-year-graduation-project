@@ -7,7 +7,7 @@ public class EnemyDelayedAoE : EnemyAttackBase
 {
     [Header("★ 攻擊資料配置")]
     [SerializeField] private DelayedAoEDataSO attackData;
-    protected override AttackDataSO BaseAttackData => attackData;
+    protected override BossAttackDataSO BaseAttackData => attackData;
 
     [Header("★ 觸發模式（預設關閉 = 由 Animator Event 控制）")]
     [Tooltip("勾選後不依賴 Animator，自動依照下方讀秒與連段數執行，結束後自動銷毀")]
