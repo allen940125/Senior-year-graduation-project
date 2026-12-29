@@ -46,4 +46,6 @@ MonoBehaviour:
   randomBezierFlip: 1
   showPreFireTrajectory: 1
   showInFlightTrajectory: 1
+  useCustomTrajectoryColor: 1
+  customTrajectoryColor: {r: 1, g: 0, b: 0, a: 1}
   previewDistance: 25

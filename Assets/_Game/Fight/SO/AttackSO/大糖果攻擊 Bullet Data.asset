@@ -42,7 +42,10 @@ MonoBehaviour:
     m_Bits: 256
   baseSpeed: 5
   maxBounces: 1
-  showTrajectory: 1
+  showPreFireTrajectory: 1
+  showInFlightTrajectory: 0
+  useCustomTrajectoryColor: 1
+  customTrajectoryColor: {r: 1, g: 0, b: 0, a: 1}
   trajectoryMaxBounces: 3
   clampTrajectoryToRemainingBounces: 1
   maxPredictionDistance: 100

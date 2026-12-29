@@ -213,7 +213,7 @@ MonoBehaviour:
     overridePosition: 0
     center: {x: 0.5, y: 0.58}
   - key: envelope
-    sprite: {fileID: -94502469103256229, guid: 89667b054914efc4497c70428bfef50b, type: 3}
+    sprite: {fileID: -5494418145331033381, guid: 04849b5e14a246649a54d0ecb63b6308, type: 3}
     scale: 1
     revealAfterShow: 0
     overridePosition: 0

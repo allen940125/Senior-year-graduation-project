@@ -68,6 +68,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ManaPotion_WorldItemBase Variant
       objectReference: {fileID: 0}
+    - target: {fileID: 4423794633339259293, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 5334727121182909904, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
       propertyPath: m_Radius
       value: 1.72
@@ -75,6 +79,14 @@ PrefabInstance:
     - target: {fileID: 5334727121182909904, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
       propertyPath: m_Enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6273117847427747249, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7040019828199806088, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
+      propertyPath: m_Layer
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 7178593935378907489, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
       propertyPath: m_Size.x
@@ -104,10 +116,39 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4423794633339259293, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1993163354061058489}
     - targetCorrespondingSourceObject: {fileID: 7040019828199806088, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4117742377144776573}
   m_SourcePrefab: {fileID: 100100000, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
+--- !u!1 &3764523359605245269 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4423794633339259293, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
+  m_PrefabInstance: {fileID: 673921235399806152}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1993163354061058489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3764523359605245269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6ddb5aec9195954fb6989bdf8ab1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DraggableBehavior3D
+  isDraggable: 1
+  dropDetectRadius: 0.5
+  usePhysicsCollision: 1
+  physicsDragSpeed: 20
+  maxVelocity: 50
+  lockPhysicsWhenIdle: 1
+  lockPhysicsWhenDisabled: 1
+  showDetectionSphere: 1
+  debugSphereColor: {r: 1, g: 0.5, b: 0, a: 0.4}
 --- !u!1 &7559594825253083200 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7040019828199806088, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}

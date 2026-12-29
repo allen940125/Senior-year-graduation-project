@@ -40,7 +40,7 @@ namespace Game.SceneManagement
                     if (!_hasTriggeredHold && target == SceneType.GameScene)
                     {
                         _hasTriggeredHold = true;
-                        ScreenBlackout.Hold();
+                        //ScreenBlackout.Hold();
                     }
 
                     asyncOperation.allowSceneActivation = true;

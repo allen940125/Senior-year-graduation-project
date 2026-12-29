@@ -241,6 +241,18 @@ PrefabInstance:
       propertyPath: standaloneUpdateInterval
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8929464704113139831, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+      propertyPath: m_Parameters.alignment
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929464704113139831, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+      propertyPath: m_Parameters.numCapVertices
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929464704113139831, guid: 23e68799bffe89749a241286b6515d3e, type: 3}
+      propertyPath: m_Parameters.numCornerVertices
+      value: 4
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

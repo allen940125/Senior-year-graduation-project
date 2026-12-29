@@ -392,6 +392,10 @@ PrefabInstance:
       propertyPath: _blueprint
       value: 
       objectReference: {fileID: 11400000, guid: 2bac1204059a38240a45dc8181516728, type: 2}
+    - target: {fileID: 7487141512027113404, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: idlePhysicsMode
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 725789283853132222, guid: f297860abed8db24d868ce783605d27d, type: 3}

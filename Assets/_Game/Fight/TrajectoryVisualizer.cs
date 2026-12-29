@@ -50,6 +50,8 @@ public class TrajectoryVisualizer : MonoBehaviour
 
         if (lineMaterial != null && _lineRenderer.sharedMaterial != lineMaterial)
             _lineRenderer.sharedMaterial = lineMaterial;
+
+        UpdateTextureScale();
     }
 
     private LineRenderer EnsureLineRenderer()
@@ -82,9 +84,13 @@ public class TrajectoryVisualizer : MonoBehaviour
     {
         if (_lineRenderer == null) return;
         _lineRenderer.useWorldSpace = true;
-        _lineRenderer.alignment = LineAlignment.View;
+        //_lineRenderer.alignment = LineAlignment.View;
         _lineRenderer.startWidth = lineWidth;
         _lineRenderer.endWidth = lineWidth;
+        
+        _lineRenderer.alignment = LineAlignment.TransformZ; // 固定面對 XY 平面，不再跟攝影機視角亂翻
+        _lineRenderer.numCornerVertices = 4;                // ★ 關鍵：折返角多補頂點，避免整條線被捏成針尖
+        _lineRenderer.numCapVertices = 2;                   // 讓起點/終點邊緣平滑一點
 
         // Edit Mode 下用 sharedMaterial 避免每次改動都在場景生成多餘材質實例
         if (lineMaterial != null)
@@ -173,18 +179,25 @@ public class TrajectoryVisualizer : MonoBehaviour
 
         lr.enabled = true;
         lr.positionCount = pointCount;
-
-        float totalLength = 0f;
+        
         for (int i = 0; i < pointCount; i++)
         {
-            lr.SetPosition(i, points[i]);
-            if (i > 0)
-            {
-                totalLength += Vector3.Distance(points[i - 1], points[i]);
-            }
+            Vector3 p = points[i];
+            p.z = 0f;
+            lr.SetPosition(i, p);
         }
 
-        UpdateTextureScale(totalLength);
+        UpdateTextureScale();
+    }
+    
+    private void UpdateTextureScale()
+    {
+        LineRenderer lr = EnsureLineRenderer();
+        if (lr == null) return;
+
+        float safeUnit = Mathf.Max(0.001f, worldUnitsPerTile);
+        // LineTextureMode.Tile 本身就會依世界長度自動重複，這裡只要給「每公尺幾格 = 1 / worldUnitsPerTile」
+        lr.textureScale = new Vector2(1f / safeUnit, 1f);
     }
 
     private void UpdateTextureScale(float totalLength)
