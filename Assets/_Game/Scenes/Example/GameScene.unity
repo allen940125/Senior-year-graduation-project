@@ -10794,7 +10794,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1197695025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17598,7 +17598,7 @@ MonoBehaviour:
   manualFlowControl: 0
   enableOpeningDialogue: 0
   openingDialogueNode: Boss_Opening
-  debugBossBlueprint: {fileID: 11400000, guid: ad5df6f30ba7de9429bc91204a92fcee, type: 2}
+  debugBossBlueprint: {fileID: 11400000, guid: 8569d7b12cfa3a7409b724c089cb7363, type: 2}
   defaultDefeatDelay: 1
 --- !u!4 &2046034635
 Transform:
