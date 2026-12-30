@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6b194f808b1af6499c93410e504af42, type: 3}
+  m_Name: ElectricLine_Atlas
+  m_EditorClassIdentifier: spine-unity::Spine.Unity.SpineAtlasAsset
+  serializedMaterialOverrides: []
+  textureLoadingMode: 0
+  onDemandTextureLoader: {fileID: 0}
+  atlasFile: {fileID: 4900000, guid: c6bbcabd79fb79b4c8e070cf8a6e0a2f, type: 3}
+  materials:
+  - {fileID: 2100000, guid: 90a0f067ee93b8e479a02445f310e8c7, type: 2}
+  - {fileID: 2100000, guid: 0ff6bbb663f43c04cb6b6e5770a43e0f, type: 2}
+  - {fileID: 2100000, guid: ce4c4ca24e32dcf408e4c0818e4422d5, type: 2}

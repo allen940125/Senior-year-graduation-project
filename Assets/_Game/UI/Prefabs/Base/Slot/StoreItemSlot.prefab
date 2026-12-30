@@ -103,6 +103,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -276,9 +277,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 96e55f2c82811ea498e4540971abf39b, type: 3}
+  m_Sprite: {fileID: -855298285791758126, guid: c87848b4c1e2e9b4ebf3a1b0193e6ecc, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -428,6 +429,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -564,6 +566,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -689,16 +692,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   canClickSlotItemBtn: 1
+  applyRarityColorToRoot: 1
+  slotItemData:
+    <Id>k__BackingField: 0
+    <Name>k__BackingField: 
+    <PrefabPath>k__BackingField: 
+    <ItemIconPath>k__BackingField: 
+    <ItemDescription>k__BackingField: 
+    <ItemControllerType>k__BackingField: 0
+    <ItemRarityType>k__BackingField: 0
+    <ItemUseTimes>k__BackingField: 0
+    <LifeTime>k__BackingField: 0
+    <BaseValue>k__BackingField: 0
+    <BuffPrefabPath>k__BackingField: 
   objItemInSlot: {fileID: 3735576510677021032}
   imageItemIcon: {fileID: 8995378254327708459}
   textItemQuantity: {fileID: 4907559225992854938}
   storeItemData:
-    ItemId: 0
-    Quantity: 0
-    Price: 0
-    Discount: 0
-    RemainingPurchases: 0
+    entryId: 0
+    storeID: 0
+    storeItemId: 0
+    remainingPurchases: 0
   text_ItemPrice: {fileID: 3427633668260281146}
+  text_ItemName: {fileID: 0}
   storeMenu: {fileID: 0}
 --- !u!114 &72693512767468186
 MonoBehaviour:
