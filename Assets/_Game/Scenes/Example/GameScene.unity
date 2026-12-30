@@ -2633,6 +2633,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1559578510}
     m_Modifications:
+    - target: {fileID: 1037243244524593051, guid: 5ab97544bbe0bbc44b16d0a8f48e2e44, type: 3}
+      propertyPath: phaseBGM.audioClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 74ec0fdbdc275d54697544eecdd64b9d, type: 3}
     - target: {fileID: 1992103494201206248, guid: 5ab97544bbe0bbc44b16d0a8f48e2e44, type: 3}
       propertyPath: m_Name
       value: "Enemy_\u6728\u4EBA\u88DD"
@@ -10612,6 +10616,11 @@ MonoBehaviour:
   hintText: {fileID: 397335834}
   holePadding: 0.02
   attackButton3D: {fileID: 1587255157}
+  ui3dShowRotate: 1
+  ui3dShowBossArrow: 1
+  ui3dShowPlayerArrow: 1
+  ui3dWaitClickAfterDialogue: 1
+  ui3dHintMessage: "\u53F3\u9375\u65CB\u8F49\u3001\u5DE6\u9375\u62D6\u66F3\u3002"
 --- !u!4 &1197695026
 Transform:
   m_ObjectHideFlags: 0
@@ -19579,6 +19588,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1559578510}
     m_Modifications:
+    - target: {fileID: 1178888072513808319, guid: 93504ec685c306545ac7da84bce2cbca, type: 3}
+      propertyPath: phaseBGM.audioClip
+      value: 
+      objectReference: {fileID: 8300000, guid: abce3bc2c9f688c4eb1bcd4836434a14, type: 3}
     - target: {fileID: 4204572018304514652, guid: 93504ec685c306545ac7da84bce2cbca, type: 3}
       propertyPath: m_Name
       value: "Enemy_\u9632\u6BD2\u8EDF\u9AD4"
@@ -19630,7 +19643,7 @@ PrefabInstance:
     - target: {fileID: 7660804267009073283, guid: 93504ec685c306545ac7da84bce2cbca, type: 3}
       propertyPath: m_Mesh
       value: 
-      objectReference: {fileID: 205028413777074621, guid: 93504ec685c306545ac7da84bce2cbca, type: 3}
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

@@ -468,7 +468,7 @@ MonoBehaviour:
   skipFirstNTriggers: 0
   maxTriggerCount: 0
   phaseBGM:
-    audioClip: {fileID: 8300000, guid: e7ee17db93ab3d545b11fca0b628ac07, type: 3}
+    audioClip: {fileID: 8300000, guid: 74ec0fdbdc275d54697544eecdd64b9d, type: 3}
 --- !u!114 &6765935621440539412
 MonoBehaviour:
   m_ObjectHideFlags: 0
