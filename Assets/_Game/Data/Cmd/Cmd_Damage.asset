@@ -24,3 +24,4 @@ MonoBehaviour:
       data:
         targetType: 0
         defaultDamage: 10
+        ignoreInvincibility: 1

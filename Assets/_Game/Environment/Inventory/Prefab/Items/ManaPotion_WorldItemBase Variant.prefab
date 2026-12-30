@@ -105,6 +105,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7978696706541609194, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
+      propertyPath: blockPickupWhileInvincible
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7978696706541609194, guid: 5cd0a4a1362b293428cb3b936adaaf63, type: 3}
       propertyPath: onPickupCommands.Array.size
       value: 1
       objectReference: {fileID: 0}

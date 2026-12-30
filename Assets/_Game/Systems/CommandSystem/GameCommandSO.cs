@@ -242,6 +242,10 @@ public class DamageAction : ICommandAction
     public CommandTargetType targetType = CommandTargetType.TriggerSource;
     public int defaultDamage = 10;
 
+    [Header("無敵幀判定")]
+    [Tooltip("勾選後，此傷害會無視目標的無敵狀態 (EntityStateFlags.Invincible)，且不會觸發新的受擊無敵幀")]
+    public bool ignoreInvincibility = false;
+
     public void Invoke(CommandContext context)
     {
         EntityRuntime targetData = GetTargetEntity(context);
@@ -257,11 +261,42 @@ public class DamageAction : ICommandAction
         // ★ 簡化：直接呼叫 Anchor 的 TryDamage，它內部會安全地轉發給 IDamageable
         if (targetData.TryGetTrait(out RuntimeAnchorTrait anchor))
         {
-            anchor.TryDamage(new DamagePayload() { Damage = finalDamage, Source = null });
-            
-            // 安全的 Null 檢查印出 Debug
             string targetName = targetData.Blueprint != null ? targetData.Blueprint.name : "未知目標";
-            Debug.Log($"[DamageAction] 對 {targetName} 造成 {finalDamage} 點傷害。");
+            bool wasDead = targetData.CurrentHealth <= 0f;
+            bool wasInvincible = targetData.HasAnyState(EntityStateFlags.Invincible);
+            float healthBefore = targetData.CurrentHealth;
+
+            anchor.TryDamage(new DamagePayload()
+            {
+                Damage = finalDamage,
+                Source = null,
+                IgnoreInvincibility = ignoreInvincibility
+            });
+
+            float healthAfter = targetData.CurrentHealth;
+            float actualDamage = healthBefore - healthAfter;
+
+            if (wasDead)
+            {
+                Debug.Log($"<color=grey>[DamageAction]</color> {targetName} 已處於死亡狀態 (HP <= 0)，未造成傷害。");
+            }
+            else if (!ignoreInvincibility && wasInvincible && actualDamage <= 0f)
+            {
+                Debug.Log($"<color=yellow>[DamageAction]</color> 對 {targetName} 的 {finalDamage} 點傷害被無敵幀阻擋 (Invincible)，未造成傷害。");
+            }
+            else if (actualDamage <= 0f)
+            {
+                Debug.LogWarning($"<color=yellow>[DamageAction]</color> 嘗試對 {targetName} 造成 {finalDamage} 點傷害，但血量未變動 (HP: {healthBefore})。");
+            }
+            else
+            {
+                string pierceNote = ignoreInvincibility && wasInvincible ? "（無視無敵貫穿）" : "";
+                Debug.Log($"[DamageAction] 對 {targetName} 造成 {actualDamage} 點實際傷害（原始 {finalDamage}）{pierceNote}，HP: {healthBefore} -> {healthAfter}。");
+            }
+        }
+        else
+        {
+            Debug.LogError($"<color=#F44747>[DamageAction 失敗]</color> 目標實體缺少 RuntimeAnchorTrait，無法分發 TryDamage！");
         }
     }
     
