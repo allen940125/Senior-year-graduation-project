@@ -15,16 +15,11 @@ MonoBehaviour:
   commandName: Cmd_Button_Run
   description: "\u9003\u8DD1\u6309\u9215"
   actions:
-  - rid: 1507063887740010805
-  - rid: 1507063914442784859
+  - rid: 2197679234029453312
   references:
     version: 2
     RefIds:
-    - rid: 1507063887740010805
-      type: {class: EndPlayerTurnAction, ns: , asm: Assembly-CSharp}
+    - rid: 2197679234029453312
+      type: {class: SwitchSceneAction, ns: , asm: Assembly-CSharp}
       data:
-        enableDebug: 1
-    - rid: 1507063914442784859
-      type: {class: OneTurnSpeedBuffAction, ns: , asm: Assembly-CSharp}
-      data:
-        speedMultiplier: 2
+        LoadSceneType: 4

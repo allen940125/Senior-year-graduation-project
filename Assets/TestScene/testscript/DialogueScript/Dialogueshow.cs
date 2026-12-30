@@ -58,6 +58,10 @@ public class Dialogueshow : BasePanel
 
     [Header("舞台效果")]
     [SerializeField] private DialogueStageEffects stage;
+
+    [Header("relic_before 展示時隱藏的對話框部件")]
+    [Tooltip("PNG / 道具在打字前展示時，這些物件會先隱藏，展示結束、開始打字時再顯示。")]
+    [SerializeField] private GameObject[] hideDuringRelicBefore;
     private string pendingRelicKey;
 
     private bool waitingForChoice;
@@ -69,6 +73,7 @@ public class Dialogueshow : BasePanel
 
     private Image lastActivePortrait;
 
+    private readonly List<string> pendingRelicBeforeKeys = new List<string>();
     private readonly Dictionary<Image, int> portraitFadeVersion = new();
 
     // 對話開始後的第一次 ContinueStory 期間為 true：第一句的 bg: black 會「立刻」變黑（不淡入），
@@ -77,6 +82,8 @@ public class Dialogueshow : BasePanel
 
     /// <summary>當 Ink 標籤出現 # event: xxx 時觸發，供外部腳本（如教學 / BOSS 演出）同步執行特效。</summary>
     public static event System.Action<string> OnInkEvent;
+    public static System.Func<string, UniTask> SpotlightHandler;
+    private readonly List<string> pendingSpotlightKeys = new List<string>();
 
     public void Init()
     {
@@ -84,6 +91,8 @@ public class Dialogueshow : BasePanel
         lastActivePortrait = null;
         pendingPortraitToBrighten = null;
         pendingRelicKey = null;
+        pendingRelicBeforeKeys.Clear();
+        pendingSpotlightKeys.Clear();
         StopNarrationShake();
         Debug.Log("[Dialogue] Init() 被呼叫");
 
@@ -163,7 +172,7 @@ public class Dialogueshow : BasePanel
                     FadePortraitIn(pendingPortraitToBrighten).Forget();
                     pendingPortraitToBrighten = null;
                 }
-                typewriter.ShowText(line);
+                ShowLine(line).Forget();
             }
             else
             {
@@ -364,6 +373,16 @@ public class Dialogueshow : BasePanel
             else if (tag.StartsWith("relic:"))
             {
                 pendingRelicKey = tag.Substring("relic:".Length).Trim();
+            }
+            else if (tag.StartsWith("relic_before:"))
+            {
+                pendingRelicBeforeKeys.Add(tag.Substring("relic_before:".Length).Trim());
+            }
+            else if (tag.StartsWith("spotlight:"))
+            {
+                string k = tag.Substring("spotlight:".Length).Trim();
+                pendingSpotlightKeys.Add(k);
+                Debug.Log($"[Spotlight] 1.收到 tag: {k}");
             }
             else if (tag.StartsWith("sfx:"))
             {
@@ -662,8 +681,71 @@ public class Dialogueshow : BasePanel
             target.gameObject.SetActive(false);
         }
     }
+
     //淡出設定
+    private async UniTaskVoid ShowLine(string line)
+    {
+        var relicKeys = pendingRelicBeforeKeys.ToArray();
+        Debug.Log($"[Spotlight] 2.ShowLine handler存在={SpotlightHandler != null}, keys={pendingSpotlightKeys.Count}");
+        var spotKeys = pendingSpotlightKeys.ToArray();
+        pendingRelicBeforeKeys.Clear();
+        pendingSpotlightKeys.Clear();
+
+        bool hasRelic = stage != null && relicKeys.Length > 0;
+        bool hasSpot = SpotlightHandler != null && spotKeys.Length > 0;
+
+        if (hasRelic || hasSpot)
+        {
+            var story = Dialoguecontroller.Instance.CurrentStory;
+
+            SetDialogueBoxVisible(false);
+            try
+            {
+                if (hasRelic)
+                {
+                    foreach (var key in relicKeys)
+                    {
+                        await stage.ShowRelic(key);
+                        if (!IsStillPlaying(story)) return;
+                    }
+                }
+
+                if (hasSpot)
+                {
+                    SetPortraitsVisible(false);
+                    foreach (var key in spotKeys)
+                    {
+                        await SpotlightHandler(key);
+                        if (!IsStillPlaying(story)) return;
+                    }
+                }
+            }
+            finally
+            {
+                SetPortraitsVisible(true);
+                SetDialogueBoxVisible(true);   // 展示結束（或中途被關閉）一定要還原
+            }
+        }
+
+        typewriter.ShowText(line);
+    }
+
+    private void SetDialogueBoxVisible(bool visible)
+    {
+        if (hideDuringRelicBefore == null) return;
+        foreach (var go in hideDuringRelicBefore)
+            if (go != null) go.SetActive(visible);
+    }
+    private void SetPortraitsVisible(bool visible)
+    {
+        // 只切換 Image 的顯示，不動 SetActive，這樣不會影響立繪原本的淡入淡出狀態
+        if (leftPortrait != null) leftPortrait.enabled = visible;
+        if (rightPortrait != null) rightPortrait.enabled = visible;
+        if (CenterPortrait != null) CenterPortrait.enabled = visible;
+    }
+
 }
+
 
 [System.Serializable]
 public class PortraitEntry

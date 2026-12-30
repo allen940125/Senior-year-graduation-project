@@ -49,16 +49,23 @@ MonoBehaviour:
   sfx:
     audioClip: {fileID: 8300000, guid: 36b28d1f1eb847247af8d3a8057171a7, type: 3}
   sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
-  useWarning: 0
-  warningTime: 1
-  warningPrefab: {fileID: 0}
   bulletPrefab: {fileID: 8034763294956535289, guid: 3cd73791c897eb74eb77e68d7a29c7b8, type: 3}
   baseSpeed: 5
   spawnInterval: 0.05
   patternDamageMultiplier: 1
+  useWarning: 0
+  warningTime: 1
+  warningPrefab: {fileID: 0}
+  warningFireMode: 0
+  sfxEveryBullet: 0
   patternType: 3
-  bulletCount: 500
+  bulletCount: 400
   spawnAreaSize: {x: 30.07, y: 1.17}
   circleRadius: 0
   circleStartAngle: 0
@@ -118,11 +125,18 @@ MonoBehaviour:
   sfx:
     audioClip: {fileID: 0}
   sfxAfterWarning: 1
+  playBossAnim: 0
+  bossAnimKey: 
+  bossAnimLeadTime: 0
+  bossAnimHoldDuration: 0
+  bossAnimAfterWarning: 1
   snapToWorldOrigin: 0
-  useWarning: 0
-  warningTime: 1
-  warningPrefab: {fileID: 0}
   useAbsoluteTimeline: 1
   steps:
   - pattern: {fileID: 8456667680948330304}
     delayBefore: 0
+    triggerBossAnim: 0
+    animCueKey: 
+    animLeadTime: 0
+    animHoldDuration: 0
+    animAlignMode: 0

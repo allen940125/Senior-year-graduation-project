@@ -65,6 +65,16 @@ public class TutorialManager : MonoBehaviour
     [Header("3D 目標按鈕")]
     [SerializeField] private BaseButtonController3D attackButton3D;
 
+    [Header("UI 變 3D 教學")]
+    [SerializeField] private bool ui3dShowRotate = true;
+    [SerializeField] private bool ui3dShowBossArrow = true;
+    [SerializeField] private bool ui3dShowPlayerArrow = true;
+    [Tooltip("勾選後，劇情結束還會停在壓黑畫面顯示下面的文字，點一下才結束。不勾選就劇情一結束立刻關閉。")]
+    [SerializeField] private bool ui3dWaitClickAfterDialogue = false;
+    [SerializeField] private string ui3dHintMessage = "右鍵旋轉、左鍵拖曳。";
+
+    private readonly List<Tutorial3DIcons> _activeIconSets = new List<Tutorial3DIcons>();
+
     // Shader 屬性 ID
     private static readonly int HoleRectID = Shader.PropertyToID("_HoleRect");
     private static readonly int HoleRectsID = Shader.PropertyToID("_HoleRects");
@@ -92,6 +102,9 @@ public class TutorialManager : MonoBehaviour
     private BossStateMachine _trackedBoss;
 
     private bool IsPlayerGameOver => _isGameOver || (GameManager.Instance != null && GameManager.Instance.IsGameOver);
+    private readonly List<RectTransform> _currentHighlightRects = new List<RectTransform>();
+    private readonly List<Renderer[]> _currentHighlightRendererGroups = new List<Renderer[]>();
+    private readonly Vector3[] _cornerBuf = new Vector3[4];
 
     private void Awake()
     {
@@ -164,6 +177,7 @@ public class TutorialManager : MonoBehaviour
 
     private void Start()
     {
+        Dialogueshow.SpotlightHandler = HandleSpotlightRequest;
         if (GameManager.Instance?.MainGameEvent != null)
         {
             var evt = GameManager.Instance.MainGameEvent;
@@ -212,6 +226,7 @@ public class TutorialManager : MonoBehaviour
         }
 
         Dialogueshow.OnInkEvent -= HandleInkEvent;
+        Dialogueshow.SpotlightHandler = null;
         PhaseTransitionController.OnAnyPhase2Spawned -= OnAnyButtonTransformedTo3D;
 
         if (attackButton3D != null)
@@ -248,6 +263,7 @@ public class TutorialManager : MonoBehaviour
 
         _isWaitingForUITransform = false;
         HideHighlight();
+
 
         if (attackButton3D != null)
         {
@@ -435,35 +451,31 @@ public class TutorialManager : MonoBehaviour
             }
 
             // ==========================================
-            // 階段三：只有在 BOSS 還沒死且玩家存活時，才跳對話與拖曳旋轉提示
+            // 階段三：UI 爆成 3D 後的教學（只跑這一份）
             // ==========================================
             if (!_isCurrentBossDead && !IsPlayerGameOver)
             {
                 Time.timeScale = 0f;
 
+                CleanupSpawned3DObjects();
+                BeginUI3DHighlight();   // 劇情開始前就壓黑、亮起爆掉的 UI、開啟箭頭
+
                 yield return StartCoroutine(PlayTutorialDialogue("step7_ui_transformed"));
                 if (IsPlayerGameOver)
                 {
+                    EndUI3DHighlight();
                     if (Time.timeScale == 0f) Time.timeScale = 1f;
                     yield break;
                 }
 
-                // 清理已銷毀的 3D 物件，取得目前所有已轉 3D 的物件（例如一次 3 個都會一起框出來）
-                CleanupSpawned3DObjects();
-
-                if (_spawned3DObjects.Count > 0)
+                if (ui3dWaitClickAfterDialogue)
                 {
-                    ShowHighlight3DMulti(_spawned3DObjects, "拖曳與旋轉物件來抵擋彈幕");
-                }
-                else if (attackButton3D != null)
-                {
-                    ShowHighlight3D(attackButton3D.gameObject, "拖曳與旋轉物件來抵擋彈幕");
+                    if (hintText != null) hintText.text = ui3dHintMessage;
+                    yield return null;
+                    yield return new WaitUntil(() => IsPlayerGameOver || Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0));
                 }
 
-                yield return null;
-                yield return new WaitUntil(() => IsPlayerGameOver || Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0));
-
-                HideHighlight();
+                EndUI3DHighlight();   // 教學完關掉壓黑與所有箭頭
                 Time.timeScale = 1f;
                 if (IsPlayerGameOver) yield break;
 
@@ -478,7 +490,38 @@ public class TutorialManager : MonoBehaviour
         {
             yield return new WaitUntil(() => _isCurrentBossDead || IsPlayerGameOver);
         }
-        if (IsPlayerGameOver) yield break;
+
+        if (!_isCurrentBossDead && !IsPlayerGameOver)
+        {
+            Time.timeScale = 0f;
+
+            CleanupSpawned3DObjects();
+            BeginUI3DHighlight();   // 劇情開始前就壓黑、亮起爆掉的 UI
+
+            yield return StartCoroutine(PlayTutorialDialogue("step7_ui_transformed"));
+            if (IsPlayerGameOver)
+            {
+                EndUI3DHighlight();
+                if (Time.timeScale == 0f) Time.timeScale = 1f;
+                yield break;
+            }
+
+            if (ui3dWaitClickAfterDialogue)
+            {
+                if (hintText != null) hintText.text = ui3dHintMessage;
+                yield return null;
+                yield return new WaitUntil(() => IsPlayerGameOver || Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0));
+            }
+
+            EndUI3DHighlight();   // 教學完關掉壓黑與所有箭頭
+            Time.timeScale = 1f;
+            if (IsPlayerGameOver) yield break;
+
+            if (gm != null)
+            {
+                gm.HasCompletedUITransformHint = true;
+            }
+        }
 
         // ==========================================
         // 階段四：擊敗 AEGIS -> 戰敗前對白 -> 死亡動畫與任務完成音效 -> 戰後玩家獨白
@@ -900,6 +943,7 @@ public class TutorialManager : MonoBehaviour
         if (hintText != null) hintText.text = message;
 
         _currentHighlightColliders.Clear();
+        _currentHighlightRendererGroups.Clear();
 
         if (target3DObjs != null)
         {
@@ -931,6 +975,7 @@ public class TutorialManager : MonoBehaviour
     public void HideHighlight()
     {
         _currentHighlightColliders.Clear();
+        _currentHighlightRendererGroups.Clear();
         if (_maskMatInstance != null)
         {
             _maskMatInstance.SetInt(HoleCountID, 0);
@@ -1002,6 +1047,45 @@ public class TutorialManager : MonoBehaviour
             );
             validCount++;
         }
+        for (int r = 0; r < _currentHighlightRects.Count && validCount < MaxShaderHoles; r++)
+        {
+            var rt = _currentHighlightRects[r];
+            if (rt == null || !rt.gameObject.activeInHierarchy) continue;
+
+            rt.GetWorldCorners(_cornerBuf);
+            var canvas = rt.GetComponentInParent<Canvas>();
+            Camera uiCam = (canvas != null && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                ? canvas.rootCanvas.worldCamera : null;
+
+            float minX = 1f, minY = 1f, maxX = 0f, maxY = 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 sp = RectTransformUtility.WorldToScreenPoint(uiCam, _cornerBuf[i]);
+                float vx = sp.x / Screen.width, vy = sp.y / Screen.height;
+                if (vx < minX) minX = vx;
+                if (vy < minY) minY = vy;
+                if (vx > maxX) maxX = vx;
+                if (vy > maxY) maxY = vy;
+            }
+
+            _holeRectsBuffer[validCount++] = new Vector4(
+                Mathf.Clamp01(minX - holePadding), Mathf.Clamp01(minY - holePadding),
+                Mathf.Clamp01(maxX + holePadding), Mathf.Clamp01(maxY + holePadding));
+        }
+        foreach (var group in _currentHighlightRendererGroups)
+        {
+            if (group == null || validCount >= MaxShaderHoles) continue;
+
+            bool has = false;
+            Bounds b = default;
+            foreach (var r in group)
+            {
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                if (!has) { b = r.bounds; has = true; }
+                else b.Encapsulate(r.bounds);
+            }
+            if (has) AddHoleFromBounds(cam, b, ref validCount);
+        }
 
         for (int i = validCount; i < MaxShaderHoles; i++)
         {
@@ -1041,7 +1125,7 @@ public class TutorialManager : MonoBehaviour
     {
         if (phase == BossStateMachine.BossPhase.Dead) _isCurrentBossDead = true;
     }
-    
+
     /// <summary>
     /// 只播放目前 _trackedBoss 的死亡動畫（不播任務完成音效與 onBossDeathPresentation），
     /// 供中途換 BOSS（如木人樁 -> AEGIS）時使用。
@@ -1095,6 +1179,151 @@ public class TutorialManager : MonoBehaviour
         if (_trackedBoss != null)
         {
             _trackedBoss.gameObject.SetActive(false);
+        }
+    }
+    private async UniTask HandleSpotlightRequest(string key)
+    {
+        var target = TutorialTarget.Find(key);
+        if (target == null || darkMaskImage == null)
+        {
+            Debug.LogWarning($"[TutorialManager] 找不到聚光燈目標或遮罩: {key}");
+            return;
+        }
+
+        target.ShowIcon();
+
+        _currentHighlightColliders.Clear();
+        _currentHighlightRects.Clear();
+        _currentHighlightRendererGroups.Clear();
+
+        if (target.transform is RectTransform targetRect)
+        {
+            _currentHighlightRects.Add(targetRect);
+            if (target.IconRect != null) _currentHighlightRects.Add(target.IconRect);
+        }
+        else
+        {
+            var renderers = target.GetComponentsInChildren<Renderer>();
+            if (renderers.Length > 0)
+                _currentHighlightRendererGroups.Add(renderers);
+            else
+            {
+                var col = target.GetComponentInChildren<Collider>();
+                if (col != null) _currentHighlightColliders.Add(col);
+            }
+        }
+
+        if (hintText != null) hintText.text = target.message;
+        darkMaskImage.gameObject.SetActive(true);
+        UpdateShaderHoleRects(_currentHighlightColliders);
+
+        await UniTask.Yield();
+        while (!IsPlayerGameOver && !Input.GetKeyDown(KeyCode.Space) && !Input.GetMouseButtonDown(0))
+            await UniTask.Yield();
+
+        HideHighlight();
+        target.HideIcon();
+
+        // 吃掉這一下點擊，避免同一次點擊又被對話系統當成「下一句」
+        while (Input.GetMouseButton(0)) await UniTask.Yield();
+        await UniTask.Yield();
+    }
+    private void AddHoleFromBounds(Camera cam, Bounds bounds, ref int validCount)
+    {
+        if (validCount >= MaxShaderHoles) return;
+
+        Vector3 min = bounds.min, max = bounds.max;
+        float minX = 1f, minY = 1f, maxX = 0f, maxY = 0f;
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 p = new Vector3(
+                (i & 1) == 0 ? min.x : max.x,
+                (i & 2) == 0 ? min.y : max.y,
+                (i & 4) == 0 ? min.z : max.z);
+            Vector3 vp = cam.WorldToViewportPoint(p);
+            if (vp.x < minX) minX = vp.x;
+            if (vp.y < minY) minY = vp.y;
+            if (vp.x > maxX) maxX = vp.x;
+            if (vp.y > maxY) maxY = vp.y;
+        }
+
+        _holeRectsBuffer[validCount++] = new Vector4(
+            Mathf.Clamp01(minX - holePadding), Mathf.Clamp01(minY - holePadding),
+            Mathf.Clamp01(maxX + holePadding), Mathf.Clamp01(maxY + holePadding));
+    }
+    private Transform FindPlayerTransform()
+    {
+        var reg = FindFirstObjectByType<PlayerRegistration>();
+        return reg != null ? reg.transform : null;
+    }
+
+    /// 壓黑 + 讓所有已爆成 3D 的 UI 高亮 + 開啟各自的圖示
+    private void BeginUI3DHighlight()
+    {
+        Transform boss = (ui3dShowBossArrow && _trackedBoss != null) ? _trackedBoss.transform : null;
+        Transform player = ui3dShowPlayerArrow ? FindPlayerTransform() : null;
+
+        Debug.Log($"[UI3D] spawned={_spawned3DObjects.Count}, boss={(boss != null)}, player={(player != null)}");
+
+        _activeIconSets.Clear();
+        foreach (var obj in _spawned3DObjects)
+        {
+            if (obj == null) continue;
+            var set = obj.GetComponentInChildren<Tutorial3DIcons>(true);
+            Debug.Log($"[UI3D] {obj.name} 有 Tutorial3DIcons={(set != null)}");
+            if (set == null) continue;
+
+            set.Show(ui3dShowRotate, boss, player);
+            _activeIconSets.Add(set);
+        }
+
+        // 劇情對話框會顯示文字，這裡不放提示字，避免重疊
+        if (_spawned3DObjects.Count > 0)
+            ShowHighlightObjects(_spawned3DObjects, string.Empty);
+        else if (attackButton3D != null)
+            ShowHighlightObjects(new[] { attackButton3D.gameObject }, string.Empty);
+    }
+
+    private void HideUI3DIcons()
+    {
+        foreach (var set in _activeIconSets)
+            if (set != null) set.Hide();
+        _activeIconSets.Clear();
+    }
+
+    private void EndUI3DHighlight()
+    {
+        HideHighlight();
+        HideUI3DIcons();
+    }
+
+    public void ShowHighlightObjects(IEnumerable<GameObject> objs, string message)
+    {
+        if (hintText != null) hintText.text = message;
+
+        _currentHighlightColliders.Clear();
+        _currentHighlightRects.Clear();
+        _currentHighlightRendererGroups.Clear();
+
+        foreach (var obj in objs)
+        {
+            if (obj == null) continue;
+
+            // 圖示要先開啟再呼叫，這樣圖示也會被算進亮區
+            var renderers = obj.GetComponentsInChildren<Renderer>();
+            if (renderers.Length > 0)
+                _currentHighlightRendererGroups.Add(renderers);
+            else
+            {
+                var col = obj.GetComponentInChildren<Collider>();
+                if (col != null) _currentHighlightColliders.Add(col);
+            }
+        }
+
+        if (darkMaskImage != null)
+        {
+            darkMaskImage.gameObject.SetActive(true);
+            UpdateShaderHoleRects(_currentHighlightColliders);
         }
     }
 }
