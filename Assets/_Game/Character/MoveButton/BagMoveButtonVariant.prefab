@@ -737,6 +737,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InvertDumpSensor3D
   linearSpeedThreshold: 30
   angularSpeedThreshold: 180
+  lockZAxis: 1
+  speedMultiplier: 1
+  minEjectSpeed: 4
+  maxEjectSpeed: 12
+  upwardBoost: 1.5
+  spreadAngle: 8
+  spinFallbackOrigin: {fileID: 0}
   cooldownTime: 1
   OnDumpTriggered:
     m_PersistentCalls:
@@ -778,9 +785,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60f1e5a86fc9db845aba2dc3a2142e1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KinematicTracker3D
-  trackLinearX: 0
-  trackLinearY: 0
-  trackLinearZ: 0
+  trackLinearX: 1
+  trackLinearY: 1
+  trackLinearZ: 1
   trackAngularX: 1
   trackAngularY: 1
   trackAngularZ: 1
