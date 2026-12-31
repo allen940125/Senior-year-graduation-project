@@ -593,6 +593,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1622223137183768661, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: feelConfig
+      value: 
+      objectReference: {fileID: 11400000, guid: 7baecac5786c3254c8a49af7291ae28e, type: 2}
     - target: {fileID: 2620100792044405252, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: invincibilityDuration
       value: 0
@@ -602,6 +606,10 @@ PrefabInstance:
       value: BagMoveButtonVariant
       objectReference: {fileID: 0}
     - target: {fileID: 2715247920081278791, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2715247920081278791, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_TagString
       value: PlayerButton
       objectReference: {fileID: 0}
@@ -609,6 +617,10 @@ PrefabInstance:
       propertyPath: _blueprint
       value: 
       objectReference: {fileID: 11400000, guid: 2bac1204059a38240a45dc8181516728, type: 2}
+    - target: {fileID: 7487141512027113404, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: feelConfig
+      value: 
+      objectReference: {fileID: 11400000, guid: 7baecac5786c3254c8a49af7291ae28e, type: 2}
     - target: {fileID: 7487141512027113404, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: idlePhysicsMode
       value: 2

@@ -2,6 +2,12 @@ Shader "Custom/Local_ColorFill_NPR_URP"
 {
     Properties
     {
+        [Header(Surface Mode)]
+        [Toggle(_TRANSPARENT_ON)] _Transparent ("Enable Transparency", Float) = 0
+        [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Src Blend (Opaque=One, Trans=SrcAlpha)", Float) = 1
+        [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst Blend (Opaque=Zero, Trans=OneMinusSrcAlpha)", Float) = 0
+        [Toggle] _ZWrite ("ZWrite (Opaque=On, Trans=Off)", Float) = 1
+
         [Header(Textures)]
         _BaseMap ("Base Map", 2D) = "white" {}
         _BaseColor ("Base Color", Color) = (1,1,1,1)
@@ -14,7 +20,6 @@ Shader "Custom/Local_ColorFill_NPR_URP"
         _ShadowSmoothness ("Shadow Smoothness", Range(0, 0.5)) = 0.05
         
         [Header(Fill Control)]
-        // ★ 1. 新增 ReplaceBase (替換底色，保留光影) 模式
         [KeywordEnum(Overwrite, Multiply, Add, AlphaBlend, ReplaceBase)] _FillMode("Fill Blend Mode", Float) = 0
         
         _FillColor ("Fill Color (A for AlphaBlend Mode)", Color) = (1,0,0,1)
@@ -28,8 +33,8 @@ Shader "Custom/Local_ColorFill_NPR_URP"
     {
         Tags
         {
-            "Queue" = "Transparent"
-            "RenderType" = "Transparent"
+            "Queue" = "Geometry"
+            "RenderType" = "Opaque"
             "RenderPipeline" = "UniversalPipeline"
         }
 
@@ -38,15 +43,14 @@ Shader "Custom/Local_ColorFill_NPR_URP"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
 
-            Blend SrcAlpha OneMinusSrcAlpha
-            ZWrite Off
-            // 如果容器本身沒厚薄背面穿幫問題，保持預設 Cull Back 即可
+            Blend [_SrcBlend] [_DstBlend]
+            ZWrite [_ZWrite]
 
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             
-            // ★ 2. 註冊新的 Keyword
+            #pragma shader_feature_local _TRANSPARENT_ON
             #pragma shader_feature_local _FILLMODE_OVERWRITE _FILLMODE_MULTIPLY _FILLMODE_ADD _FILLMODE_ALPHABLEND _FILLMODE_REPLACEBASE
             
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -106,45 +110,32 @@ Shader "Custom/Local_ColorFill_NPR_URP"
             
             half4 frag(Varyings input) : SV_Target
             {
-                // ★ 1. 【拆解動作】：只取樣最原始的貼圖 (不乘上任何顏色)
                 half4 rawTexture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
 
-                // 2. 提前計算 Fill Mask
                 float3 dir = normalize(_FillDirection.xyz);
                 float projectedVal = dot(input.positionOS, dir);
                 float normalizedVal = saturate((projectedVal - _MinBound) / (_MaxBound - _MinBound));
                 float fillMask = step(normalizedVal, _FillAmount);
 
-                // ==========================================
-                // ★ 3. 核心邏輯：決定「底色」到底是誰？
-                // ==========================================
-                half3 activeBaseColor = _BaseColor.rgb; // 預設使用原本的 BaseColor
-
+                half3 activeBaseColor = _BaseColor.rgb;
                 #if defined(_FILLMODE_REPLACEBASE)
-                    // 如果開啟了 ReplaceBase，在這個區域內，BaseColor 的身分直接被 _FillColor 搶走！
                     activeBaseColor = lerp(_BaseColor.rgb, _FillColor.rgb, fillMask);
                 #endif
 
-                // ★ 4. 結算最終的 Albedo (原始貼圖 * 當下掌權的底色)
                 half4 albedo = half4(rawTexture.rgb * activeBaseColor, rawTexture.a * _BaseColor.a);
 
-
-                // 5. Normal Mapping (法線運算保持不變)
                 half4 normalSample = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, input.uv);
                 float3 normalTS = UnpackNormalScale(normalSample, _BumpScale);
                 float3x3 tbn = float3x3(input.tangentWS, input.bitangentWS, input.normalWS);
                 float3 normalWS = normalize(mul(normalTS, tbn));
 
-                // 6. NPR 賽璐璐陰影計算
                 Light mainLight = GetMainLight();
                 float NdotL = dot(normalWS, mainLight.direction);
                 float lightIntensity = smoothstep(_ShadowThreshold - 0.01, _ShadowThreshold + 0.01, NdotL);
                 
-                // 陰影顏色與目前的 albedo 完美融合
                 half3 shadowAreaColor = albedo.rgb * _ShadowColor.rgb; 
                 half3 litColor = lerp(shadowAreaColor, albedo.rgb * mainLight.color, lightIntensity);
                 
-                // 7. 後期混合 (處理 ReplaceBase 以外的其他模式)
                 half3 finalColor = litColor;
 
                 #if defined(_FILLMODE_MULTIPLY)
@@ -157,17 +148,20 @@ Shader "Custom/Local_ColorFill_NPR_URP"
                 #elif defined(_FILLMODE_OVERWRITE)
                     finalColor = lerp(litColor, _FillColor.rgb, fillMask);
                 #endif
-                
-                // 注意：_FILLMODE_REPLACEBASE 在步驟 3 就已經處理完了，
-                // 所以它來到這裡時，litColor 已經是完美的狀態，直接通過。
 
-                // 空玻璃區用 _BaseColor.a，液體填充區用 _FillColor.a（想全實心就改成 1.0）
-                half targetAlpha = lerp(_BaseColor.a, _FillColor.a, fillMask);
-                half finalAlpha = rawTexture.a * targetAlpha;
+                #if defined(_TRANSPARENT_ON)
+                    half targetAlpha = lerp(_BaseColor.a, _FillColor.a, fillMask);
+                    half finalAlpha = rawTexture.a * targetAlpha;
+                #else
+                    half finalAlpha = 1.0h;
+                #endif
 
                 return half4(finalColor, finalAlpha);
             }
             ENDHLSL
         }
     }
+
+    // ★ 如果有把下面那支 Editor 腳本放進專案，把這行註解打開即可一鍵自動切換
+    // CustomEditor "LocalColorFillNPRShaderGUI"
 }

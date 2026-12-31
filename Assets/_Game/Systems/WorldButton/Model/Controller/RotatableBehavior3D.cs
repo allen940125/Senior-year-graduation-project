@@ -2,45 +2,119 @@ using UnityEngine;
 
 public class RotatableBehavior3D : MonoBehaviour, IRotateHandler3D
 {
-    [Header("旋轉模式")]
+    [Header("★ 手感設定檔 (SO)")]
+    [Tooltip("可選覆寫：留空時會自動沿用同物件 DraggableBehavior3D 的 FeelConfig；兩邊都留空則用預設值。")]
+    [SerializeField] private InteractionFeelConfigSO feelConfig;
+
+    [Header("旋轉模式 (單一物件設定)")]
+    [Tooltip("打勾時以『按下瞬間的平面位置 → 滑鼠目前要去的位置』直接算旋轉角度（像轉方向盤一樣直覺，不受物體移動延遲影響）。")]
+    [SerializeField] private bool followPointerOnPlane = true;
     [SerializeField] private bool useArcball = true;
+    [Tooltip("打勾時以滑鼠點擊位置為旋轉中心；取消時以物體自身 Pivot 為中心")]
+    [SerializeField] private bool rotateAroundHitPoint = false;
 
     [Header("軸向鎖定控制 (打勾代表允許旋轉)")]
     [SerializeField] private bool allowRotateX = true;
     [SerializeField] private bool allowRotateY = true;
     [SerializeField] private bool allowRotateZ = true;
 
-    [Header("傳統繞軸設定 (Yaw/Pitch)")]
+    [Header("傳統繞軸方向設定 (Yaw/Pitch)")]
     [Tooltip("反轉水平滑動的旋轉方向")]
     [SerializeField] private bool invertX = false;
     [Tooltip("反轉垂直滑動的旋轉方向")]
     [SerializeField] private bool invertY = false;
     [SerializeField] private Vector3 yawAxis = Vector3.up;
     [SerializeField] private Vector3 pitchAxis = Vector3.right;
-    [SerializeField] private float sensitivity = 0.5f;
+
+    // ---- 同物件參考 ----
+    private DraggableBehavior3D _draggable;
+    private Rigidbody _rb;
+
+    // 取得生效的旋轉手感設定（優先自身覆寫 → 同物件 Draggable 的 SO → 預設值）
+    private InteractionFeelConfigSO.RotateSettings RotateCfg
+    {
+        get
+        {
+            InteractionFeelConfigSO cfg = feelConfig != null
+                ? feelConfig
+                : (_draggable != null ? _draggable.FeelConfig : null);
+            return cfg != null && cfg.rotate != null ? cfg.rotate : InteractionFeelConfigSO.DefaultRotate;
+        }
+    }
 
     // ---- 核心狀態 ----
-    private Quaternion _initialRotation; // 右鍵按下瞬間的原始旋轉絕對值
-    private Vector3 _initialEulerAngles; // 記錄初始歐拉角，用於鎖定軸向
+    private Vector3 _initialPosition;      // 右鍵按下瞬間的原始位置
+    private Quaternion _initialRotation;   // 右鍵按下瞬間的原始旋轉絕對值
+    private Vector3 _initialEulerAngles;   // 記錄初始歐拉角，用於鎖定軸向
+    private Quaternion _currentRotation;   // 累積旋轉（避免讀取 Interpolate 後的延遲 transform.rotation）
+    private bool _wasDraggingLastFrame;    // 偵測拖曳狀態切換，避免放開左鍵時瞬跳
+
+    // ---- 旋轉中心與平面狀態 ----
+    private Vector3 _pivotPoint;           // 本次旋轉的中心（世界座標）
+    private Vector3 _initialPivotOffset;   // 起始時「物體位置 - 旋轉中心」的向量
+    private Plane _rotatePlane;            // 按下瞬間鎖定的滑鼠平面
+    private Vector3 _rotateStartPoint;     // 按下瞬間滑鼠在平面上的位置
+    private Vector3 _planeAxisRight;       // 平面水平基準軸
+    private bool _useAngularPlaneFollow;   // 是否可用「中心 → 滑鼠」角度 1:1 跟隨
 
     // ---- Arcball 專用狀態 ----
-    private Vector3 _arcballStartVector; // 從物體中心指向點擊點的初始單位向量
-    private float _arcballRadius;        // 虛擬旋轉球的半徑
+    private Vector3 _arcballStartVector;   // 從旋轉中心指向起始點的單位向量
+    private float _arcballRadius;          // 虛擬旋轉球的半徑
+    private bool _needsArcballInit;        // 是否需在第一幀 OnRotate 初始化起始向量
+
+    private void Awake()
+    {
+        _draggable = GetComponent<DraggableBehavior3D>();
+        _rb = GetComponent<Rigidbody>();
+    }
 
     public void OnRotateStart(Vector3 hitPoint)
     {
         if (!enabled) return;
 
-        // 1. 永遠記錄按下瞬間的絕對旋轉值
+        var rotCfg = RotateCfg;
+
+        // 1. 永遠記錄按下瞬間的絕對位置與旋轉值
+        _initialPosition = transform.position;
         _initialRotation = transform.rotation;
         _initialEulerAngles = transform.rotation.eulerAngles;
+        _currentRotation = _initialRotation;
+        _wasDraggingLastFrame = _draggable != null && _draggable.IsDragging;
+
+        // 2. 決定旋轉中心與偏移量
+        _pivotPoint = rotateAroundHitPoint ? hitPoint : transform.position;
+        _initialPivotOffset = _initialPosition - _pivotPoint;
+
+        // 3. 建立「按下時鎖定的滑鼠平面」，之後全部只看滑鼠在這個平面上要去哪
+        Camera cam = Camera.main;
+        Vector3 planeNormal = cam != null ? -cam.transform.forward : -Vector3.forward;
+        _planeAxisRight = cam != null ? cam.transform.right : Vector3.right;
+        _rotatePlane = new Plane(planeNormal, _pivotPoint);
+
+        _rotateStartPoint = _rotatePlane.ClosestPointOnPlane(hitPoint);
+        _useAngularPlaneFollow = !rotateAroundHitPoint && (_rotateStartPoint - _pivotPoint).sqrMagnitude > 0.04f;
 
         if (useArcball)
         {
-            // 2. 計算虛擬包圍球半徑
-            _arcballRadius = Vector3.Distance(hitPoint, transform.position);
-            // 3. 記錄初始參考向量 V0
-            _arcballStartVector = (hitPoint - transform.position).normalized;
+            if (rotateAroundHitPoint)
+            {
+                _arcballRadius = Mathf.Max(0.01f, rotCfg.pivotArcballRadius);
+                _needsArcballInit = true;
+            }
+            else
+            {
+                float dist = Vector3.Distance(hitPoint, _pivotPoint);
+                _arcballRadius = Mathf.Max(0.01f, dist);
+                if (dist > 0.0001f)
+                {
+                    _arcballStartVector = (hitPoint - _pivotPoint).normalized;
+                    _needsArcballInit = false;
+                }
+                else
+                {
+                    _needsArcballInit = true;
+                }
+            }
         }
     }
 
@@ -48,17 +122,72 @@ public class RotatableBehavior3D : MonoBehaviour, IRotateHandler3D
     {
         if (!enabled) return;
 
-        Quaternion targetRotation = transform.rotation;
+        var rotCfg = RotateCfg;
+        bool isDraggingNow = _draggable != null && _draggable.IsDragging;
 
-        if (useArcball)
+        // 若原本「一邊拖曳一邊旋轉」，中途放開左鍵只剩右鍵旋轉：重設基準避免瞬跳
+        if (_wasDraggingLastFrame && !isDraggingNow)
         {
-            // 透過射線與虛擬球體交點，取得當前滑鼠在球面上的目標向量 V1
+            _initialPosition = transform.position;
+            _initialRotation = _currentRotation;
+            _pivotPoint = transform.position;
+            _initialPivotOffset = Vector3.zero;
+            _rotatePlane = new Plane(_rotatePlane.normal, _pivotPoint);
+            if (_rotatePlane.Raycast(cameraRay, out float reEnter))
+            {
+                _rotateStartPoint = cameraRay.GetPoint(reEnter);
+                _useAngularPlaneFollow = (_rotateStartPoint - _pivotPoint).sqrMagnitude > 0.04f;
+            }
+            if (useArcball)
+            {
+                _arcballRadius = Mathf.Max(0.01f, rotCfg.pivotArcballRadius);
+                _needsArcballInit = true;
+            }
+        }
+        _wasDraggingLastFrame = isDraggingNow;
+
+        Quaternion targetRotation;
+
+        if (followPointerOnPlane && !isDraggingNow && _rotatePlane.Raycast(cameraRay, out float enter))
+        {
+            // ★ 滑鼠平面跟隨模式：完全只看「按下時的位置 → 滑鼠現在要去哪」，不受物體延遲影響
+            Vector3 cursorOnPlane = cameraRay.GetPoint(enter);
+
+            if (_useAngularPlaneFollow)
+            {
+                Vector3 startVec = _rotateStartPoint - _pivotPoint;
+                Vector3 currentVec = cursorOnPlane - _pivotPoint;
+
+                if (currentVec.sqrMagnitude > 0.0001f)
+                {
+                    float angle = Vector3.SignedAngle(startVec, currentVec, _rotatePlane.normal);
+                    targetRotation = Quaternion.AngleAxis(angle, _rotatePlane.normal) * _initialRotation;
+                }
+                else
+                {
+                    targetRotation = _currentRotation;
+                }
+            }
+            else
+            {
+                Vector3 deltaOnPlane = cursorOnPlane - _rotateStartPoint;
+                float dirX = invertX ? -1f : 1f;
+                float horizontalShift = Vector3.Dot(deltaOnPlane, _planeAxisRight);
+                float angle = -horizontalShift * dirX * rotCfg.planeDragDegreesPerUnit;
+                targetRotation = Quaternion.AngleAxis(angle, _rotatePlane.normal) * _initialRotation;
+            }
+        }
+        else if (useArcball && !isDraggingNow)
+        {
             Vector3 currentVec = GetArcballVector(cameraRay);
-            
-            // 計算從 V0 到 V1 的四元數旋轉差
+
+            if (_needsArcballInit)
+            {
+                _arcballStartVector = currentVec;
+                _needsArcballInit = false;
+            }
+
             Quaternion deltaRot = Quaternion.FromToRotation(_arcballStartVector, currentVec);
-            
-            // 算出未鎖定的目標旋轉
             targetRotation = deltaRot * _initialRotation;
         }
         else
@@ -66,11 +195,10 @@ public class RotatableBehavior3D : MonoBehaviour, IRotateHandler3D
             // 傳統繞軸平滑運算 (依賴螢幕位移差)
             float dirX = invertX ? -1f : 1f;
             float dirY = invertY ? -1f : 1f;
-            float yawAmount = -screenDelta.x * dirX * sensitivity;
-            float pitchAmount = screenDelta.y * dirY * sensitivity;
+            float yawAmount = -screenDelta.x * dirX * rotCfg.sensitivity;
+            float pitchAmount = screenDelta.y * dirY * rotCfg.sensitivity;
 
-            // 先在當前旋轉基礎上疊加變化
-            Quaternion tempRot = transform.rotation;
+            Quaternion tempRot = _currentRotation;
             tempRot *= Quaternion.AngleAxis(yawAmount, yawAxis);
             tempRot *= Quaternion.AngleAxis(pitchAmount, pitchAxis);
             targetRotation = tempRot;
@@ -79,26 +207,35 @@ public class RotatableBehavior3D : MonoBehaviour, IRotateHandler3D
         // ==========================================
         // ★ 核心：過濾被鎖定的軸
         // ==========================================
-        // 如果全部允許，直接套用，省效能
+        Quaternion finalRotation;
         if (allowRotateX && allowRotateY && allowRotateZ)
         {
-            transform.rotation = targetRotation;
+            finalRotation = targetRotation;
         }
         else
         {
-            // 將目標旋轉轉為歐拉角
             Vector3 targetEuler = targetRotation.eulerAngles;
-
-            // 如果該軸不允許轉動，就強迫把它變回剛按下滑鼠時的初始角度
             float finalX = allowRotateX ? targetEuler.x : _initialEulerAngles.x;
             float finalY = allowRotateY ? targetEuler.y : _initialEulerAngles.y;
             float finalZ = allowRotateZ ? targetEuler.z : _initialEulerAngles.z;
-
-            // 重新組合成四元數並套用
-            transform.rotation = Quaternion.Euler(finalX, finalY, finalZ);
+            finalRotation = Quaternion.Euler(finalX, finalY, finalZ);
         }
 
-        // 專案關閉了 Physics.autoSyncTransforms，旋轉後立即同步碰撞體給 PhysX，讓子彈 BoxCast 馬上用新角度判定
+        _currentRotation = finalRotation;
+
+        if (_rb != null && !_rb.isKinematic)
+        {
+            _rb.angularVelocity = Vector3.zero;
+        }
+
+        transform.rotation = finalRotation;
+
+        if (rotateAroundHitPoint && !isDraggingNow)
+        {
+            Quaternion totalDeltaRot = finalRotation * Quaternion.Inverse(_initialRotation);
+            transform.position = _pivotPoint + totalDeltaRot * _initialPivotOffset;
+        }
+
         Physics.SyncTransforms();
     }
 
@@ -107,26 +244,24 @@ public class RotatableBehavior3D : MonoBehaviour, IRotateHandler3D
     /// </summary>
     private Vector3 GetArcballVector(Ray ray)
     {
-        Vector3 centerToOrigin = ray.origin - transform.position;
+        Vector3 centerToOrigin = ray.origin - _pivotPoint;
         float a = Vector3.Dot(ray.direction, ray.direction);
         float b = 2.0f * Vector3.Dot(centerToOrigin, ray.direction);
         float c = Vector3.Dot(centerToOrigin, centerToOrigin) - (_arcballRadius * _arcballRadius);
-        
+
         float discriminant = (b * b) - (4 * a * c);
 
         if (discriminant < 0)
         {
-            // 【邊緣保護機制】當滑鼠移出虛擬球體外時，將點投影到球體對著攝影機的輪廓邊緣
             float tClosest = -b / (2.0f * a);
             Vector3 closestPointOnRay = ray.origin + ray.direction * tClosest;
-            return (closestPointOnRay - transform.position).normalized;
+            return (closestPointOnRay - _pivotPoint).normalized;
         }
         else
         {
-            // 命中虛擬球體表面，解出最靠近攝影機的交點 t
             float t = (-b - Mathf.Sqrt(discriminant)) / (2.0f * a);
             Vector3 hitPoint = ray.origin + ray.direction * t;
-            return (hitPoint - transform.position).normalized;
+            return (hitPoint - _pivotPoint).normalized;
         }
     }
 }

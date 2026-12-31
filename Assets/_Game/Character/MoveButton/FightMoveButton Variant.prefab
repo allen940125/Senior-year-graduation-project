@@ -91,6 +91,72 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &188010522908326052
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7574608271331058451}
+  - component: {fileID: 6971010677878783148}
+  - component: {fileID: 1603248362945342667}
+  m_Layer: 9
+  m_Name: Collider (1)
+  m_TagString: PlayerButton
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7574608271331058451
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 188010522908326052}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 543411849539531207}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &6971010677878783148
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 188010522908326052}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.4103508, y: 0.99594736, z: 0.6}
+  m_Center: {x: 1.4641457, y: -0.0004785061, z: 0}
+--- !u!114 &1603248362945342667
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 188010522908326052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ba5065362b42b4ab66e2dfce961dd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ColliderWatcher
 --- !u!1 &649876369493992364
 GameObject:
   m_ObjectHideFlags: 0
@@ -440,6 +506,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShaderFillVisualizer
   targetRenderer: {fileID: 3722297931360292770}
+  autoUpdateWorldBounds: 1
+  enableLiquidWobble: 1
+  maxWobble: 0.35
+  wobbleSpeed: 6.5
+  wobbleRecovery: 2.5
+  linearWobbleSensitivity: 0.08
+  angularWobbleSensitivity: 0.015
 --- !u!114 &2799413777095316456
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -455,7 +528,7 @@ MonoBehaviour:
   specificParts: []
   includeChildren: 1
   ghostMaterial: {fileID: 2100000, guid: 65e2fe4bea7b9f34fafc31f02b20ab55, type: 2}
-  ghostColor: {r: 1, g: 1, b: 1, a: 0.5882353}
+  ghostColor: {r: 1, g: 1, b: 1, a: 0.19607843}
   distanceGap: 0.5
   ghostLifetime: 0.2
   posOffset: {x: 0, y: 0, z: 0.1}
@@ -575,6 +648,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShaderFillVisualizer
   targetRenderer: {fileID: 4526708797023337240}
+  autoUpdateWorldBounds: 1
+  enableLiquidWobble: 1
+  maxWobble: 0.35
+  wobbleSpeed: 6.5
+  wobbleRecovery: 2.5
+  linearWobbleSensitivity: 0.08
+  angularWobbleSensitivity: 0.015
 --- !u!114 &1997276193766707552
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -698,6 +778,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1622223137183768661, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: feelConfig
+      value: 
+      objectReference: {fileID: 11400000, guid: 7baecac5786c3254c8a49af7291ae28e, type: 2}
     - target: {fileID: 2620100792044405252, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: invincibilityDuration
       value: 0
@@ -731,8 +815,16 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 2bac1204059a38240a45dc8181516728, type: 2}
     - target: {fileID: 7487141512027113404, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: feelConfig
+      value: 
+      objectReference: {fileID: 11400000, guid: 7baecac5786c3254c8a49af7291ae28e, type: 2}
+    - target: {fileID: 7487141512027113404, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: idlePhysicsMode
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7487141512027113404, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: swingUseGravity
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
@@ -750,6 +842,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 873792838055380852, guid: f297860abed8db24d868ce783605d27d, type: 3}
       insertIndex: 1
       addedObject: {fileID: 2586032534810342605}
+    - targetCorrespondingSourceObject: {fileID: 4082847034539799924, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      insertIndex: 1
+      addedObject: {fileID: 7574608271331058451}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 2715247920081278791, guid: f297860abed8db24d868ce783605d27d, type: 3}
       insertIndex: -1
@@ -778,6 +873,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2715247920081278791, guid: f297860abed8db24d868ce783605d27d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 953613822356589635}
+    - targetCorrespondingSourceObject: {fileID: 2715247920081278791, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1188615342569691797}
     - targetCorrespondingSourceObject: {fileID: 8807953298321465338, guid: f297860abed8db24d868ce783605d27d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1362941320555408764}
@@ -785,6 +883,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 5763442624481590534}
   m_SourcePrefab: {fileID: 100100000, guid: f297860abed8db24d868ce783605d27d, type: 3}
+--- !u!4 &543411849539531207 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4082847034539799924, guid: f297860abed8db24d868ce783605d27d, type: 3}
+  m_PrefabInstance: {fileID: 4549684060805055667}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1913403208673973236 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2715247920081278791, guid: f297860abed8db24d868ce783605d27d, type: 3}
@@ -955,6 +1058,42 @@ MonoBehaviour:
   playerArrowPivot: {fileID: 0}
   pulseAmount: 0.03
   pulseSpeed: 2.5
+--- !u!114 &1188615342569691797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1913403208673973236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b41a1091c5bca3d44ba39b3667bc0c67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LayerImpactVFXSpawner
+  sourceColliders:
+  - {fileID: 6971010677878783148}
+  impactRules:
+  - ruleName: Impact Rule
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 768
+    triggerOnCollision: 1
+    triggerOnTrigger: 1
+    minImpactSpeed: 1.5
+    cooldown: 0.08
+    vfxPrefab: {fileID: 0}
+    prefabOrientation: 1
+    prefabLifetime: 1.5
+    slashMaterial: {fileID: 2100000, guid: 7d60d25cf6195b14f841463627f075fd, type: 2}
+    slashLength: 4.5
+    slashWidth: 1.6
+    slashDuration: 0.18
+    spawnOffset: 0.15
+    randomAngleJitter: 12
+    onImpactTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  enableDebugLog: 0
 --- !u!4 &3208192742516770528 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1415946407637418579, guid: f297860abed8db24d868ce783605d27d, type: 3}
@@ -989,8 +1128,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.1770344, y: 1.3670576, z: 0.6}
-  m_Center: {x: -0.07860851, y: 0.0048229694, z: 0}
+  m_Size: {x: 2.9364681, y: 1.3670576, z: 0.6}
+  m_Center: {x: -0.69889164, y: 0.0048229694, z: 0}
 --- !u!114 &5763442624481590534
 MonoBehaviour:
   m_ObjectHideFlags: 0

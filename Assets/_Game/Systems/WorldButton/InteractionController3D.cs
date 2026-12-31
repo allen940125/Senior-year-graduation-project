@@ -171,7 +171,10 @@ public class InteractionController3D : MonoBehaviour
     {
         if (_isDragging && _currentDraggable != null)
         {
-            _currentDraggable.OnDragCancel();
+            if (!(_currentDraggable is Object dragObj && dragObj == null))
+            {
+                _currentDraggable.OnDragCancel();
+            }
         }
 
         ReleaseCurrentPressable();
@@ -266,6 +269,11 @@ public class InteractionController3D : MonoBehaviour
         else PointerService.Release(this);
     }
 
+    private bool IsCurrentDraggableInInertiaSwing()
+    {
+        return _isDragging && _currentDraggable is DraggableBehavior3D dragBehavior && dragBehavior != null && dragBehavior.IsInertiaSwingActive;
+    }
+
     private void Update()
     {
         if (Mouse.current == null) return;
@@ -314,6 +322,10 @@ public class InteractionController3D : MonoBehaviour
 
         HandleLeftClickAndDrag();
         HandleRightClickRotate();
+
+        // 當幀立即同步 Claim 與監控狀態，不延遲到下一幀
+        isDraggingMonitor = _isDragging;
+        SyncPointerClaim();
     }
 
     private void HandleLeftClickAndDrag()
@@ -325,7 +337,6 @@ public class InteractionController3D : MonoBehaviour
 
             if (_debugHitSuccess)
             {
-                // 重新發射射線取得 Collider
                 RaycastHit hit = _currentHit;
                 _currentDraggable = hit.collider.GetComponentInParent<IDragHandler3D>();
                 _currentClickable = hit.collider.GetComponentInParent<IPointerClickHandler>();
@@ -339,10 +350,36 @@ public class InteractionController3D : MonoBehaviour
                     // 以攝影機正前方為法線建立平面，避免視角垂直問題
                     _dragPlane = new Plane(-_mainCam.transform.forward, hit.point);
                     _currentDraggable.OnDragStart(hit.point);
+
+                    // 若當下右鍵已經按住，直接切換進入慣性甩動模式
+                    if (_isRotating && _currentDraggable is DraggableBehavior3D dragBehavior && dragBehavior.CanUseInertiaSwing)
+                    {
+                        dragBehavior.SetInertiaSwingMode(true, hit.point);
+                    }
                 }
                 else
                 {
                     Debug.LogWarning($"[偵錯] 射線擊中 {hit.collider.name}，但該物件缺少 IDragHandler3D 組件！");
+                }
+            }
+            else if (_isRotating && _currentRotatable is Component rotComp && rotComp != null)
+            {
+                // 若正在右鍵旋轉且滑鼠已偏離 Collider，按左鍵直接接手拖曳同一個物件
+                _currentDraggable = rotComp.GetComponentInParent<IDragHandler3D>();
+                if (_currentDraggable != null)
+                {
+                    _isDragging = true;
+                    Vector3 planePoint = rotComp.transform.position;
+                    _dragPlane = new Plane(-_mainCam.transform.forward, planePoint);
+                    Vector3 startPoint = _dragPlane.Raycast(_debugRay, out float enter)
+                        ? _debugRay.GetPoint(enter)
+                        : planePoint;
+                    _currentDraggable.OnDragStart(startPoint);
+
+                    if (_currentDraggable is DraggableBehavior3D dragBehavior && dragBehavior.CanUseInertiaSwing)
+                    {
+                        dragBehavior.SetInertiaSwingMode(true, planePoint);
+                    }
                 }
             }
             else
@@ -353,6 +390,13 @@ public class InteractionController3D : MonoBehaviour
 
         if (_isDragging && Mouse.current.leftButton.isPressed)
         {
+            if (_currentDraggable == null || (_currentDraggable is Object dragObj && dragObj == null))
+            {
+                _isDragging = false;
+                _currentDraggable = null;
+                return;
+            }
+
             // 一旦移動超過點擊門檻，視為拖曳並釋放按壓/懸停狀態
             if (!_hasExceededClickThreshold &&
                 Vector2.Distance(_mouseDownPos, PointerService.ScreenPosition) >= ClickDragThresholdPixels)
@@ -377,13 +421,17 @@ public class InteractionController3D : MonoBehaviour
         if (Mouse.current.leftButton.wasReleasedThisFrame)
         {
             bool isClick = Vector2.Distance(_mouseDownPos, PointerService.ScreenPosition) < ClickDragThresholdPixels;
+            bool wasInInertiaSwing = IsCurrentDraggableInInertiaSwing();
 
             ReleaseCurrentPressable();
 
             if (_isDragging && _currentDraggable != null)
             {
-                _currentDraggable.OnDragEnd();
-                if (isClick)
+                if (!(_currentDraggable is Object dragObj && dragObj == null))
+                {
+                    _currentDraggable.OnDragEnd();
+                }
+                if (isClick && !(_currentClickable is Object clickObj && clickObj == null))
                 {
                     _currentClickable?.OnClick();
                 }
@@ -391,10 +439,17 @@ public class InteractionController3D : MonoBehaviour
                 _hasExceededClickThreshold = false;
                 _currentDraggable = null;
                 _currentClickable = null;
+
+                // 若放開左鍵時右鍵仍按著（從慣性甩動切回純右鍵旋轉），重新錨定旋轉基準點避免瞬跳
+                if (wasInInertiaSwing && _isRotating && _currentRotatable is Component rotComp && rotComp != null)
+                {
+                    Vector3 reanchorPoint = _debugHitSuccess ? _currentHit.point : rotComp.transform.position;
+                    _currentRotatable.OnRotateStart(reanchorPoint);
+                }
             }
             else if (_currentClickable != null)
             {
-                if (isClick)
+                if (isClick && !(_currentClickable is Object clickObj && clickObj == null))
                 {
                     _currentClickable.OnClick();
                 }
@@ -405,10 +460,35 @@ public class InteractionController3D : MonoBehaviour
 
     private void HandleRightClickRotate()
     {
-        // 在 HandleRightClickRotate() 中修改：
         if (Mouse.current.rightButton.wasPressedThisFrame)
         {
-            if (_debugHitSuccess)
+            // 優先：若目前正在左鍵拖曳某物件
+            if (_isDragging && _currentDraggable is Component dragComp && dragComp != null)
+            {
+                bool hitSameTarget = _debugHitSuccess &&
+                    ReferenceEquals(_currentHit.collider.GetComponentInParent<IDragHandler3D>(), _currentDraggable);
+                Vector3? hitPointOnTarget = hitSameTarget ? _currentHit.point : (Vector3?)null;
+
+                // 若該物件支援慣性甩動，左右鍵一起按直接進入慣性甩動模式
+                if (_currentDraggable is DraggableBehavior3D dragBehavior && dragBehavior.CanUseInertiaSwing)
+                {
+                    _currentRotatable = dragComp.GetComponentInParent<IRotateHandler3D>();
+                    _isRotating = true;
+                    ClearHover();
+                    dragBehavior.SetInertiaSwingMode(true, hitPointOnTarget);
+                }
+                else
+                {
+                    _currentRotatable = dragComp.GetComponentInParent<IRotateHandler3D>();
+                    if (_currentRotatable != null)
+                    {
+                        _isRotating = true;
+                        ClearHover();
+                        _currentRotatable.OnRotateStart(hitPointOnTarget ?? dragComp.transform.position);
+                    }
+                }
+            }
+            else if (_debugHitSuccess)
             {
                 RaycastHit hit = _currentHit;
                 _currentRotatable = hit.collider.GetComponentInParent<IRotateHandler3D>();
@@ -424,6 +504,19 @@ public class InteractionController3D : MonoBehaviour
 
         if (_isRotating && Mouse.current.rightButton.isPressed)
         {
+            // 慣性甩動模式中由 DraggableBehavior3D 的物理力矩控制旋轉，不呼叫手動旋轉覆寫
+            if (IsCurrentDraggableInInertiaSwing())
+            {
+                return;
+            }
+
+            if (_currentRotatable == null || (_currentRotatable is Object rotObj && rotObj == null))
+            {
+                _isRotating = false;
+                _currentRotatable = null;
+                return;
+            }
+
             Vector2 mouseDelta = Mouse.current.delta.ReadValue();
             // 傳入當前的攝影機射線與螢幕位移，供組件內部選擇具體的旋轉數學演算法
             _currentRotatable.OnRotate(_debugRay, mouseDelta);
@@ -431,6 +524,12 @@ public class InteractionController3D : MonoBehaviour
 
         if (Mouse.current.rightButton.wasReleasedThisFrame)
         {
+            // 放開右鍵時退出慣性甩動，無縫切回一般平穩拖曳
+            if (_isDragging && _currentDraggable is DraggableBehavior3D dragBehavior && dragBehavior != null)
+            {
+                dragBehavior.SetInertiaSwingMode(false);
+            }
+
             _isRotating = false;
             _currentRotatable = null;
         }

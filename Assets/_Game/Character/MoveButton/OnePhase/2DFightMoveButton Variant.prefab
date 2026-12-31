@@ -274,7 +274,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  - {fileID: 2100000, guid: 6b43987e2d22b204d80a7a6184a7e4d6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -359,7 +359,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1415946407637418579, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1
+      value: -2
       objectReference: {fileID: 0}
     - target: {fileID: 1415946407637418579, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -394,6 +394,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1622223137183768661, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: feelConfig
+      value: 
+      objectReference: {fileID: 11400000, guid: 7baecac5786c3254c8a49af7291ae28e, type: 2}
+    - target: {fileID: 1622223137183768661, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: allowRotateX
       value: 0
       objectReference: {fileID: 0}
@@ -415,7 +419,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3331784610072748252, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_Constraints
-      value: 56
+      value: 120
       objectReference: {fileID: 0}
     - target: {fileID: 3331784610072748252, guid: f297860abed8db24d868ce783605d27d, type: 3}
       propertyPath: m_CollisionDetection
@@ -445,6 +449,14 @@ PrefabInstance:
       propertyPath: _blueprint
       value: 
       objectReference: {fileID: 11400000, guid: 8b459edfbf2e13a459e52f7de36aa987, type: 2}
+    - target: {fileID: 7487141512027113404, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: idlePhysicsMode
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7487141512027113404, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      propertyPath: swingLockToZAxis
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 725789283853132222, guid: f297860abed8db24d868ce783605d27d, type: 3}
@@ -465,6 +477,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2715247920081278791, guid: f297860abed8db24d868ce783605d27d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4105365222915071608}
+    - targetCorrespondingSourceObject: {fileID: 2715247920081278791, guid: f297860abed8db24d868ce783605d27d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3729940271029225518}
     - targetCorrespondingSourceObject: {fileID: 8807953298321465338, guid: f297860abed8db24d868ce783605d27d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1662258608886389135}
@@ -567,3 +582,60 @@ MonoBehaviour:
   icon: {fileID: 8350545679988803872}
   pulseAmount: 0.03
   pulseSpeed: 2.5
+--- !u!114 &3729940271029225518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9196410745941619383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70f056248f1a5d8429bd3fb0b9fdd27c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonFeedback3D
+  visualRoot: {fileID: 6209932501086708356}
+  buttonController: {fileID: 0}
+  targetRenderers: []
+  enablePositionFeedback: 1
+  hoverLocalOffset: {x: 0, y: -0.025, z: 0}
+  pressLocalOffset: {x: 0, y: -0.08, z: 0}
+  hoverMoveDuration: 0.12
+  pressMoveDuration: 0.06
+  releaseMoveDuration: 0.14
+  enableScaleFeedback: 1
+  hoverScaleMultiplier: {x: 1.04, y: 1.04, z: 1.04}
+  pressScaleMultiplier: {x: 1.03, y: 0.93, z: 1.03}
+  clickPunchScale: {x: 0.08, y: 0.08, z: 0.08}
+  clickPunchDuration: 0.18
+  rejectShakeDuration: 0.2
+  rejectShakeStrength: {x: 0.05, y: 0, z: 0}
+  rejectShakeVibrato: 25
+  enableColorFeedback: 1
+  idleBrightness: 1
+  hoverBrightness: 1.22
+  pressBrightness: 1.35
+  clickFlashPeak: 0.85
+  rejectFlashPeak: 0.8
+  emissionPropertyName: _EmissionColor
+  idleEmissionColor: {r: 0, g: 0, b: 0, a: 1}
+  hoverEmissionColor: {r: 0.25, g: 0.25, b: 0.25, a: 1}
+  pressEmissionColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  clickFlashColor: {r: 1.4, g: 1.4, b: 1.4, a: 1}
+  rejectFlashColor: {r: 1.2, g: 0.15, b: 0.15, a: 1}
+  flashFadeDuration: 0.16
+  fallbackIdleTint: {r: 0.9, g: 0.9, b: 0.9, a: 1}
+  fallbackHoverTint: {r: 1, g: 1, b: 1, a: 1}
+  fallbackPressTint: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+  fallbackRejectTint: {r: 1, g: 0.45, b: 0.45, a: 1}
+  audioSource: {fileID: 0}
+  hoverSfx: {fileID: 0}
+  hoverVolume: 0.35
+  pressSfx: {fileID: 0}
+  pressVolume: 0.5
+  clickSuccessSfx: {fileID: 0}
+  clickSuccessVolume: 0.8
+  clickRejectedSfx: {fileID: 0}
+  clickRejectedVolume: 0.75
+  sfxPitchRange: {x: 0.96, y: 1.04}
+  clickSuccessVfx: {fileID: 0}

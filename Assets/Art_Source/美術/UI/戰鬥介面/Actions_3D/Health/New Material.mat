@@ -116,9 +116,10 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _MaxBound: 1.1155739
+    - _IdleWaveScale: 0
+    - _MaxBound: 1.2090923
     - _Metallic: 0
-    - _MinBound: 0.06471902
+    - _MinBound: -0.02930092
     - _OcclusionStrength: 1
     - _Parallax: 0.005
     - _QueueOffset: 0
@@ -133,6 +134,10 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _UseWorldUp: 1
+    - _WaveAmplitude: 0.025
+    - _WaveFrequency: 6
+    - _WaveMotionBoost: 2
+    - _WaveSpeed: 2
     - _WobbleX: 0
     - _WobbleZ: 0
     - _WorkflowMode: 1
